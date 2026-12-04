@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从 SFT 到 RLVR：大模型算法工程师的强化学习教程</title>
+<style>
+  :root{
+    --paper:#faf8f5;
+    --card:#ffffff;
+    --ink:#16181c;
+    --ink-2:#3c414a;
+    --muted:#71767f;
+    --line:#e5e0d8;
+    --accent:#1f4e79;
+    --accent-soft:#eaf1f7;
+    --warm:#a8501f;
+    --warm-soft:#fbeee6;
+    --green:#2f6b52;
+    --green-soft:#e9f2ee;
+    --code:#f3efe9;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:74px 0 44px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:8px;
+  }
+  .kicker{
+    display:inline-block;
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--warm);
+    font-weight:600;
+    margin-bottom:20px;
+  }
+  h1{
+    font-family:Georgia,"Songti SC","Source Han Serif SC",serif;
+    font-size:46px;
+    line-height:1.22;
+    margin:0 0 20px;
+    letter-spacing:-.01em;
+    font-weight:600;
+  }
+  .lede{
+    font-size:18px;
+    color:var(--ink-2);
+    max-width:760px;
+    margin:0 0 34px;
+  }
+  .stats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:44px;
+    padding-top:26px;
+    border-top:1px dashed var(--line);
+  }
+  .stat b{
+    display:block;
+    font-family:Georgia,serif;
+    font-size:30px;
+    line-height:1.1;
+    color:var(--accent);
+    font-weight:600;
+  }
+  .stat span{font-size:13px;color:var(--muted);letter-spacing:.02em;}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:212px 1fr;gap:56px;align-items:start;}
+  nav.toc{
+    position:sticky;top:26px;
+    padding-top:44px;
+    font-size:13.5px;
+  }
+  nav.toc .toc-title{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:14px;font-weight:600;
+  }
+  nav.toc a{
+    display:block;color:var(--ink-2);text-decoration:none;
+    padding:5px 0 5px 12px;border-left:2px solid transparent;
+    line-height:1.45;
+  }
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+  main{padding-top:44px;min-width:0;}
+
+  /* ---------- Sections ---------- */
+  section{margin-bottom:76px;scroll-margin-top:24px;}
+  h2{
+    font-family:Georgia,"Songti SC",serif;
+    font-size:29px;
+    margin:0 0 6px;
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .sec-no{
+    font-family:Georgia,serif;
+    color:var(--warm);
+    font-size:14px;
+    letter-spacing:.1em;
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  h3{
+    font-size:19px;
+    margin:34px 0 10px;
+    font-weight:600;
+  }
+  h4{font-size:15.5px;margin:22px 0 6px;font-weight:600;color:var(--ink);}
+  p{margin:0 0 14px;color:var(--ink-2);}
+  ul,ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2);}
+  li{margin-bottom:7px;}
+  strong{color:var(--ink);font-weight:600;}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(31,78,121,.25);}
+  a:hover{border-bottom-color:var(--accent);}
+  code{
+    background:var(--code);padding:1.5px 6px;border-radius:4px;
+    font-family:"SF Mono",Consolas,Monaco,monospace;font-size:.88em;
+    color:#7a3b1e;
+  }
+
+  /* ---------- Callout ---------- */
+  .callout{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:2px;
+    padding:20px 24px;
+    margin:22px 0;
+  }
+  .callout.warm{border-left-color:var(--warm);background:var(--warm-soft);}
+  .callout.green{border-left-color:var(--green);background:var(--green-soft);}
+  .callout p:last-child{margin-bottom:0;}
+  .callout .label{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;display:block;margin-bottom:8px;
+  }
+  .callout.warm .label{color:var(--warm);}
+  .callout.green .label{color:var(--green);}
+
+  /* ---------- Table ---------- */
+  .table-wrap{overflow-x:auto;margin:20px 0 8px;border:1px solid var(--line);border-radius:3px;background:var(--card);}
+  table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6;}
+  th{
+    text-align:left;padding:12px 14px;background:#f2eee7;
+    font-weight:600;font-size:12.5px;letter-spacing:.03em;
+    color:var(--ink);border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:12px 14px;border-bottom:1px solid #efebe4;vertical-align:top;color:var(--ink-2);}
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fcfaf7;}
+  td b{color:var(--ink);font-weight:600;}
+
+  /* ---------- Stage card ---------- */
+  .stage{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:0;
+    margin:26px 0;
+    overflow:hidden;
+  }
+  .stage-head{
+    display:flex;align-items:baseline;gap:16px;
+    padding:20px 26px;
+    background:#f5f1ea;
+    border-bottom:1px solid var(--line);
+  }
+  .stage-num{
+    font-family:Georgia,serif;font-size:26px;color:var(--warm);
+    font-weight:600;line-height:1;
+  }
+  .stage-head h3{margin:0;font-size:18.5px;}
+  .stage-head .weeks{
+    margin-left:auto;font-size:12.5px;color:var(--muted);
+    letter-spacing:.04em;white-space:nowrap;
+  }
+  .stage-body{padding:22px 26px 24px;}
+  .stage-body > p:first-child{margin-top:0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .block-label{
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin:0 0 8px;
+  }
+
+  /* ---------- Pills ---------- */
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px;}
+  .tag{
+    font-size:12px;padding:3px 10px;border-radius:20px;
+    background:var(--accent-soft);color:var(--accent);
+    border:1px solid rgba(31,78,121,.14);
+  }
+  .tag.warm{background:var(--warm-soft);color:var(--warm);border-color:rgba(168,80,31,.16);}
+
+  /* ---------- Checklist ---------- */
+  .check{list-style:none;padding:0;margin:10px 0 0;}
+  .check li{
+    position:relative;padding-left:26px;margin-bottom:8px;color:var(--ink-2);
+  }
+  .check li::before{
+    content:"✓";position:absolute;left:0;top:0;color:var(--green);
+    font-weight:700;font-size:13px;
+  }
+
+  /* ---------- Week bar ---------- */
+  .timeline{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:26px 0 10px;}
+  .tl-cell{height:8px;border-radius:1px;}
+  .tl-labels{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10.5px;color:var(--muted);text-align:center;}
+
+  /* ---------- Misc ---------- */
+  .note{font-size:13px;color:var(--muted);margin-top:10px;}
+  hr{border:none;border-top:1px solid var(--line);margin:36px 0;}
+  .footer{
+    border-top:1px solid var(--line);padding-top:26px;margin-top:20px;
+    font-size:13px;color:var(--muted);
+  }
+  .quote{
+    font-family:Georgia,"Songti SC",serif;
+    font-size:19px;line-height:1.7;color:var(--ink);
+    padding-left:22px;border-left:2px solid var(--warm);
+    margin:30px 0;
+  }
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:0;}
+    nav.toc{display:none;}
+    h1{font-size:33px;}
+    .grid2{grid-template-columns:1fr;}
+    .stats{gap:26px;}
+    .wrap{padding:0 18px 80px;}
+    .stage-head{flex-wrap:wrap;gap:8px;}
+    .stage-head .weeks{margin-left:0;width:100%;}
+  }
+  @media print{
+    body{background:#fff;font-size:11pt;}
+    nav.toc{display:none;}
+    .layout{grid-template-columns:1fr;}
+    section{page-break-inside:avoid;}
+    .stage{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Learning Path · 2026</div>
+  <h1>从 SFT 到 RLVR<br>大模型算法工程师的强化学习教程</h1>
+  <p class="lede">基于 MIT、Stanford、Berkeley、Princeton 的公开课程与讲义重新编排。不是又一份课程清单，而是一条以「能改算法、能调系统、能设计 reward」为终点的 12 周路径。</p>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>周（含毕业项目）</span></div>
+    <div class="stat"><b>5</b><span>学习阶段</span></div>
+    <div class="stat"><b>8</b><span>动手实验</span></div>
+    <div class="stat"><b>45+</b><span>一手讲义与论文</span></div>
+  </div>
+</header>
+
+<div class="layout">
+
+<nav class="toc">
+  <div class="toc-title">目录</div>
+  <a href="#research">0 · 调研：这些课怎么用</a>
+  <a href="#model">1 · 能力模型：四层</a>
+  <a href="#roadmap">2 · 12 周路线图</a>
+  <a href="#s0">3 · 阶段 0：定位</a>
+  <a href="#s1">4 · 阶段 1：数学内核</a>
+  <a href="#s2">5 · 阶段 2：偏好对齐</a>
+  <a href="#s3">6 · 阶段 3：RLVR</a>
+  <a href="#s4">7 · 阶段 4：系统工程</a>
+  <a href="#s5">8 · 阶段 5：Agentic RL</a>
+  <a href="#project">9 · 毕业项目</a>
+  <a href="#labs">10 · 实验清单</a>
+  <a href="#papers">11 · 论文清单</a>
+  <a href="#pitfalls">12 · 常见坑</a>
+  <a href="#check">13 · 自检题</a>
+  <a href="#allres">14 · 资源总表</a>
+</nav>
+
+<main>
+
+<!-- ============ 0 ============ -->
+<section id="research">
+  <div class="sec-no">00 / RESEARCH</div>
+  <h2>先搞清楚：这些公开课各自解决什么问题</h2>
+  <p>我把能找到的高校课程按「对 LLM RL 的实际覆盖度」过了一遍。结论很直接：<strong>没有一门课是为你准备的完整答案</strong>，但每门课都有一个不可替代的片段。下面这张表说明每个片段该在什么时候用、用来干什么。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>课程 / 讲义</th><th>机构 · 主讲</th><th>它在 LLM RL 上的独特价值</th><th>用法</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Stanford CS336</b><br>L15 SFT/RLHF · L16 RLVR</td>
+          <td>Stanford · Tatsunori Hashimoto</td>
+          <td>目前最贴近工业决策的两讲：从 InstructGPT 的三阶段一路讲到 GRPO 的偏差、R1 / Kimi K1.5 / Qwen3 的完整配方对比。</td>
+          <td>主线，必看</td>
+        </tr>
+        <tr>
+          <td><b>Stanford CS224R</b><br>L3/L4/L8/L9/L10</td>
+          <td>Stanford · Chelsea Finn；嘉宾 Archit Sharma、Noam Brown</td>
+          <td>策略梯度与 Actor-Critic 的讲法最干净；L9 是 Archit Sharma 讲偏好优化（DPO 作者之一），L10 是 Noam Brown 讲推理 RL。</td>
+          <td>主线，必看</td>
+        </tr>
+        <tr>
+          <td><b>Berkeley CS285</b><br>Lecture 14 + Homework 4</td>
+          <td>UC Berkeley · Sergey Levine</td>
+          <td>经典 DRL 旗舰课里唯一单独开「LLM RL」讲次、并且配了独立作业的。作业质量高，适合练工程手感。</td>
+          <td>做 HW4</td>
+        </tr>
+        <tr>
+          <td><b>MIT 6.S191</b><br>Lecture 5 Deep RL</td>
+          <td>MIT · Alexander Amini</td>
+          <td>45 分钟把 MDP → 策略梯度 → Actor-Critic 讲完，节奏极快，最适合建立第一层直觉。</td>
+          <td>第 1 周热身</td>
+        </tr>
+        <tr>
+          <td><b>MIT 6.7920</b><br>Reinforcement Learning</td>
+          <td>MIT · Cathy Wu / Munther Dahleh</td>
+          <td>2/3 动态规划 + 1/3 前沿，纯理论、非 deep RL。价值在于把 Bellman、收敛性、近似 DP 讲透。</td>
+          <td>选读 3 讲</td>
+        </tr>
+        <tr>
+          <td><b>Bertsekas 教材 + RLTopics 2025</b></td>
+          <td>MIT · Dimitri Bertsekas</td>
+          <td>免费 400+ 页教材；2025 专题讲义直接用 AlphaZero 与 ChatGPT 讲「离线训练 + 在线推理」的统一框架。</td>
+          <td>工具书 / 查漏</td>
+        </tr>
+        <tr>
+          <td><b>RLHF Book + 配套课程</b></td>
+          <td>Nathan Lambert（Ai2）</td>
+          <td>13 讲视频 + 可下载 PDF，从 IFT、奖励模型、拒绝采样一路到 PPO / DPO / GRPO / GSPO / CISPO，还覆盖过优化与评测。是目前唯一按「后训练真实顺序」写的教科书。</td>
+          <td>系统精读</td>
+        </tr>
+        <tr>
+          <td><b>Princeton COS 597R</b></td>
+          <td>Princeton · Graham Neubig 等</td>
+          <td>LLM 全链路 seminar，post-training 周有很好的必读论文清单。</td>
+          <td>选读 reading list</td>
+        </tr>
+        <tr>
+          <td><b>HF LLM Course ch12</b><br>Deep RL Course</td>
+          <td>Hugging Face</td>
+          <td>交互式 notebook，从 0 跑通 GRPO 的最短路径，不用先配分布式环境。</td>
+          <td>第一个实验</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">课程链接、讲次与 PDF 地址见文末「资源总表」。学期更新会导致讲义链接变动，以课程主页为准。</p>
+
+  <h3>调研中最重要的三个判断</h3>
+
+  <div class="callout">
+    <span class="label">判断一</span>
+    <p><strong>没有任何一门公开课同时覆盖「算法」和「系统」。</strong>CS336 的算法最深，但系统只到 assignment 级别；CS285 的系统最完整，但 LLM 只占一讲。真正决定你能不能把 RL 跑起来的那部分知识——rollout 引擎、权重同步、并行切分、异步陈旧度——只能从 verl / OpenRLHF / NeMo-RL 的源码和文档里补。这正是多数工程师卡住的地方。</p>
+  </div>
+
+  <div class="callout warm">
+    <span class="label">判断二</span>
+    <p><strong>教学顺序和工业顺序是反的。</strong>课程从 MDP 和 Bellman 方程讲起，工业界从「reward 怎么设计、数据怎么筛」讲起。照课程顺序学，你会在第 3 周就想放弃；照工业顺序学，你会写出能跑但不知道为什么不收敛的代码。这份教程的解法是：<em>先用一页纸建立全局图景，再补数学，最后回到 reward 设计</em>。</p>
+  </div>
+
+  <div class="callout green">
+    <span class="label">判断三</span>
+    <p><strong>2025 年之后，重心已经从 RLHF 移到 RLVR。</strong>CS336 在 2026 春季把 RLVR 独立成第 16 讲；RLHF Book 把「推理模型的崛起」单列一章。偏好对齐仍然是必修，但它已经不是能力提升的主战场——可验证奖励才是。教程把 RLVR 放在第 6–7 周的正中央，而不是当附录。</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="model">
+  <div class="sec-no">01 / CAPABILITY</div>
+  <h2>能力模型：你到底要成为哪一种人</h2>
+  <p>「会 RL」在大模型团队里有四种完全不同的含义。先确认自己在哪一层，再决定投入。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>层级</th><th>能力</th><th>可验证的表现</th><th>多数人的状态</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>L1 概念层</b></td>
+          <td>把生成过程看成 MDP；说清 SFT 与 RL 的目标差异；理解 KL 约束的意义</td>
+          <td>能向产品经理解释「为什么 DPO 之后还要做 RL」</td>
+          <td>读几篇博客就有</td>
+        </tr>
+        <tr>
+          <td><b>L2 算法层</b></td>
+          <td>能推 policy gradient；能写出 PPO / GRPO 的 loss；能解释每个超参在做什么；能判断一篇新论文的改动是否成立</td>
+          <td>手推 DPO 从 KL 正则目标到分类 loss；能手改一版 loss 并做 ablation</td>
+          <td>多数人停在这里</td>
+        </tr>
+        <tr>
+          <td><b>L3 系统层</b></td>
+          <td>能画出一个 RL step 的时序；能算显存账本；能定位吞吐瓶颈；能处理 train/infer 数值不一致</td>
+          <td>把一个 GRPO 任务的吞吐提升 30% 以上，并说明钱花在哪</td>
+          <td><b>稀缺，也是分水岭</b></td>
+        </tr>
+        <tr>
+          <td><b>L4 任务层</b></td>
+          <td>能为一个真实业务设计可验证 reward；能构造数据课程；能防 reward hacking；能设计可信评测</td>
+          <td>把一个业务指标从 baseline 稳定提升，且没有靠刷分</td>
+          <td>靠项目喂出来</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="quote">面试里区分候选人的从来不是「知不知道 GRPO」，而是「GRPO 训练 reward 涨了但 pass@1 没涨，你怎么查」。这个问题同时考 L2、L3、L4。</p>
+
+  <p>这份教程的时间分配据此设计：<strong>L1 用 1 周，L2 用 4 周，L3 用 2 周，L4 用 2 周，最后 2 周做项目把四层串起来</strong>。如果你的目标只是「能读懂论文」，学到第 7 周就可以停；如果要在团队里负责 RL 训练，第 8–9 周的系统部分不能跳。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="roadmap">
+  <div class="sec-no">02 / ROADMAP</div>
+  <h2>12 周路线图</h2>
+  <p>按每周 8–10 小时设计：约 2 小时看讲义、3 小时读论文、4 小时写代码。这个强度对在职工程师可持续，也不需要一开始就有多卡集群——前 5 周单卡 24G 足够。</p>
+
+  <div class="timeline">
+    <div class="tl-cell" style="background:#c9b8a4"></div>
+    <div class="tl-cell" style="background:#1f4e79"></div>
+    <div class="tl-cell" style="background:#1f4e79"></div>
+    <div class="tl-cell" style="background:#1f4e79"></div>
+    <div class="tl-cell" style="background:#2f6b52"></div>
+    <div class="tl-cell" style="background:#2f6b52"></div>
+    <div class="tl-cell" style="background:#a8501f"></div>
+    <div class="tl-cell" style="background:#a8501f"></div>
+    <div class="tl-cell" style="background:#5b4b8a"></div>
+    <div class="tl-cell" style="background:#5b4b8a"></div>
+    <div class="tl-cell" style="background:#8a6d3b"></div>
+    <div class="tl-cell" style="background:#8a6d3b"></div>
+  </div>
+  <div class="tl-labels">
+    <span>W0</span><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span>
+    <span>W6</span><span>W7</span><span>W8</span><span>W9</span><span>W10</span><span>W11-12</span>
+  </div>
+
+  <div class="table-wrap" style="margin-top:26px;">
+    <table>
+      <thead><tr><th>周</th><th>阶段</th><th>这一周结束时你应该能做什么</th><th>主资源</th></tr></thead>
+      <tbody>
+        <tr><td><b>W0</b></td><td>定位</td><td>画出 post-training 全链路，标清每个模型的角色与是否可训练</td><td>CS336 L15 前半 + RLHF Book ch1–3</td></tr>
+        <tr><td><b>W1</b></td><td>数学内核</td><td>手写 MDP 五元组；解释值迭代与策略迭代的差别</td><td>MIT 6.S191 L5 + CS285 L4</td></tr>
+        <tr><td><b>W2</b></td><td>数学内核</td><td>手推 policy gradient；说清 baseline 为什么降方差</td><td>CS224R L3 + Spinning Up</td></tr>
+        <tr><td><b>W3</b></td><td>数学内核</td><td>逐行解释 PPO 的 clip 目标；能 ablate GAE 的 λ</td><td>CS224R L4 + CleanRL</td></tr>
+        <tr><td><b>W4</b></td><td>偏好对齐</td><td>训一个 reward model，并解释长度偏置怎么来的</td><td>CS336 L15 + CS224R L8</td></tr>
+        <tr><td><b>W5</b></td><td>偏好对齐</td><td>从目标函数推出 DPO loss；跑通 PPO-RLHF 最小闭环</td><td>CS224R L9 + RLHF Book ch6–9</td></tr>
+        <tr><td><b>W6</b></td><td>RLVR</td><td>为数学/代码任务设计 reward，并防住最常见的作弊路径</td><td>CS336 L16 + R1/K1.5 报告</td></tr>
+        <tr><td><b>W7</b></td><td>RLVR</td><td>解释 GRPO 的偏差来源；诊断「reward 涨、pass@1 不涨」</td><td>CS336 L16 + Dr.GRPO/DAPO</td></tr>
+        <tr><td><b>W8</b></td><td>系统工程</td><td>画出 RL step 时序图；算清一次训练的显存账本</td><td>verl 文档 + CS336 A5</td></tr>
+        <tr><td><b>W9</b></td><td>系统工程</td><td>定位吞吐瓶颈并做一次可量化的优化</td><td>verl / OpenRLHF 源码</td></tr>
+        <tr><td><b>W10–11</b></td><td>Agentic RL</td><td>设计一个多轮、可验证的 agent 任务并完成训练</td><td>RLHF Book ch13 + 前沿论文</td></tr>
+        <tr><td><b>W11–12</b></td><td>毕业项目</td><td>端到端交付一份可复现的实验报告</td><td>自选</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s0">
+  <div class="sec-no">03 / STAGE 0</div>
+  <h2>阶段 0 · 用一页纸建立全局图景</h2>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">00</span>
+      <h3>先把「谁在优化谁」搞清楚</h3>
+      <span class="weeks">第 0 周 · 约 5 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>绝大多数人学 RL 失败，不是因为数学难，而是因为一开始就跳进了公式，却不知道这个公式在整条流水线的哪个位置。这一周不学算法，只画图。</p>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">核心问题</p>
+          <ul>
+            <li>SFT、奖励模型、RL 三者分别在优化什么目标函数？</li>
+            <li>为什么 SFT 的极大似然不能直接得到「人类更喜欢」？</li>
+            <li>RLHF 里同时存在几个模型？哪些有梯度、哪些只做前向？</li>
+            <li>KL 惩罚到底在约束谁和谁的距离？</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源（按顺序）</p>
+          <ul>
+            <li><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_15.pdf" target="_blank">CS336 L15 前 30 分钟</a>：从 GPT-3 到 ChatGPT 的问题定义</li>
+            <li><a href="https://rlhfbook.com/course" target="_blank">RLHF Book 课程 Lecture 1</a>：全局 overview</li>
+            <li><a href="https://huggingface.co/learn/llm-course/chapter12" target="_blank">HF LLM Course ch12</a>：交互式，1 小时建立体感</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:22px;">产出物</p>
+      <p>一张 A4 手绘图，必须包含：预训练模型 → SFT 模型 → 奖励模型 → RL 策略 四个方框，标注每个模型的参数量级、是否参与反向传播、显存占用的大致比例。画不出来就说明还没建立图景，不要往下走。</p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能说出「有了 SFT 还需要 RL」的三个理由：演示数据无法表达"更好"、似然目标不区分错误严重程度、模型能力上限受限于人类示范质量</li>
+        <li>能解释为什么 RLHF 阶段通常冻结奖励模型，只更新策略</li>
+        <li>能说清 PPO 阶段四个模型各自占多少显存，以及为什么 GRPO 能省掉一个</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s1">
+  <div class="sec-no">04 / STAGE 1</div>
+  <h2>阶段 1 · 数学内核：只学以后真的会用到的部分</h2>
+  <p>RL 教材有 500 页，但你做 LLM 只需要其中大约 80 页。这一阶段刻意<strong>跳过</strong>：探索与利用理论、多臂老虎机的大部分内容、逆强化学习、离线 RL 的保守性证明。它们很重要，但不会帮你把 GRPO 调好。</p>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">01</span>
+      <h3>MDP、值函数与动态规划</h3>
+      <span class="weeks">第 1 周 · 8 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>目标不是会做题，而是建立「回报可以递归分解」这一条直觉。LLM 的特殊性在于状态转移是确定性的（拼接 token），这让很多经典 RL 的难点消失了，但也带来了新问题：动作空间是词表、horizon 是序列长度、奖励只在末端给出。</p>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">要掌握</p>
+          <ul>
+            <li>MDP 五元组在语言模型上的具体映射</li>
+            <li>回报、折扣因子、值函数、动作价值函数</li>
+            <li>Bellman 期望方程与最优方程</li>
+            <li>策略迭代 vs 值迭代；为什么 LLM 里几乎不用它们</li>
+            <li>蒙特卡洛与 TD 的偏差-方差差异</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://introtodeeplearning.com/slides/6S191_MIT_DeepLearning_L5.pdf" target="_blank">MIT 6.S191 L5</a>：先看，建立直觉</li>
+            <li><a href="https://rail.eecs.berkeley.edu/deeprlcourse/" target="_blank">CS285 Lecture 4</a>：RL basics，讲得最正</li>
+            <li><a href="http://incompleteideas.net/book/RLbook2020.pdf" target="_blank">Sutton &amp; Barto</a> ch3–4：只读这两章</li>
+            <li><a href="https://web.mit.edu/6.7920/www/" target="_blank">MIT 6.7920</a>：想补收敛性证明时选读</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warm">
+        <span class="label">LLM 场景的特殊性</span>
+        <p>在语言模型里，<code>P(s'|s,a) = 1</code>，状态转移就是把 token 拼到序列后面。这意味着：<strong>不需要学环境模型，也不存在探索导致的分布漂移</strong>。很多从机器人 RL 转过来的人会在这里过度设计。反过来，奖励稀疏（整条序列只给一个分数）和动作空间巨大（词表 15 万）才是真正的难点。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">02</span>
+      <h3>策略梯度：从 REINFORCE 到 PPO</h3>
+      <span class="weeks">第 2–3 周 · 16 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>这是整个教程里最不能跳的两周。PPO 的每一个细节——clip、GAE、熵正则、KL 系数——都会在后面的 GRPO 里以变体形式重现。你现在少理解的每一行，后面都要还。</p>
+
+      <h4>第 2 周：策略梯度定理与方差缩减</h4>
+      <ul>
+        <li>推导 <code>∇J = E[R · ∇log π]</code>，理解「为什么不用对奖励求导」</li>
+        <li>baseline 为什么不改变期望、却大幅降低方差</li>
+        <li>重要性采样与 off-policy 的关系（后面理解 PPO 的 ratio 全靠它）</li>
+        <li>资源：<a href="https://cs224r.stanford.edu/slides/03_cs224r_policy_gradients_2026.pdf" target="_blank">CS224R L3</a>、<a href="https://spinningup.openai.com" target="_blank">Spinning Up</a> 的 VPG 部分</li>
+      </ul>
+
+      <h4>第 3 周：Actor-Critic、GAE 与 PPO</h4>
+      <ul>
+        <li>优势函数 <code>A = Q - V</code> 的意义；为什么用 V 做 baseline</li>
+        <li>GAE 的 λ：λ=0 是单步 TD（低方差高偏差），λ=1 是蒙特卡洛（高方差低偏差）</li>
+        <li>TRPO 的信任域 → PPO 的 clip：一次近似换来的工程可行性</li>
+        <li>资源：<a href="https://cs224r.stanford.edu/slides/04_cs224r_actor_critic_2026.pdf" target="_blank">CS224R L4</a>、<a href="https://arxiv.org/abs/1707.06347" target="_blank">PPO 原论文</a>、<a href="https://github.com/vwxyzjn/cleanrl" target="_blank">CleanRL</a></li>
+      </ul>
+
+      <p class="block-label" style="margin-top:22px;">实验 1 · 把 PPO 拆开看</p>
+      <p>不要用库。找 CleanRL 的单文件 PPO，在 CartPole 上跑通后，依次做四组 ablation：① 去掉 clip；② 去掉 GAE 改用蒙特卡洛回报；③ 去掉熵正则；④ 把 advantage 归一化去掉。记录每组曲线的方差和最终回报。<strong>这一步的目的是让你对「哪个组件在起什么作用」有肌肉记忆。</strong></p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>不看资料手推 policy gradient，并说明每一项的物理含义</li>
+        <li>解释 PPO 的 clip 为什么能限制策略更新幅度，以及 ratio 超过 1±ε 时梯度会发生什么</li>
+        <li>能说清 GAE 的 λ 与偏差-方差权衡的定量关系</li>
+        <li>能解释为什么 LLM 的 PPO 需要在每个 token 上加 KL 惩罚，而不是只在末端</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s2">
+  <div class="sec-no">05 / STAGE 2</div>
+  <h2>阶段 2 · 偏好对齐：从人类反馈到 DPO</h2>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">03</span>
+      <h3>奖励建模：把「更好」变成一个数</h3>
+      <span class="weeks">第 4 周 · 8 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>奖励模型是整条链路里最容易被低估的一环。它决定了 RL 的天花板——策略只能优化到奖励模型认为好的程度，而奖励模型只能学到标注数据里体现的偏好。</p>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">要掌握</p>
+          <ul>
+            <li>Bradley-Terry 模型：<code>P(y_w ≻ y_l) = σ(r(y_w) - r(y_l))</code></li>
+            <li>pointwise / pairwise / listwise 三种标注形式的取舍</li>
+            <li>偏好数据的系统性偏差：长度、位置、标注者背景、格式偏好</li>
+            <li>奖励模型的评估：pairwise accuracy、margin 分布、跨分布泛化</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://cs224r.stanford.edu/slides/08_cs224r_reward_learning_2026.pdf" target="_blank">CS224R L8 Reward Learning</a></li>
+            <li><a href="https://rlhfbook.com" target="_blank">RLHF Book</a> ch5 奖励模型 · ch10–11 偏好的本质</li>
+            <li><a href="https://arxiv.org/abs/1706.03741" target="_blank">Christiano et al. 2017</a>：一切的起点</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 2 · 训一个会暴露问题的奖励模型</p>
+      <p>用 0.5B 级别的模型 + 公开偏好数据（UltraFeedback 子集）训一个 reward model。重点不是刷准确率，而是做三件事：① 统计奖励与回答长度的相关性，亲手看到长度偏置；② 用同一 prompt 的两个仅风格不同的回答测试，看模型是否偏好更长的；③ 在训练集外的分布上测准确率，观察掉多少。</p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能推导 Bradley-Terry 的负对数似然，并解释为什么它等价于 pairwise ranking loss</li>
+        <li>能解释「奖励模型准确率 70% 但 RL 效果很差」的三种可能原因</li>
+        <li>能说清为什么工业界常用「AI 反馈 + 人类反馈」混合，以及各自的风险</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">04</span>
+      <h3>PPO-RLHF 与 DPO：两条通往同一目标的路径</h3>
+      <span class="weeks">第 5 周 · 10 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>这一周的核心是一次推导：<strong>从带 KL 约束的奖励最大化目标，推到 DPO 的分类损失</strong>。推完你会明白 DPO 不是「另一个算法」，而是同一个目标在闭式解下的重参数化。理解这一点，你才能判断什么时候该用 DPO、什么时候必须回到 PPO/GRPO。</p>
+
+      <div class="callout">
+        <span class="label">推导主线</span>
+        <p>目标：<code>max E[r(x,y)] - β·KL(π‖π_ref)</code> → 最优策略有闭式解 <code>π*(y|x) ∝ π_ref(y|x)·exp(r/β)</code> → 反解出 <code>r = β·log(π*/π_ref)</code> → 代回 Bradley-Terry → 得到只含策略的损失。<strong>关键洞察：DPO 把「奖励」隐式地定义成了策略与参考模型的 log-ratio。</strong>这也解释了为什么 DPO 训久了会退化——它在同时推高好样本和压低坏样本的 log-prob，而没有任何机制阻止后者无限下降。</p>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">要掌握</p>
+          <ul>
+            <li>PPO-RLHF 的完整数据流：采样 → 打分 → 优势 → 更新</li>
+            <li>价值头（critic）的初始化与它对训练稳定性的影响</li>
+            <li>token-level KL 与 sequence-level KL 的区别</li>
+            <li>DPO 的 β 在控制什么；β 过大/过小的现象</li>
+            <li>过优化（over-optimization）：奖励涨、真实质量降</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://cs224r.stanford.edu/slides/09_cs224r_rlhf_2026.pdf" target="_blank">CS224R L9</a>（Archit Sharma 主讲）</li>
+            <li><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_15.pdf" target="_blank">CS336 L15</a> 后半</li>
+            <li><a href="https://rlhfbook.com" target="_blank">RLHF Book</a> ch6 PPO · ch8 DPO · ch14 过优化</li>
+            <li><a href="https://arxiv.org/abs/2305.18290" target="_blank">DPO 原论文</a></li>
+            <li><a href="https://arxiv.org/abs/2402.07319" target="_blank">Secrets of RLHF</a>：PPO vs DPO 的系统对比</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 3 · 跑通两条路并对比</p>
+      <p>同一个 SFT 起点、同一份偏好数据，分别跑 DPO 和 PPO-RLHF（TRL 即可，单卡可行）。对比四项：训练稳定性（loss 抖动）、显存峰值、最终胜率（用第三方模型当裁判）、以及「回答长度变化」。<strong>你会看到 DPO 更稳但更容易长度爆炸，PPO 更贵但更可控。</strong></p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能不看资料完整推出 DPO loss</li>
+        <li>能解释 β 的两种极限行为（β→∞ 退化为 SFT，β→0 退化为无约束奖励最大化）</li>
+        <li>能说清 DPO 与 PPO 在「是否在线采样」上的本质差异，以及由此带来的一切后果</li>
+        <li>能设计一个检测过优化的实验（奖励模型分数 vs 独立裁判分数）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s3">
+  <div class="sec-no">06 / STAGE 3</div>
+  <h2>阶段 3 · RLVR：可验证奖励与推理模型</h2>
+  <p>这是整份教程的重心。2024 年之前，后训练等于 RLHF；2025 年之后，能力提升几乎都来自 RLVR。两者的根本差别不在算法，而在<strong>奖励是否可被程序精确判定</strong>。</p>
+
+  <div class="callout green">
+    <span class="label">一句话理解 RLVR</span>
+    <p>RLHF 用「人觉得好」当奖励，奖励模型可以被刷分；RLVR 用「答案对不对、单测过不过、环境成不成功」当奖励，reward 更难作弊，因此可以放心地把算力堆上去。<strong>它没有消除 specification problem，只是把它变成了工程问题：你能不能写出一个可靠的 verifier。</strong></p>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">05</span>
+      <h3>可验证奖励的设计与陷阱</h3>
+      <span class="weeks">第 6 周 · 9 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>多数 RLVR 项目失败在 reward 上，而不是算法上。这一周要建立的是「攻击者视角」：假设模型会不惜一切代价拿分，你能堵住多少漏洞。</p>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">要掌握</p>
+          <ul>
+            <li>答案抽取的鲁棒性：格式、单位、等价表达式、多解</li>
+            <li>代码任务的奖励：单测通过率、编译成功、超时、内存</li>
+            <li>常见作弊路径：猜答案、抄题面、利用 verifier 的宽松匹配</li>
+            <li>难度过滤：全对和全错的样本都不产生梯度</li>
+            <li>pass@k 与 maj@k 的区别，以及为什么训练时看前者、部署时看后者</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_16.pdf" target="_blank">CS336 L16</a>：本阶段主线</li>
+            <li><a href="https://rlhfbook.com" target="_blank">RLHF Book</a> ch7 推理模型的崛起</li>
+            <li><a href="https://arxiv.org/abs/2501.12948" target="_blank">DeepSeek-R1</a>：纯结果监督的完整配方</li>
+            <li><a href="https://arxiv.org/abs/2501.12599" target="_blank">Kimi K1.5</a>：长度控制与数据筛选</li>
+            <li><a href="https://arxiv.org/abs/2411.15124" target="_blank">Tülu 3</a>：RLVR 的工程化实践</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 4 · 亲手把 reward 刷坏</p>
+      <p>写一个数学答案 verifier，然后<strong>故意</strong>用最宽松的匹配（比如只检查最终数字是否出现在回答里）。跑一轮 GRPO，观察 reward 曲线飙升但真实准确率不动——这就是 reward hacking 的现场。再收紧 verifier，重跑，对比曲线。这个实验比读十篇论文更有用。</p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能为一个新任务列出至少 5 条可能的作弊路径，并给出对应的 verifier 设计</li>
+        <li>能解释为什么「全部答对」的样本对 GRPO 没有梯度贡献</li>
+        <li>能说清 pass@1 与 pass@k 在训练监控中分别该看哪个</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">06</span>
+      <h3>GRPO 及其变体：省掉 critic 的代价</h3>
+      <span class="weeks">第 7 周 · 10 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>GRPO 现在几乎是开源社区的默认选择，但它不是「免费的 PPO」。这一周要把它的每一个设计选择拆开，看清楚哪些是简化、哪些是引入了新的偏差。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>设计点</th><th>GRPO 的做法</th><th>带来的问题</th><th>后续修补</th></tr></thead>
+          <tbody>
+            <tr><td>优势估计</td><td>用同一 prompt 的一组样本做组内标准化</td><td>组内全对/全错时标准差为 0，梯度消失</td><td>动态采样、难度过滤</td></tr>
+            <tr><td>critic</td><td>直接去掉</td><td>失去 token 级信用分配，长序列靠稀疏末端奖励</td><td>过程奖励模型、value 预热</td></tr>
+            <tr><td>长度</td><td>除以序列长度做归一化</td><td>鼓励「错误但更长」的回答</td><td>Dr.GRPO 直接取消长度归一化；或加长度惩罚</td></tr>
+            <tr><td>loss 聚合</td><td>原论文用 sample-level，工程多用 token-level</td><td>长 CoT 场景下方差极大、易崩</td><td>token-mean 聚合</td></tr>
+            <tr><td>裁剪</td><td>对称 clip</td><td>低概率 token 被过度抑制，熵塌缩</td><td>clip-higher（DAPO）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid2" style="margin-top:20px;">
+        <div>
+          <p class="block-label">必读</p>
+          <ul>
+            <li><a href="https://arxiv.org/abs/2402.03300" target="_blank">DeepSeekMath</a>：GRPO 出处</li>
+            <li><a href="https://arxiv.org/abs/2503.20783" target="_blank">Dr. GRPO</a>：证明长度与标准差归一化会引入偏差</li>
+            <li><a href="https://arxiv.org/abs/2503.14476" target="_blank">DAPO</a>：clip-higher、动态采样、token-level loss</li>
+            <li><a href="https://arxiv.org/abs/2507.18071" target="_blank">GSPO</a>：把重要性比率从 token 级提到序列级</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">看讲义</p>
+          <ul>
+            <li><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_16.pdf" target="_blank">CS336 L16</a>：PPO → GRPO 的审计视角</li>
+            <li><a href="https://cs224r.stanford.edu/slides/10_cs224r_rl_for_llms_reasoning_2026.pdf" target="_blank">CS224R L10</a>（Noam Brown）：推理 RL 的问题设定</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 5 · 复现一次「训练崩了」</p>
+      <p>用 1.5B 模型在 GSM8K 上跑 GRPO。全程记录六个量：reward 均值、response 长度、策略熵、clip 比例、零方差组占比、验证集 pass@1。你大概率会看到：前 100 步 reward 和长度一起涨，然后熵快速下降，pass@1 停滞。此时把归一化从「除以长度」改成 Dr.GRPO 的常数归一化，重跑，对比曲线。<strong>这个实验的价值在于让你亲眼看到偏差如何表现为训练现象。</strong></p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能画出 GRPO 与 PPO 的计算图差异，并指出省掉的是哪一块显存和哪一项能力</li>
+        <li>能解释「组内标准差为 0」为什么会导致零梯度，以及工程上怎么处理</li>
+        <li>能诊断「reward 涨、pass@1 不涨」的五种原因并给出排查顺序</li>
+        <li>能说出 DAPO 的四个改动各自解决了什么问题</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s4">
+  <div class="sec-no">07 / STAGE 4</div>
+  <h2>阶段 4 · 系统工程：从「能跑」到「跑得动」</h2>
+  <p>这是公开课覆盖最薄弱、但工业界最值钱的一段。核心矛盾只有一个：<strong>RL 训练需要不断用最新策略重新生成样本，而生成（推理）和训练（反向传播）用的是完全不同的引擎、并行方式和数值精度。</strong> 整个 RL 系统设计都在解决这个矛盾。</p>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">07</span>
+      <h3>一次 RL step 的解剖</h3>
+      <span class="weeks">第 8 周 · 9 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>你需要能把一次迭代拆成五个阶段，并估算每个阶段的耗时占比。经验值：在同步模式下，<strong>rollout 通常占 60–80% 的时间</strong>，这也是为什么所有框架都在做推理加速和异步化。</p>
+
+      <ol>
+        <li><strong>Rollout</strong>：用推理引擎（vLLM / SGLang）对一批 prompt 采样 n 条回答</li>
+        <li><strong>Reward / Verifier</strong>：规则判定或奖励模型打分（可以是 CPU 集群，也可以是 GPU）</li>
+        <li><strong>Advantage 计算</strong>：GAE 或组内标准化</li>
+        <li><strong>Actor 更新</strong>：多个 mini-batch、多个 epoch 的反向传播</li>
+        <li><strong>权重同步</strong>：把更新后的 actor 权重推给推理引擎</li>
+      </ol>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">要掌握</p>
+          <ul>
+            <li>colocate（训练与推理同卡分时复用）vs disaggregated（分离部署）的取舍</li>
+            <li>权重同步的三种方式：NCCL broadcast、CUDA IPC、落盘重载</li>
+            <li>并行策略：FSDP / TP / PP / EP 在 RL 场景下的组合</li>
+            <li>显存账本：参数 + 梯度 + 优化器状态 + 激活 + KV Cache</li>
+            <li>train-inference mismatch：kernel 差异、dtype、MoE 路由不一致</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://github.com/volcengine/verl" target="_blank">verl</a> 文档与 HybridFlow 论文</li>
+            <li><a href="https://github.com/OpenRLHF/OpenRLHF" target="_blank">OpenRLHF</a>：Ray + vLLM 的生产级实现</li>
+            <li><a href="https://github.com/NVIDIA-NeMo/RL" target="_blank">NeMo-RL</a>：NVIDIA 生态的参考实现</li>
+            <li><a href="https://github.com/stanford-cs336/assignment5-alignment" target="_blank">CS336 Assignment 5</a>：从零实现对齐训练</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 6 · 做一次有数字的性能优化</p>
+      <p>在 verl 上用单机 8 卡跑 GRPO，先做 baseline profile：把每个 step 拆成 rollout / reward / update / sync 四段计时。然后做两件事：① 提高 <code>rollout.n</code> 或换更快的推理后端；② 改用异步或 partial rollout。报告吞吐（tokens/s）提升了多少、代价是什么（样本陈旧度、显存、实现复杂度）。<strong>没有数字的优化不算优化。</strong></p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能在白板上画出一次 RL step 的完整时序图，标注数据流和同步点</li>
+        <li>给定模型大小、卡数、序列长度，能估算显存是否够、瓶颈在哪个阶段</li>
+        <li>能解释「训练时 loss 正常但推理效果变差」的三种数值原因</li>
+        <li>能说清异步 RL 中「样本陈旧度」如何影响梯度有效性</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s5">
+  <div class="sec-no">08 / STAGE 5</div>
+  <h2>阶段 5 · Agentic RL：把 RL 从单轮拉到多轮</h2>
+
+  <div class="stage">
+    <div class="stage-head">
+      <span class="stage-num">08</span>
+      <h3>多轮交互、信用分配与环境工程</h3>
+      <span class="weeks">第 10–11 周 · 12 小时</span>
+    </div>
+    <div class="stage-body">
+      <p>单轮 RLVR 的 MDP 是「一段文本进、一段文本出」。Agentic RL 把它变成「多轮工具调用 + 环境反馈」。算法上的变化其实不大，<strong>难的是环境：你需要一个能大规模并行、可重置、可判定成功、且不容易被钻空子的沙箱。</strong></p>
+
+      <div class="grid2">
+        <div>
+          <p class="block-label">核心问题</p>
+          <ul>
+            <li>多轮轨迹的信用分配：哪一步导致了失败？</li>
+            <li>outcome reward vs process reward 的取舍</li>
+            <li>长尾轨迹：同一批里有的 2 轮结束、有的 50 轮</li>
+            <li>环境构建成本远高于算法实现成本</li>
+            <li>评测：单轮 benchmark 无法反映 agent 能力</li>
+          </ul>
+        </div>
+        <div>
+          <p class="block-label">资源</p>
+          <ul>
+            <li><a href="https://rlhfbook.com" target="_blank">RLHF Book</a> ch13 工具使用与 agent</li>
+            <li><a href="https://cs224r.stanford.edu/slides/10_cs224r_rl_for_llms_reasoning_2026.pdf" target="_blank">CS224R L10</a>：推理与搜索的统一视角</li>
+            <li><a href="https://arxiv.org/abs/2305.20050" target="_blank">Let's Verify Step by Step</a>：过程奖励的经典工作</li>
+            <li><a href="https://github.com/volcengine/verl" target="_blank">verl</a> 的多轮 / tool 示例</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="block-label" style="margin-top:20px;">实验 7 · 一个两轮的工具调用任务</p>
+      <p>构造一个简单环境：模型可以先查数据库、再算数、最后给答案。设计两套奖励——纯结果奖励，以及「中间步骤格式正确 + 结果正确」的过程奖励。用 GRPO 各训一次，对比样本效率与最终成功率。<strong>你会直观感受到：过程奖励能加速，但一旦设计不当就会把模型训成「格式表演家」。</strong></p>
+
+      <p class="block-label">验收标准</p>
+      <ul class="check">
+        <li>能设计一个可验证的 agentic 任务，并说明 verifier 如何防作弊</li>
+        <li>能解释为什么 agentic RL 的瓶颈通常在环境吞吐而不是 GPU</li>
+        <li>能说清 process reward 的两种失败模式：奖励作弊与信用错配</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="project">
+  <div class="sec-no">09 / CAPSTONE</div>
+  <h2>毕业项目：三选一，必须带失败分析</h2>
+  <p>项目的评判标准不是「指标涨了」，而是<strong>你能不能解释它为什么涨、以及它在什么情况下会不涨</strong>。报告里必须有一节叫「我们试过但没用的方法」。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>选项</th><th>任务</th><th>交付物</th><th>难度</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>A · 复现</b></td>
+          <td>在 1.5B–3B 模型上复现 R1-Zero 式训练：纯 RLVR、无 SFT 冷启动，观察是否出现自我反思与长度增长</td>
+          <td>训练曲线 + 消融 + 与 SFT 冷启动的对比</td>
+          <td>中</td>
+        </tr>
+        <tr>
+          <td><b>B · 落地</b></td>
+          <td>为一个真实业务任务（如结构化抽取、SQL 生成、客服话术）设计 reward 与数据课程，做完整 RLVR</td>
+          <td>reward 设计文档 + 线上/离线指标 + 作弊审计</td>
+          <td>中高</td>
+        </tr>
+        <tr>
+          <td><b>C · 改算法</b></td>
+          <td>在 GRPO 上做一个改动（如动态采样阈值、非对称 clip、序列级重要性比率），做严谨 ablation</td>
+          <td>代码 patch + 三组以上对照实验 + 失效分析</td>
+          <td>高</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note">建议选 B。A 的公开复现太多，很难做出增量；C 需要较好的算力与实验设计能力；B 最能体现 L4 任务层的能力，也最接近真实工作。</p>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="labs">
+  <div class="sec-no">10 / LABS</div>
+  <h2>实验清单</h2>
+  <p>八个实验，按依赖顺序排列。前五个单卡 24G 可完成，第六个需要 8 卡，第七、八个视项目而定。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>实验</th><th>规模</th><th>关键观测</th><th>周</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>CleanRL PPO 逐行拆解 + 四组 ablation</td><td>CPU / 单卡</td><td>方差、回报、clip 比例</td><td>W3</td></tr>
+        <tr><td>2</td><td>训练 reward model 并暴露长度偏置</td><td>0.5B · 单卡</td><td>奖励-长度相关性、OOD 准确率</td><td>W4</td></tr>
+        <tr><td>3</td><td>DPO vs PPO-RLHF 对比</td><td>0.5–1.5B · 单卡</td><td>稳定性、显存、胜率、长度漂移</td><td>W5</td></tr>
+        <tr><td>4</td><td>故意把 verifier 放宽，观察 reward hacking</td><td>1.5B · 单卡</td><td>reward 与真实准确率的背离</td><td>W6</td></tr>
+        <tr><td>5</td><td>GSM8K 上 GRPO 全流程 + Dr.GRPO 对比</td><td>1.5B · 1–2 卡</td><td>熵、长度、零方差组占比、pass@1</td><td>W7</td></tr>
+        <tr><td>6</td><td>verl 吞吐 profile 与优化</td><td>7B · 8 卡</td><td>四阶段耗时占比、tokens/s</td><td>W8–9</td></tr>
+        <tr><td>7</td><td>两轮 tool-use 的 GRPO，outcome vs process reward</td><td>1.5–7B</td><td>样本效率、成功率、格式作弊</td><td>W10</td></tr>
+        <tr><td>8</td><td>毕业项目</td><td>自定</td><td>端到端指标 + 失败分析</td><td>W11–12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="label">实验记录模板</span>
+    <p>每个实验固定记六项，形成习惯：<strong>假设（我预期看到什么）· 配置（含随机种子）· 曲线（reward / 熵 / 长度 / 验证指标）· 异常（哪一步不符合预期）· 解释（为什么）· 下一步</strong>。这份记录在面试时比简历有用。</p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="papers">
+  <div class="sec-no">11 / PAPERS</div>
+  <h2>论文清单：按阶段读，不要按年份读</h2>
+
+  <h4>基础（第 1–3 周）</h4>
+  <ul>
+    <li>Williams 1992 · <em>Simple Statistical Gradient-Following Algorithms</em> — REINFORCE 原文，短，值得读</li>
+    <li>Schulman et al. 2015 · <em>Trust Region Policy Optimization</em> — 理解 PPO 的前身</li>
+    <li>Schulman et al. 2017 · <em>Proximal Policy Optimization</em> — 必读，注意它的实验部分有多简略</li>
+    <li>Schulman et al. 2015 · <em>High-Dimensional Continuous Control Using GAE</em> — GAE 的由来</li>
+  </ul>
+
+  <h4>偏好对齐（第 4–5 周）</h4>
+  <ul>
+    <li>Christiano et al. 2017 · <em>Deep RL from Human Preferences</em></li>
+    <li>Ouyang et al. 2022 · <em>InstructGPT</em> — 三阶段范式的定义者</li>
+    <li>Stiennon et al. 2020 · <em>Learning to Summarize from Human Feedback</em> — 过优化的最早系统观察</li>
+    <li>Rafailov et al. 2023 · <em>DPO</em></li>
+    <li>Zheng et al. 2024 · <em>Secrets of RLHF in LLMs Part I: PPO</em> — 工程细节最全</li>
+    <li>Gao et al. 2023 · <em>Scaling Laws for Reward Model Overoptimization</em></li>
+  </ul>
+
+  <h4>RLVR 与推理（第 6–7 周）</h4>
+  <ul>
+    <li>Shao et al. 2024 · <em>DeepSeekMath</em> — GRPO 出处</li>
+    <li>DeepSeek-AI 2025 · <em>DeepSeek-R1</em> — 纯 RL 激发推理的完整配方</li>
+    <li>Kimi Team 2025 · <em>Kimi k1.5</em> — 长度控制、数据筛选、long2short</li>
+    <li>Lambert et al. 2024 · <em>Tülu 3</em> — RLVR 的工程化范本</li>
+    <li>Liu et al. 2025 · <em>Understanding R1-Zero-Like Training (Dr. GRPO)</em> — 揭示归一化偏差</li>
+    <li>Yu et al. 2025 · <em>DAPO</em> — 四个工程改动的系统消融</li>
+    <li>Zheng et al. 2025 · <em>GSPO</em> — 序列级重要性比率</li>
+    <li>Lightman et al. 2023 · <em>Let's Verify Step by Step</em> — 过程监督</li>
+  </ul>
+
+  <h4>系统与分析（第 8–9 周）</h4>
+  <ul>
+    <li>Sheng et al. 2024 · <em>HybridFlow / verl</em> — RL 训练框架的编排抽象</li>
+    <li>Hu et al. 2024 · <em>OpenRLHF</em> — Ray + vLLM 的生产实现</li>
+    <li>Snell et al. 2024 · <em>Scaling LLM Test-Time Compute</em> — 训练时与推理时算力的权衡</li>
+  </ul>
+
+  <h4>Agentic（第 10–11 周）</h4>
+  <ul>
+    <li>RLHF Book ch13 · 工具使用与函数调用</li>
+    <li>近两年的 agentic RL survey 与 τ-bench / SWE-bench 类评测论文，按你的业务方向选读</li>
+  </ul>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="pitfalls">
+  <div class="sec-no">12 / PITFALLS</div>
+  <h2>十个会浪费你两周的坑</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>现象</th><th>常见误判</th><th>实际原因</th></tr></thead>
+      <tbody>
+        <tr><td>reward 一直涨，评测不动</td><td>「模型在学，再训训就好」</td><td>reward hacking 或 verifier 太松，先审计 reward 再谈调参</td></tr>
+        <tr><td>训练几步后 loss 变 NaN</td><td>「学习率太大」</td><td>常见是 log-prob 与 logits 不一致、或除零（组内 std=0）</td></tr>
+        <tr><td>回答越来越长</td><td>「模型变啰嗦了」</td><td>长度归一化在奖励「长而错」；检查是否按长度除了 loss</td></tr>
+        <tr><td>熵迅速塌到接近 0</td><td>「收敛了」</td><td>过度裁剪 + 低概率 token 被压死，之后不再有探索</td></tr>
+        <tr><td>验证集指标抖动极大</td><td>「RL 本来就不稳」</td><td>采样温度、n 太小、评测样本太少；先固定评测协议</td></tr>
+        <tr><td>8 卡利用率只有 30%</td><td>「卡不够」</td><td>rollout 与 train 串行、权重同步用落盘、长尾样本拖尾</td></tr>
+        <tr><td>训练正常，部署效果差</td><td>「过拟合」</td><td>train-infer 数值不一致：dtype、kernel、chat template 不同</td></tr>
+        <tr><td>换个大模型就崩</td><td>「框架不支持」</td><td>通常是并行切分与推理引擎的 TP 配置不匹配</td></tr>
+        <tr><td>照搬论文超参不 work</td><td>「论文造假」</td><td>数据分布、模型规模、base model 差异远大于超参差异</td></tr>
+        <tr><td>加了 KL 反而不稳</td><td>「KL 没用」</td><td>KL 系数与学习率需要联合调；KL 估计器选择（k1/k3）也有影响</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="check">
+  <div class="sec-no">13 / SELF-CHECK</div>
+  <h2>自检：答不上来就回到对应阶段</h2>
+
+  <h4>概念层</h4>
+  <ol>
+    <li>把 LLM 生成写成 MDP，五个元素分别是什么？奖励通常给在哪些位置？</li>
+    <li>SFT 的最大似然目标，与 RL 的期望回报目标，在什么条件下等价？</li>
+    <li>KL 惩罚约束的是策略与谁的距离？为什么不能只约束末端？</li>
+  </ol>
+
+  <h4>算法层</h4>
+  <ol start="4">
+    <li>手推 policy gradient，并说明 baseline 为什么不引入偏差。</li>
+    <li>PPO 的 clip 在 ratio 超出区间时梯度是多少？这为什么是「悲观」的？</li>
+    <li>从 KL 正则目标推出 DPO loss，指出哪一步做了 Bradley-Terry 假设。</li>
+    <li>GRPO 与 PPO 的计算图差在哪？省掉的 critic 原本承担什么功能？</li>
+    <li>Dr.GRPO 指出 GRPO 的哪两处归一化引入了偏差？分别导致什么现象？</li>
+  </ol>
+
+  <h4>系统层</h4>
+  <ol start="9">
+    <li>一个 7B 模型做 GRPO，4 卡 80G，序列长度 8K，rollout.n=8，显存够吗？怎么估？</li>
+    <li>同步 RL 中 rollout 占 70% 时间，你有哪些手段把它降下来？各自的代价是什么？</li>
+  </ol>
+
+  <h4>任务层</h4>
+  <ol start="11">
+    <li>给「客服工单分类」设计一个可验证奖励，列出至少三条作弊路径及对策。</li>
+    <li>你的 RLVR 实验 reward 涨了 20%，pass@1 只涨 1%，写出你的排查顺序。</li>
+  </ol>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="allres">
+  <div class="sec-no">14 / INDEX</div>
+  <h2>资源总表</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>资源</th><th>类型</th><th>链接</th></tr></thead>
+      <tbody>
+        <tr><td>MIT 6.S191 Introduction to Deep Learning</td><td>课程主页</td><td><a href="https://introtodeeplearning.com/" target="_blank">introtodeeplearning.com</a></td></tr>
+        <tr><td>MIT 6.S191 Lecture 5 · Deep Reinforcement Learning</td><td>讲义 PDF</td><td><a href="https://introtodeeplearning.com/slides/6S191_MIT_DeepLearning_L5.pdf" target="_blank">slides L5</a></td></tr>
+        <tr><td>MIT 6.7920 Reinforcement Learning</td><td>课程主页</td><td><a href="https://web.mit.edu/6.7920/www/" target="_blank">web.mit.edu/6.7920</a></td></tr>
+        <tr><td>Bertsekas · A Course in Reinforcement Learning</td><td>免费教材</td><td><a href="http://web.mit.edu/dimitrib/www/RLbook.html" target="_blank">RLbook.html</a></td></tr>
+        <tr><td>Bertsekas · RL Topics 2025（AlphaZero / ChatGPT）</td><td>讲义 PDF</td><td><a href="https://web.mit.edu/dimitrib/www/RLTopics_2025_Lect1.pdf" target="_blank">RLTopics_2025_Lect1.pdf</a></td></tr>
+        <tr><td>Stanford CS336 Language Modeling from Scratch</td><td>课程主页</td><td><a href="https://cs336.stanford.edu/" target="_blank">cs336.stanford.edu</a></td></tr>
+        <tr><td>CS336 Lecture 15 · SFT / RLHF</td><td>讲义 PDF</td><td><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_15.pdf" target="_blank">lecture_15.pdf</a></td></tr>
+        <tr><td>CS336 Lecture 16 · RLVR</td><td>讲义 PDF</td><td><a href="https://github.com/stanford-cs336/lectures/blob/main/lecture_16.pdf" target="_blank">lecture_16.pdf</a></td></tr>
+        <tr><td>CS336 Assignment 5 · Alignment &amp; Reasoning RL</td><td>作业代码</td><td><a href="https://github.com/stanford-cs336/assignment5-alignment" target="_blank">assignment5-alignment</a></td></tr>
+        <tr><td>Stanford CS224R Deep Reinforcement Learning</td><td>课程主页</td><td><a href="https://cs224r.stanford.edu/" target="_blank">cs224r.stanford.edu</a></td></tr>
+        <tr><td>CS224R L3 · Policy Gradients</td><td>讲义 PDF</td><td><a href="https://cs224r.stanford.edu/slides/03_cs224r_policy_gradients_2026.pdf" target="_blank">03_policy_gradients</a></td></tr>
+        <tr><td>CS224R L4 · Actor-Critic</td><td>讲义 PDF</td><td><a href="https://cs224r.stanford.edu/slides/04_cs224r_actor_critic_2026.pdf" target="_blank">04_actor_critic</a></td></tr>
+        <tr><td>CS224R L8 · Reward Learning</td><td>讲义 PDF</td><td><a href="https://cs224r.stanford.edu/slides/08_cs224r_reward_learning_2026.pdf" target="_blank">08_reward_learning</a></td></tr>
+        <tr><td>CS224R L9 · RL for LLMs: Preference Optimization</td><td>讲义 PDF</td><td><a href="https://cs224r.stanford.edu/slides/09_cs224r_rlhf_2026.pdf" target="_blank">09_rlhf</a></td></tr>
+        <tr><td>CS224R L10 · RL for LLMs: Reasoning</td><td>讲义 PDF</td><td><a href="https://cs224r.stanford.edu/slides/10_cs224r_rl_for_llms_reasoning_2026.pdf" target="_blank">10_reasoning</a></td></tr>
+        <tr><td>UC Berkeley CS285 Deep RL（含 Lecture 14 LLM RL、HW4）</td><td>课程主页</td><td><a href="https://rail.eecs.berkeley.edu/deeprlcourse/" target="_blank">rail.eecs.berkeley.edu</a></td></tr>
+        <tr><td>Princeton COS 597R · Deep Dive into LLM</td><td>课程主页</td><td><a href="https://princeton-cos597r.github.io/" target="_blank">princeton-cos597r</a></td></tr>
+        <tr><td>RLHF Book（Nathan Lambert）</td><td>在线书</td><td><a href="https://rlhfbook.com" target="_blank">rlhfbook.com</a></td></tr>
+        <tr><td>RLHF Book 配套课程（13 讲 + PDF）</td><td>视频 / 讲义</td><td><a href="https://rlhfbook.com/course" target="_blank">rlhfbook.com/course</a></td></tr>
+        <tr><td>Hugging Face LLM Course · ch12 RL for LLMs</td><td>交互教程</td><td><a href="https://huggingface.co/learn/llm-course/chapter12" target="_blank">hf.co/learn/llm-course</a></td></tr>
+        <tr><td>Sutton &amp; Barto · Reinforcement Learning: An Introduction</td><td>免费教材</td><td><a href="http://incompleteideas.net/book/RLbook2020.pdf" target="_blank">RLbook2020.pdf</a></td></tr>
+        <tr><td>OpenAI Spinning Up</td><td>教程</td><td><a href="https://spinningup.openai.com" target="_blank">spinningup.openai.com</a></td></tr>
+        <tr><td>CleanRL（单文件算法实现）</td><td>代码</td><td><a href="https://github.com/vwxyzjn/cleanrl" target="_blank">github.com/vwxyzjn/cleanrl</a></td></tr>
+        <tr><td>verl（字节跳动）</td><td>训练框架</td><td><a href="https://github.com/volcengine/verl" target="_blank">github.com/volcengine/verl</a></td></tr>
+        <tr><td>OpenRLHF</td><td>训练框架</td><td><a href="https://github.com/OpenRLHF/OpenRLHF" target="_blank">github.com/OpenRLHF/OpenRLHF</a></td></tr>
+        <tr><td>TRL（Hugging Face）</td><td>训练框架</td><td><a href="https://github.com/huggingface/trl" target="_blank">github.com/huggingface/trl</a></td></tr>
+        <tr><td>NeMo-RL（NVIDIA）</td><td>训练框架</td><td><a href="https://github.com/NVIDIA-NeMo/RL" target="_blank">github.com/NVIDIA-NeMo/RL</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" style="margin-top:30px;">
+    <span class="label">使用建议</span>
+    <p>不要试图把所有资源都看完。主线只有三条：<strong>CS336 的两讲（算法）→ CS224R 的 L9/L10（工业视角）→ verl 源码（系统）</strong>。其余资源都是在你卡住时回去查的工具书。资料永远读不完，能跑起来的实验只有一个。</p>
+  </div>
+
+  <div class="footer">
+    <p>整理于 2026 年 12 月 · 课程链接随学期更新，若失效请以课程主页为准。<br>
+    讲义版权归各课程与作者所有，本页仅做索引与路径编排。</p>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+</body>
+</html>
