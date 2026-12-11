@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 章 · 好是一个区域，而 SFT 只学到了一组点</title>
+<style>
+:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1b1b18; --ink2:#4a4a44; --ink3:#8a8a80;
+  --line:#e5e3dc; --accent:#c2410c; --accent-soft:#fdf0e8;
+  --blue:#1d4ed8; --blue-soft:#eaf0fe; --good:#2f7d5d; --good-soft:#f2f8f4;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+  --toc-w:286px; --qp-w:330px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px; line-height:1.76; -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+/* ============ 布局 ============ */
+#app{display:flex;height:100vh}
+#toc{
+  width:var(--toc-w);flex:0 0 var(--toc-w);background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;transition:margin-left .3s ease;z-index:25;
+}
+#toc.hidden{margin-left:calc(-1 * var(--toc-w))}
+.toc-head{padding:22px 22px 14px;border-bottom:1px solid var(--line)}
+.toc-kicker{font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:7px;font-weight:650}
+.toc-title{font-size:14.5px;font-weight:650;line-height:1.45}
+.toc-list{flex:1;overflow-y:auto;padding:8px 0 48px}
+.toc-group{padding:16px 22px 5px;font-size:10.5px;letter-spacing:.11em;color:var(--ink3);text-transform:uppercase}
+.toc-item{
+  display:flex;gap:9px;padding:6px 22px 6px 20px;cursor:pointer;font-size:13px;color:var(--ink2);
+  border-left:2px solid transparent;line-height:1.5;align-items:baseline;transition:.12s;
+}
+.toc-item:hover{background:#f7f5f0;color:var(--ink)}
+.toc-item.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent);font-weight:600}
+.toc-num{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink3);flex:0 0 18px;padding-top:1px}
+.toc-item.active .toc-num{color:var(--accent)}
+/* ============ 主区 ============ */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#bar{
+  height:52px;flex:0 0 52px;display:flex;align-items:center;gap:14px;padding:0 22px;
+  border-bottom:1px solid var(--line);background:rgba(251,250,247,.92);backdrop-filter:blur(8px);z-index:20;
+}
+.icon-btn{
+  width:32px;height:32px;border:1px solid var(--line);background:var(--panel);border-radius:7px;
+  cursor:pointer;display:grid;place-items:center;color:var(--ink2);font-size:14px;transition:.15s;flex:0 0 auto;
+}
+.icon-btn:hover{border-color:var(--ink3);color:var(--ink)}
+#crumb{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+#progress-wrap{flex:1;height:3px;background:var(--line);border-radius:2px;max-width:320px}
+#progress{height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s}
+#pageno{font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+#viewport{flex:1;overflow:hidden;position:relative}
+#track{display:flex;height:100%;transition:transform .44s cubic-bezier(.4,0,.2,1)}
+.page{flex:0 0 100%;height:100%;overflow-y:auto;padding:42px 7vw 60px}
+.page-inner{max-width:760px;margin:0 auto}
+/* ============ 通用排版 ============ */
+h1{font-size:31px;line-height:1.34;font-weight:700;letter-spacing:-.012em}
+h2{font-size:21px;font-weight:680;margin-bottom:16px;letter-spacing:-.005em;line-height:1.4}
+h3{font-size:16.5px;font-weight:660;margin:26px 0 10px}
+h4{font-size:14.5px;font-weight:660;margin:18px 0 8px;color:var(--ink2)}
+p{margin:0 0 14px}
+strong{font-weight:650}
+em{font-style:normal;background:linear-gradient(transparent 62%,#ffe9a8 62%);padding:0 1px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:#f2f0ea;padding:1px 5px;border-radius:4px}
+sub,sup{font-size:.72em}
+.lead{font-size:16.5px;color:var(--ink2);line-height:1.8}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:650;margin-bottom:10px}
+.src{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:-4px}
+blockquote{
+  margin:18px 0;padding:14px 18px;background:var(--blue-soft);border-left:3px solid var(--blue);
+  border-radius:0 8px 8px 0;font-size:14.5px;color:#1e3a8a;line-height:1.7;
+}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:7px}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f7f5f0;font-weight:640;font-size:12.5px}
+td code{font-size:.86em}
+.formula{
+  text-align:center;font-size:16.5px;padding:20px;background:#fbf9f5;
+  border:1px solid var(--line);border-radius:10px;margin:16px 0;overflow-x:auto;
+}
+.note{
+  font-size:13.5px;padding:13px 17px;background:#fffdf9;border-left:3px solid var(--accent);
+  border-radius:0 8px 8px 0;margin:16px 0;color:var(--ink2);line-height:1.7;
+}
+.note.blue{background:var(--blue-soft);border-left-color:var(--blue);color:#1e3a8a}
+.note.good{background:var(--good-soft);border-left-color:var(--good);color:#265c45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.two .card{margin:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+/* ============ 页脚导航 ============ */
+.page-nav{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:48px;
+  padding-top:20px;border-top:1px solid var(--line);
+}
+.page-nav button{
+  display:flex;align-items:center;gap:7px;padding:9px 15px;border:1px solid var(--line);
+  background:var(--panel);border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink2);
+  font-family:inherit;transition:.15s;max-width:46%;
+}
+.page-nav button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.page-nav button:disabled{opacity:.3;cursor:not-allowed}
+.page-nav .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ============ 右侧问题面板 ============ */
+#qpanel{
+  position:absolute;top:0;right:0;width:var(--qp-w);height:100%;
+  background:var(--panel);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .34s cubic-bezier(.4,0,.2,1);
+  z-index:30;display:flex;flex-direction:column;box-shadow:-6px 0 28px rgba(0,0,0,.05);
+}
+#qpanel.open{transform:translateX(0)}
+.qpanel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+.qpanel-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:650}
+.qpanel-close{border:0;background:none;font-size:21px;line-height:1;color:var(--ink3);cursor:pointer;padding:2px 6px}
+.qpanel-close:hover{color:var(--ink)}
+.qpanel-body{padding:18px 20px 40px;overflow-y:auto;font-size:14px;line-height:1.7}
+.qpanel-body .qempty{color:var(--ink3);font-size:13px}
+.qitem{
+  padding:11px 13px;background:#f7f5f0;border-radius:8px;margin-bottom:9px;
+  border-left:2px solid var(--accent);
+}
+.qitem .qtag{font-size:10px;letter-spacing:.09em;color:var(--ink3);text-transform:uppercase;margin-bottom:4px}
+.qitem .qtext{font-size:13.5px;color:var(--ink);line-height:1.6}
+.qpanel-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);line-height:1.65}
+#qfab{
+  position:absolute;right:22px;bottom:22px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);
+  cursor:pointer;font-size:18px;color:var(--accent);z-index:31;display:none;place-items:center;
+  font-family:inherit;transition:.15s;
+}
+#qfab.show{display:grid}
+#qfab:hover{background:var(--accent-soft)}
+/* ============ 首屏：结构图 ============ */
+.cover{padding-top:8px}
+.cover h1{margin-bottom:10px}
+.cover .meta{font-size:12.5px;color:var(--ink3);margin-bottom:26px}
+.diagram{width:100%;height:auto;margin:10px 0 6px;display:block}
+.diagram text{font-family:inherit}
+.dnode{cursor:pointer}
+.dnode rect{transition:.18s}
+.dnode:hover rect{stroke-width:2.6}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* ============ 问题页 ============ */
+.qpage{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:20px 0}
+.bigq{display:flex;gap:16px;padding:17px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.bigq:last-of-type{border-bottom:0}
+.bigq-n{
+  flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;
+}
+.bigq-t{font-size:17px;line-height:1.6;font-weight:520}
+.bigq-sub{font-size:13.5px;color:var(--ink3);display:block;margin-top:3px;font-weight:400}
+/* ============ 卡片 / 折叠 ============ */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 15px;margin:9px 0}
+details summary{cursor:pointer;font-size:13px;color:var(--blue);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";display:inline-block;transition:.2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .ans{margin-top:9px;font-size:13.5px;color:var(--ink2);line-height:1.72}
+/* ============ 槽位标注 ============ */
+.slot{
+  display:block;margin:16px 0;padding:13px 16px;border-radius:9px;
+  border:1px dashed #d6b28e;background:#fffdf9;font-size:13px;line-height:1.68;
+}
+.slot-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.slot-tag{
+  font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10.5px;letter-spacing:.04em;
+  padding:2px 7px;border-radius:4px;background:#f7e6d5;color:#9a3412;font-weight:700;
+}
+.slot-type{font-size:11px;color:var(--ink3);letter-spacing:.06em}
+.slot-title{font-weight:650;font-size:13.5px;color:var(--ink)}
+.slot dl{display:grid;grid-template-columns:62px 1fr;gap:5px 10px;font-size:12.5px;margin-top:4px}
+.slot dt{color:var(--ink3);font-weight:600}
+.slot dd{color:var(--ink2);line-height:1.62}
+/* ============ 移动端 ============ */
+@media(max-width:860px){
+  #toc{position:absolute;height:100%;box-shadow:var(--shadow)}
+  .page{padding:32px 22px 60px}
+  #qpanel{width:100%}
+  #crumb{display:none}
+  h1{font-size:26px}
+  .slot dl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="toc">
+    <div class="toc-head">
+      <div class="toc-kicker">第 1 章 · 全课地基</div>
+      <div class="toc-title">好是一个区域，而 SFT 只学到了一组点</div>
+    </div>
+    <nav class="toc-list" id="toc-list"></nav>
+  </aside>
+
+  <div id="main">
+    <div id="bar">
+      <button class="icon-btn" id="toggle-toc" title="收起 / 展开大纲">☰</button>
+      <div id="crumb">结构总览</div>
+      <div id="progress-wrap"><div id="progress"></div></div>
+      <div id="pageno">1 / 1</div>
+    </div>
+    <div id="viewport">
+      <div id="track"></div>
+      <aside id="qpanel">
+        <div class="qpanel-head">
+          <span class="qpanel-kicker">本节要回答</span>
+          <button class="qpanel-close" id="qpanel-close" title="收起">×</button>
+        </div>
+        <div class="qpanel-body" id="qpanel-body"></div>
+      </aside>
+      <button id="qfab" title="这一节要回答什么">?</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 页面数据在 pages.js 中定义；下方是渲染引擎 */
+</script>
+<script src="pages.js"></script>
+<script>
+(function(){
+  const track   = document.getElementById('track');
+  const tocList = document.getElementById('toc-list');
+  const tocEl   = document.getElementById('toc');
+  const crumb   = document.getElementById('crumb');
+  const pageno  = document.getElementById('pageno');
+  const prog    = document.getElementById('progress');
+  const qpanel  = document.getElementById('qpanel');
+  const qbody   = document.getElementById('qpanel-body');
+  const qfab    = document.getElementById('qfab');
+
+  let cur = 0;
+  let qOpen = window.innerWidth > 1100;   // 宽屏默认展开问题面板
+
+  /* ---------- 构建页面 ---------- */
+  PAGES.forEach((p,i)=>{
+    const el = document.createElement('div');
+    el.className = 'page';
+    el.dataset.id = p.id;
+    const nav = `
+      <div class="page-nav">
+        <button data-jump="${i-1}" ${i===0?'disabled':''}>
+          ← <span class="lbl">${i>0 ? PAGES[i-1].nav : '已是第一页'}</span>
+        </button>
+        <button data-jump="${i+1}" ${i===PAGES.length-1?'disabled':''}>
+          <span class="lbl">${i<PAGES.length-1 ? PAGES[i+1].nav : '已是最后一页'}</span> →
+        </button>
+      </div>`;
+    el.innerHTML = `<div class="page-inner">${p.html}${nav}</div>`;
+    track.appendChild(el);
+  });
+
+  /* ---------- 构建大纲（按 group 分组，保持出现顺序） ---------- */
+  (function buildTOC(){
+    const groups = [];
+    PAGES.forEach((p,i)=>{
+      let g = groups.find(x=>x.name===p.group);
+      if(!g){ g = {name:p.group, items:[]}; groups.push(g); }
+      g.items.push({i, nav:p.nav});
+    });
+    groups.forEach(g=>{
+      const h = document.createElement('div');
+      h.className = 'toc-group';
+      h.textContent = g.name;
+      tocList.appendChild(h);
+      g.items.forEach(it=>{
+        const d = document.createElement('div');
+        d.className = 'toc-item';
+        d.dataset.jump = it.i;
+        d.innerHTML = `<span class="toc-num">${String(it.i).padStart(2,'0')}</span><span>${it.nav}</span>`;
+        tocList.appendChild(d);
+      });
+    });
+  })();
+
+  /* ---------- 问题面板渲染 ---------- */
+  function renderQs(p){
+    if(!p.qs || !p.qs.length){
+      qbody.innerHTML = '<div class="qempty">本页没有待回答的问题。</div>';
+      return;
+    }
+    qbody.innerHTML = p.qs.map(q =>
+      `<div class="qitem">
+         <div class="qtag">${q.tag||'本节'}</div>
+         <div class="qtext">${q.text}</div>
+       </div>`).join('')
+      + `<div class="qpanel-foot">
+           这一栏是本页要回答的问题。读的时候在心里逐个打勾；读完还答不上来的，回到对应小节。
+         </div>`;
+  }
+  function syncPanel(){
+    const hasQ = PAGES[cur].qs && PAGES[cur].qs.length;
+    qfab.classList.toggle('show', !!hasQ && !qOpen);
+    qpanel.classList.toggle('open', !!hasQ && qOpen);
+  }
+
+  /* ---------- 翻页 ---------- */
+  function goTo(i, opts){
+    opts = opts || {};
+    i = Math.max(0, Math.min(PAGES.length-1, i));
+    cur = i;
+    track.style.transform = `translateX(-${i*100}%)`;
+    const p = PAGES[i];
+
+    // 顶栏
+    crumb.textContent = p.nav;
+    pageno.textContent = `${i+1} / ${PAGES.length}`;
+    prog.style.width = `${((i+1)/PAGES.length)*100}%`;
+
+    // 大纲高亮
+    tocList.querySelectorAll('.toc-item').forEach(el=>{
+      const on = Number(el.dataset.jump) === i;
+      el.classList.toggle('active', on);
+      if(on){
+        const r = el.getBoundingClientRect(), c = tocList.getBoundingClientRect();
+        if(r.top < c.top+40 || r.bottom > c.bottom-40) el.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    });
+
+    // 问题面板
+    renderQs(p); syncPanel();
+
+    // 页面滚动位置
+    const pageEl = track.children[i];
+    if(pageEl && !opts.keepScroll) pageEl.scrollTop = 0;
+
+    // 记录到 URL hash，方便刷新
+    if(!opts.silent) history.replaceState(null,'', '#'+p.id);
+  }
+
+  /* ---------- 事件 ---------- */
+  document.getElementById('toggle-toc').onclick = ()=> tocEl.classList.toggle('hidden');
+  document.getElementById('qpanel-close').onclick = ()=>{ qOpen=false; syncPanel(); };
+  qfab.onclick = ()=>{ qOpen=true; syncPanel(); };
+
+  document.addEventListener('click', e=>{
+    const j = e.target.closest('[data-jump]');
+    if(j && !j.disabled){ goTo(Number(j.dataset.jump)); return; }
+    const d = e.target.closest('.dnode[data-goto]');
+    if(d){
+      const idx = PAGES.findIndex(p=>p.id===d.dataset.goto);
+      if(idx>=0) goTo(idx);
+    }
+  });
+
+  // 键盘
+  document.addEventListener('keydown', e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); goTo(cur+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); goTo(cur-1); }
+    else if(e.key==='Home'){ e.preventDefault(); goTo(0); }
+    else if(e.key==='End'){ e.preventDefault(); goTo(PAGES.length-1); }
+    else if(e.key==='Escape'){ qOpen=false; syncPanel(); }
+  });
+
+  // 滚轮：只有当页内已经滚到底/顶时才翻页，避免打断长页面阅读
+  let wheelLock = 0;
+  document.getElementById('viewport').addEventListener('wheel', e=>{
+    const pageEl = track.children[cur];
+    if(!pageEl) return;
+    if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;  // 横向滚动交给浏览器
+    const atBottom = pageEl.scrollTop + pageEl.clientHeight >= pageEl.scrollHeight - 2;
+    const atTop    = pageEl.scrollTop <= 2;
+    if(e.deltaY > 18 && atBottom && Date.now()>wheelLock){ goTo(cur+1); wheelLock = Date.now()+520; }
+    else if(e.deltaY < -18 && atTop && Date.now()>wheelLock){ goTo(cur-1); wheelLock = Date.now()+520; }
+  }, {passive:true});
+
+  // 触摸滑动
+  let touchX=0, touchY=0;
+  document.getElementById('viewport').addEventListener('touchstart', e=>{
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, {passive:true});
+  document.getElementById('viewport').addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)*1.6) goTo(dx < 0 ? cur+1 : cur-1);
+  }, {passive:true});
+
+  /* ---------- 启动 ---------- */
+  const fromHash = PAGES.findIndex(p=>p.id === location.hash.slice(1));
+  goTo(fromHash >= 0 ? fromHash : 0, {silent:true});
+  window.addEventListener('resize', syncPanel);
+})();
+</script>
+</body>
+</html>

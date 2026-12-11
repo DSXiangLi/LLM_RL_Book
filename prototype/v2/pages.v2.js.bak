@@ -1,0 +1,896 @@
+/* ============================================================
+   第 1 章 · 页面数据（实验场版）
+   每页：{id, group, nav, qs:[{tag,text}], html}
+   html 里写 <div data-sb="名字"></div> 就会被引擎挂上对应沙盒
+   ============================================================ */
+const PAGES = [];
+
+/* ---------- 00 · 结构总览 ---------- */
+PAGES.push({
+  id:'cover', group:'开篇', nav:'结构总览',
+  qs:[
+    {tag:'本章', text:'这一章的六个节点之间是什么关系？哪个是主线？'},
+    {tag:'本章', text:'为什么把"好是面"放在第一块，而不是直接讲 RL？'}
+  ],
+  html:`
+  <div class="cover">
+    <div class="kicker">第 1 章 · 全课地基</div>
+    <h1>好是一个区域，<br>而 SFT 只学到了一组点</h1>
+    <div class="meta">课时 6h ｜ 无前置 ｜ 6 个可动手实验 ｜ 点图中任一节点可直接跳过去</div>
+
+    <p class="lead" style="max-width:640px;margin-bottom:18px">
+      这一章不做讲解，做实验。你会亲手把一桶水从一个格子抽到另一个格子，
+      亲眼看着一个"完全正确"的答案概率掉到零——然后你就再也不需要别人解释为什么 SFT 不够了。
+    </p>
+
+    <div class="legend">
+      <span><i style="background:#c2410c"></i>论证主线</span>
+      <span><i style="background:#1d4ed8"></i>支撑事实</span>
+      <span><i style="background:#2f7d5d"></i>出路</span>
+      <span><i style="background:#e8a33f"></i>可动手的地方</span>
+    </div>
+
+    <svg class="diagram" viewBox="0 0 800 478" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本章结构图">
+      <defs>
+        <marker id="ar-o" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#c2410c"/>
+        </marker>
+        <marker id="ar-g" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b9b5ac"/>
+        </marker>
+      </defs>
+
+      <text x="24" y="18" font-size="10" letter-spacing="1.5" fill="#b8b2a4" font-weight="600">问题是什么</text>
+
+      <g class="dnode" data-goto="p1">
+        <rect class="box" x="24" y="30" width="238" height="72" rx="11" fill="#fdf0e8" stroke="#c2410c" stroke-width="1.5"/>
+        <text x="42" y="56" font-size="13" font-weight="700" fill="#c2410c">① 求和号里只有 yᵢ</text>
+        <text x="42" y="76" font-size="11.5" fill="#6b5b4f">SFT 的全部监督 = 数据里那 N 条</text>
+        <text x="42" y="93" font-size="10" fill="#a89a8c">§3.1　1 个实验</text>
+      </g>
+
+      <g class="dnode" data-goto="p2">
+        <rect class="box" x="24" y="128" width="238" height="80" rx="11" fill="#fdf0e8" stroke="#c2410c" stroke-width="1.5"/>
+        <text x="42" y="154" font-size="13" font-weight="700" fill="#c2410c">② 好是面，数据是线</text>
+        <text x="42" y="174" font-size="11.5" fill="#6b5b4f">10⁴⁰ 种合格 vs 数据里 3 条</text>
+        <text x="42" y="194" font-size="10" fill="#a89a8c">§3.2　2 个实验</text>
+      </g>
+
+      <line x1="143" y1="102" x2="143" y2="126" stroke="#c2410c" stroke-width="2" marker-end="url(#ar-o)"/>
+
+      <text x="24" y="240" font-size="10" letter-spacing="1.5" fill="#b8b2a4" font-weight="600">为什么现有办法到不了</text>
+
+      <g class="dnode" data-goto="p3">
+        <rect class="box" x="24" y="252" width="238" height="80" rx="11" fill="#fdf0e8" stroke="#c2410c" stroke-width="1.8"/>
+        <text x="42" y="278" font-size="13" font-weight="700" fill="#c2410c">③ 交叉熵主动压低</text>
+        <text x="42" y="298" font-size="11.5" fill="#6b5b4f">数据外的答案被推向概率 0</text>
+        <text x="42" y="318" font-size="10" fill="#a89a8c">§3.3　★ 转折点　2 个实验</text>
+      </g>
+
+      <line x1="143" y1="208" x2="143" y2="250" stroke="#c2410c" stroke-width="2" marker-end="url(#ar-o)"/>
+
+      <g class="dnode" data-goto="p4">
+        <rect class="box" x="314" y="128" width="210" height="80" rx="11" fill="#eaf0fe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="332" y="154" font-size="12.5" font-weight="700" fill="#1d4ed8">三种扩充的边界</text>
+        <text x="332" y="174" font-size="11.5" fill="#3b4a6b">加量 / 加多样性 / 拒绝采样</text>
+        <text x="332" y="194" font-size="10" fill="#7d8bad">§3.4　1 个实验</text>
+      </g>
+
+      <g class="dnode" data-goto="p2">
+        <rect class="box" x="314" y="252" width="210" height="80" rx="11" fill="#eaf0fe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="332" y="278" font-size="12.5" font-weight="700" fill="#1d4ed8">人为什么写不出</text>
+        <text x="332" y="298" font-size="11.5" fill="#3b4a6b">G-V gap：生成比判断贵 30–75×</text>
+        <text x="332" y="318" font-size="10" fill="#7d8bad">1 个实验</text>
+      </g>
+
+      <line x1="262" y1="168" x2="312" y2="168" stroke="#b9b5ac" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar-g)"/>
+      <path d="M419,208 V250" fill="none" stroke="#b9b5ac" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar-g)"/>
+
+      <text x="24" y="372" font-size="10" letter-spacing="1.5" fill="#b8b2a4" font-weight="600">出路</text>
+
+      <g class="dnode" data-goto="p5">
+        <rect class="box" x="24" y="384" width="500" height="64" rx="11" fill="#eef7f1" stroke="#2f7d5d" stroke-width="1.8"/>
+        <text x="42" y="409" font-size="13" font-weight="700" fill="#2f7d5d">④ 换成定义在整个空间上的打分函数</text>
+        <text x="42" y="431" font-size="11.5" fill="#3f5a4c">从「一堆点」到「一张地形」——这就是 RL 的入口</text>
+      </g>
+
+      <line x1="143" y1="332" x2="143" y2="382" stroke="#c2410c" stroke-width="2" marker-end="url(#ar-o)"/>
+
+      <g class="dnode" data-goto="p6">
+        <rect class="box" x="556" y="384" width="220" height="64" rx="11" fill="#f5f2ea" stroke="#d3cec2" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="574" y="408" font-size="12" font-weight="650" fill="#6b5b4f">四个模型都是谁</text>
+        <text x="574" y="428" font-size="10" fill="#a89a8c">§3.6　便利设施，可后看</text>
+      </g>
+    </svg>
+
+    <div class="note" style="margin-top:18px">
+      <strong>为什么先讲"好是面"再讲 RL。</strong>
+      先讲 RL，你会记住一堆符号（策略、优势、KL、裁剪），却不知道它们在对付什么。
+      把要对付的东西先钉死，后面每个符号才有落点。
+    </div>
+  </div>`
+});
+
+/* ---------- 01 · 带着问题读 ---------- */
+PAGES.push({
+  id:'questions', group:'开篇', nav:'带什么问题读',
+  qs:[{tag:'读法', text:'这四题答不出来，说明本章没通。读完请回来逐题自查。'}],
+  html:`
+  <div class="qpage">
+    <div class="kicker">读之前 · 四个问题</div>
+    <h2 style="margin-bottom:8px">带着这四个问题读</h2>
+    <p class="lead" style="margin-bottom:20px">每一节都在回答其中一个。读完回来，四题都要能开口答。</p>
+
+    <div class="bigq">
+      <div class="bigq-n">1</div>
+      <div class="bigq-t">"好"在数学上是什么形状？
+        <span class="bigq-sub">读完你应该能在纸上把它画出来。</span></div>
+    </div>
+    <div class="bigq">
+      <div class="bigq-n">2</div>
+      <div class="bigq-t">SFT 的损失函数为什么<strong>结构上</strong>到不了那个形状？
+        <span class="bigq-sub">注意"结构上"——不是数据不够多，是形状不对。</span></div>
+    </div>
+    <div class="bigq">
+      <div class="bigq-n">3</div>
+      <div class="bigq-t">增加数据多样性，能走多远？天花板在哪？
+        <span class="bigq-sub">这题直接决定你要不要继续往标注上投钱。</span></div>
+    </div>
+    <div class="bigq">
+      <div class="bigq-n">4</div>
+      <div class="bigq-t">那 RL 到底换了什么？
+        <span class="bigq-sub">本章给地图，第 2 章给三条具体路子。</span></div>
+    </div>
+
+    <div class="note" style="margin-top:26px">
+      <strong>一个提醒。</strong>本章不通，第 3 章的策略梯度就是背公式。
+      策略梯度成立的前提是"π 是一个能在空间里游走的分布"，而"为什么要游走"，答案全在这里。
+    </div>
+  </div>`
+});
+
+/* ---------- 02 · §3.1 求和号里只有 yᵢ ---------- */
+PAGES.push({
+  id:'p1', group:'正文 · ① 问题的形状', nav:'① SFT 在拟合什么',
+  qs:[
+    {tag:'§3.1', text:'SFT 的损失函数里，到底有哪几项？'},
+    {tag:'§3.1', text:'为什么说"数据外的好答案"在公式里找不到位置？'},
+    {tag:'§3.1', text:'"拟合 p*"这个说法，哪里不够？'}
+  ],
+  html:`
+  <div class="kicker">① ／ 论证起点</div>
+  <h2>先把"SFT 在拟合什么"说到具体</h2>
+
+  <p class="lead">不讨论 SFT 好不好，先把它的损失函数念一遍。</p>
+
+  <div class="formula">
+    L<sub>SFT</sub>(θ) = − E<sub>(x,y)∼𝒟</sub>[ log π<sub>θ</sub>(y | x) ]
+  </div>
+
+  <p>其中 𝒟 = {(xᵢ, yᵢ)}<sup>N</sup><sub>i=1</sub> 是人类写的 N 条（指令，回答）对。把期望按经验分布展开：</p>
+
+  <div class="formula">
+    L<sub>SFT</sub>(θ) = (1/N) Σ<sub>i=1</sub><sup>N</sup> ( − log π<sub>θ</sub>(yᵢ | xᵢ) )
+  </div>
+
+  <div class="big-state">
+    读这个式子，只读一件事：<strong>求和号里只有 yᵢ。</strong>
+  </div>
+
+  <p>yᵢ 是第 i 条数据里的那个回答。它不是"一个好回答"，它是"标注员那天下午写下的那一个回答"。</p>
+
+  <p>求和号里没有任何一项在说"除了 yᵢ，还有哪些回答也好"。一个回答 y′ 如果不在 𝒟 里，
+  它在这条式子里<strong>根本没有出现</strong>——不是权重小，是<strong>不存在</strong>。</p>
+
+  <div class="note">
+    这个区别值得停一下。日常语境里"没被表扬"和"被批评"是两回事。
+    但在 SFT 的损失里，"没出现在数据里"就等于"从来不存在"——梯度对它没有任何意见，既不说好也不说坏。
+  </div>
+
+  <h3>这个视角的正式名字</h3>
+  <p>CS336 把它叫做"拟合某个参考分布 p*"，并称之为 <strong>pure generative modeling perspective</strong>（纯生成建模视角）。用分布的语言说：SFT 在最小化 <code>KL(p* ‖ π_θ)</code>。</p>
+  <p><strong>这个假设在什么意义上成立、在什么意义上不成立，就是本章要拆的东西。</strong>成立的一面：数据确实来自人类。不成立的一面：p* 未必等于"好"。</p>
+
+  <p class="src">依据：Stanford CS336, Lecture 15, "post-training"（S15 p.32, p.50）。此处只借用术语，论证由本章自己给出。</p>
+
+  <div class="slot">
+    <div class="slot-head">
+      <span class="slot-tag">VIZ-1.1</span><span class="slot-type">可视化</span>
+      <span class="slot-title">求和号里只有 yᵢ</span>
+    </div>
+    <dl>
+      <dt>展示什么</dt><dd>左边完整公式，右边把求和号"炸开"成 N 个并排小项，每项贴一条具体回答</dd>
+      <dt>动效</dt><dd>逐项高亮 → 对应回答卡片亮起 → 同时从下方浮起灰色卡片"不在数据集里的好回答"，它们在公式侧找不到任何对应项，闪两下后淡出</dd>
+      <dt>结论</dt><dd>灰色卡片无论多好，公式里都没有属于它的位置</dd>
+      <dt>文案</dt><dd>"SFT 的全部监督信号，就是这 N 张卡片。其余的回答，公式不知道它们存在。"</dd>
+      <dt>设计注意</dt><dd>灰色卡片用"淡出"不用"划掉"，避免暗示"被惩罚"。要传达的是<strong>缺席</strong>，不是<strong>否定</strong>——否定留到 VIZ-1.4，那才是转折点</dd>
+    </dl>
+  </div>`
+});
+
+/* ---------- 03 · §3.2 好是一个区域（含撒点实验） ---------- */
+PAGES.push({
+  id:'p2', group:'正文 · ② 好是面', nav:'② 好是面，数据是线',
+  qs:[
+    {tag:'§3.2', text:'"合格"的回答有多少种？数据里同一个问题又有几条？'},
+    {tag:'§3.2', text:'为什么数据点是"挤在几条带里"，而不是均匀撒开的？'},
+    {tag:'§3.2', text:'撒 1000 个点之后，还剩下多少没覆盖？'}
+  ],
+  html:`
+  <div class="kicker">② ／ 本章核心</div>
+  <h2>好是一个区域，数据是区域里的几根线</h2>
+
+  <p class="lead">这一步别听我讲，你自己撒点试试。</p>
+
+  <h3>先看数字</h3>
+  <p>取一个具体 prompt：「用一句话解释什么是梯度下降。」把所有可能的回答看成巨大集合 𝒴，在里面划一个子集：</p>
+
+  <div class="formula">
+    𝒢(x) = { y ∈ 𝒴 : 人类认为 y 是合格的回答 }
+  </div>
+
+  <p>粗估它的量级：光字面组合就是天文数字，再把"换个比喻""先否定再纠正""举反例""用公式"这些<em>不同讲法</em>算成不同区域——
+  合格解释的数量级至少在 <strong>10⁴⁰</strong>。而任何一份真实的 SFT 数据集里，这一个 prompt 通常只有 <strong>3 到 5 条</strong>。</p>
+
+  <table>
+    <tr><th style="width:52%">量</th><th>数值</th></tr>
+    <tr><td>人类会判为合格的回答数</td><td><strong>~10⁴⁰</strong></td></tr>
+    <tr><td>SFT 数据集中该 prompt 的条数</td><td><strong>~3</strong></td></tr>
+    <tr><td>两者之比</td><td><strong>10⁻⁴⁰</strong></td></tr>
+  </table>
+
+  <p style="font-size:12.5px;color:var(--ink3);margin-top:-6px">
+    数字不精确，但它要传达的不是精度，是量级关系。只要结论是 10⁻ⁿ 且 n 远大于 1，本章后续论证都不受影响。
+  </p>
+
+  <h3>自己撒一遍</h3>
+  <p>下面是同一个 prompt 的"合格区域"。每次撒 10 个点，点只会落在标注员惯用的那几条带子里。</p>
+
+  <div data-sb="scatter"></div>
+
+  <div class="note">
+    <strong>为什么点会挤在一起，这一点很关键。</strong>
+    如果数据点在面里均匀撒开，"多加数据"迟早能覆盖整个面。但事实不是：标注员被同一个内部规范约束、参照同一批示例、写同一类句式。
+    所以点会<strong>聚成几条细带</strong>——这就是"线"字的真正含义。
+  </div>
+
+  <h3>但更多时候，你连"认可"都写不出来</h3>
+  <p>下面这题先自己写一条，再看别人写的。写不出来不要紧，重点是后面的感觉。</p>
+
+  <div data-sb="annotate"></div>
+
+  <div class="slot">
+    <div class="slot-head">
+      <span class="slot-tag">LAB-1.1</span><span class="slot-type">交互实验 · P0</span>
+      <span class="slot-title">亲手标注，看见面有多宽</span>
+    </div>
+    <dl>
+      <dt>做什么</dt><dd>3 个 prompt，每个写 3 条自己认可的回答。提交后展开 20 条同班答案</dd>
+      <dt>要震惊的</dt><dd>20 条没有一条和他重复，有几条他从未想到，而<strong>每一条他都认可</strong></dd>
+      <dt>引导问题</dt><dd>① 你的 3 条和另外 17 条平均差多远？② 只有你的 3 条，模型写得出第 8 条吗？③ 全放进去，第 200 条呢？</dd>
+      <dt>目的</dt><dd>让"面"从比喻变亲历。交完答案会有个明显的不适："我认可它们，但我写不出来"——那就是 G-V gap 的体感</dd>
+      <dt>设计注意</dt><dd>必须收集真人答案，不能用预置数据替代。说服力全部来自"这是真人写的"</dd>
+    </dl>
+  </div>`
+});
+
+/* ---------- 04 · §3.2.2 什么叫线（含峰谷切换） ---------- */
+PAGES.push({
+  id:'p2b', group:'正文 · ② 好是面', nav:'② 什么叫"线"',
+  qs:[
+    {tag:'§3.2', text:'"尖峰分布"和"厚分布"，在图上差在哪？'},
+    {tag:'§3.2', text:'拖到中间时，空隙里的概率是多少？'},
+    {tag:'§3.2', text:'"加数据把线连成面"，为什么不行？'}
+  ],
+  html:`
+  <div class="kicker">② ／ 定义</div>
+  <h2>什么叫"线"，什么叫"面"</h2>
+
+  <blockquote style="font-size:15px">
+    好的内容是<strong>面</strong>。SFT 数据是面里的<strong>几条细带</strong>。<br>
+    SFT 的训练，是让模型<strong>贴着这几条带走</strong>，走得非常稳。
+  </blockquote>
+
+  <p>"贴着走"在数学上有精确含义：模型学到的是<strong>尖峰分布</strong>——概率质量集中在数据点上，点之外是零。
+  你要的是<strong>厚分布</strong>——概率质量铺在整片面上，面内处处不为零。</p>
+
+  <p>下面这个滑块把两种形态连起来了。慢慢拖，看中间那段发生了什么。</p>
+
+  <div data-sb="peak"></div>
+
+  <div class="note bad">
+    <strong>注意一件事。</strong>尖峰不是"概率很小"，是<strong>等于零</strong>。
+    所以"再加点数据让线变密"没有用——把五个峰变成五万个峰，峰与峰之间仍然是零。
+    这是本章最常被含糊过去的一步。
+  </div>
+
+  <h3>把区别做成可检验的表</h3>
+  <p>这张表是本章的<strong>验收标准</strong>。能不看默写出来，本章就算通了。</p>
+
+  <table>
+    <tr><th style="width:20%"></th><th>线（SFT 能做到）</th><th>面（我们要的）</th></tr>
+    <tr><td>学到的内容</td><td>数据里那几个具体回答的措辞</td><td>一个判断标准，能覆盖数据外的回答</td></tr>
+    <tr><td>换个说法</td><td>概率掉到 0，输出质量随之崩</td><td>概率略降，但仍在合格区内</td></tr>
+    <tr><td>加数据能改善</td><td>能，线更多更密</td><td><strong>不需要</strong>——面本来就该被整体覆盖</td></tr>
+    <tr><td>行为表现</td><td>句式套路化，问两次答案几乎一样</td><td>同一意思有多种表达</td></tr>
+    <tr><td>数学形状</td><td>一组尖峰（Dirac 之和）</td><td>一片有厚度的连续分布</td></tr>
+    <tr><td>见过新题</td><td>靠"题型相似"去匹配旧带子</td><td>靠"标准"判断新答案行不行</td></tr>
+  </table>
+
+  <div class="note blue">
+    <strong>第三行最容易被忽略。</strong>
+    它说明"加数据"和"要面"不是同一件事在程度上的差别，而是<strong>方向上的差别</strong>。
+  </div>`
+});
+
+/* ---------- 05 · §3.3 交叉熵主动压低（含水箱 + 训练器） ---------- */
+PAGES.push({
+  id:'p3', group:'正文 · ③ 为什么到不了', nav:'③ 交叉熵主动压低',
+  qs:[
+    {tag:'§3.3', text:'"数据外没有监督"和"数据外被主动压低"，差在哪？'},
+    {tag:'§3.3', text:'把水箱滑块拖到底，好答案那一格的水去哪了？'},
+    {tag:'§3.3', text:'手点 20 步训练，B 的概率为什么掉？它做错什么了？'}
+  ],
+  html:`
+  <div class="kicker">③ ／ 本章转折点</div>
+  <h2>交叉熵不只是"没监督"，它是<strong>主动压低</strong></h2>
+
+  <p class="lead">上一节说"数据外的回答在公式里不存在"。听起来像"没被训练到"，最多是"没学好"。
+  事实上更严重。<strong>这一节是本章的技术核心，也是整门课的第一个分水岭。</strong></p>
+
+  <h3>先动手：总水量是 1</h3>
+  <p>语言模型的输出是一个概率分布，所有候选回答的概率加起来必须是 1。这意味着一个物理式的约束：</p>
+
+  <div class="formula">
+    Σ<sub>y ∈ 𝒴</sub> π<sub>θ</sub>(y | x) = 1
+  </div>
+
+  <p>交叉熵只把 π(yᵢ|x) 往上推。但因为总和恒等于 1，<strong>把 yᵢ 推高，就必然把其他所有 y 压低</strong>。
+  这是数学上的强制，不是实现上的选择。拖动下面的滑块，看水怎么流的：</p>
+
+  <div data-sb="tank"></div>
+
+  <div class="turn">
+    <p><strong>你刚才看到的，是本章最重要的一个动作。</strong>
+    那个橙色格子（数据里的回答）水位上升，同时所有浅色格子（同样合格的回答）水位下降。
+    它们没有做错任何事，它们只是不在数据里。</p>
+    <p style="margin-bottom:0">很多人会把这件事理解成"模型没学到别的说法"。不对。
+    是<strong>训练过程每个 batch 都在从别的说法上抽走一点概率质量</strong>，一直抽到接近零。</p>
+  </div>
+
+  <h3>为什么是这个方向：看一眼梯度</h3>
+  <p>最小化 −log π(yᵢ|x) 的梯度是：</p>
+
+  <div class="formula">
+    ∇<sub>θ</sub> ( −log π<sub>θ</sub>(yᵢ|x) ) = π<sub>θ</sub>(·|x) − δ<sub>yᵢ</sub>
+  </div>
+
+  <p>这个梯度说的就是：<strong>把概率质量从"所有其他地方"整体搬到 yᵢ 身上</strong>。搬多少？搬掉 π(y|x) 那么多，
+  对每一个 y 都搬一点——包括那些人类会判为合格、只是没被写进数据的 y。</p>
+
+  <h3>再动手：手点 20 步</h3>
+  <p>下面是 5 个候选回答。数据里只有 A。另外 B、C、D 也都完全合格，E 是错的。
+  点"下一步"，每个 batch 做一次梯度下降。</p>
+
+  <div data-sb="trainer"></div>
+
+  <div class="note">
+    <strong>点完之后，看 B 的数字。</strong>它从 0.200 掉到了一位数百分比以下。
+    B 做了什么？什么都没做。它只是一条同样好、但没被写进数据的回答。
+  </div>
+
+  <h3>杀招二：逐 token 分解</h3>
+  <p>还没完。序列概率是按 token 连乘分解的：</p>
+
+  <div class="formula">
+    log π<sub>θ</sub>(y | x) = Σ<sub>t=1</sub><sup>|y|</sup> log π<sub>θ</sub>(y<sub>t</sub> | x, y<sub>&lt;t</sub>)
+  </div>
+
+  <p>所以"提高 yᵢ 的概率"实际是"在<strong>每一个位置</strong>上提高 yᵢ 那个 token 的概率"。
+  后果：一个回答只要在某几个位置和 yᵢ 不同，它在这些位置就会被逐个压低——<strong>哪怕它整体上完全合格</strong>。</p>
+
+  <div class="card" style="font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:2;background:var(--panel-2)">
+    <div><span style="color:var(--good)">✓ 数据</span>&nbsp; 梯度下降是<strong>沿着负梯度方向</strong>逐步更新参数的方法。</div>
+    <div><span style="color:var(--accent)">✗ 别处</span>&nbsp; 梯度下降是<strong>朝最陡下坡方向</strong>逐步更新参数的方法。</div>
+  </div>
+
+  <p>两句话意思一样，都合格。但第二句在"朝、最、陡、下、坡"这几个位置会被压低——
+  而原因<strong>不是它错</strong>，是它没有出现在数据里。</p>
+
+  <div class="note">
+    <strong>这条推论是我从公式推的，讲义里没有直接这样表述。</strong>它成立的前提是逐 token 分解取对数后相加，这是标准做法。
+    可参考 R03（InstructGPT）p.13 附近对 SFT 目标的描述交叉验证。
+  </div>
+
+  <h3>两条杀招合起来</h3>
+  <table>
+    <tr><th style="width:26%">机制</th><th>作用对象</th><th>后果</th></tr>
+    <tr><td><strong>概率归一化</strong></td><td>整个回答空间 𝒴</td><td>任何不在数据里的回答，概率被主动抽向 0</td></tr>
+    <tr><td><strong>逐 token 分解</strong></td><td>回答中的每个位置</td><td>只要局部措辞不同，好回答也会被逐点压低</td></tr>
+    <tr><td style="background:#fdf0e8"><strong>合起来</strong></td><td style="background:#fdf0e8">所有"数据之外的好"</td><td style="background:#fdf0e8"><strong>不是没学到，是被主动推向零</strong></td></tr>
+  </table>
+
+  <p style="font-size:16px;margin-top:18px">
+    所以"用更多数据"这条路，本质是在跟一个<strong>持续对抗性的机制</strong>赛跑。
+  </p>
+
+  <div class="slot">
+    <div class="slot-head">
+      <span class="slot-tag">VIZ-1.4</span><span class="slot-type">可视化 · 本章最重要</span>
+      <span class="slot-title">概率质量被抽走，而不是"没流入"</span>
+    </div>
+    <dl>
+      <dt>展示什么</dt><dd>固定容积的水箱系统：总水量恒为 1。每格是一个候选回答，数据格亮色、面内其他好答案浅色、面外灰色</dd>
+      <dt>动效</dt><dd>训练开始：亮格水位上涨，<strong>所有其他格（含浅色好答案）同步下降</strong>。用泵和抽水管画出"水从别处被抽走"，管口明确连向亮格</dd>
+      <dt>必须做的</dt><dd><strong>必须用"抽走"的动效，不能用"水没有流进来"的动效。</strong>这是本节唯一的教学要点</dd>
+      <dt>结论</dt><dd>训练结束时浅色格水位接近 0。它没做错任何事，只是不在数据里</dd>
+      <dt>文案</dt><dd>"总水量永远是 1。你把一格灌满，就是在把其他所有格抽干。"</dd>
+      <dt>设计注意</dt><dd>① 总水量显示必须全程可见且恒为 100%；② 抽水速度可调，慢放能看到浅色格一格一格往下掉；③ 结尾给对照开关："如果不受总和为 1 约束"——显示假想的饱满画面，但标注"这不是概率分布，不可能存在"</dd>
+    </dl>
+  </div>`
+});
+
+/* ---------- 06 · §3.4 三种扩充（含拒绝采样 + G-V gap） ---------- */
+PAGES.push({
+  id:'p4', group:'正文 · ③ 为什么到不了', nav:'③ 三种扩充都填不满',
+  qs:[
+    {tag:'§3.4', text:'加量、加多样性、拒绝采样，各自能走多远？'},
+    {tag:'§3.4', text:'连点五轮拒绝采样，新增覆盖率为什么会掉？'},
+    {tag:'§3.4', text:'人为什么写不出那些点——成本差多少倍？'}
+  ],
+  html:`
+  <div class="kicker">③ ／ 反驳最常见的主张</div>
+  <h2>三种"扩充数据"各能走到哪</h2>
+
+  <p class="lead">最常见的反驳是："数据里其实也有多样性啊，多标一些、标得更花一些不就行了。"
+  这句话值得认真对待——它在图上有确切含义，也有确切上限。</p>
+
+  <table>
+    <tr><th style="width:18%">操作</th><th style="width:18%">图上对应</th><th style="width:22%">能解决什么</th><th>天花板</th></tr>
+    <tr>
+      <td><strong>加量</strong><br><span style="font-size:11.5px;color:var(--ink3)">同分布多标 10 倍</span></td>
+      <td>在原点附近增加更多点</td><td>让输出更稳定</td><td>面没变宽，只是线更密</td>
+    </tr>
+    <tr>
+      <td><strong>加多样性</strong><br><span style="font-size:11.5px;color:var(--ink3)">不同标注员、不同风格</span></td>
+      <td>在面里别处长出几条新带</td><td>模型不再死板</td><td>只到<strong>标注员想得到的位置</strong></td>
+    </tr>
+    <tr>
+      <td><strong>蒸馏筛选</strong><br><span style="font-size:11.5px;color:var(--ink3)">拒绝采样 / best-of-N</span></td>
+      <td>用模型自己的分布去找点</td><td>覆盖面显著更广</td><td>只到<strong>模型自己采得到的点</strong></td>
+    </tr>
+  </table>
+
+  <h3>最强的第三种：自己跑一遍</h3>
+  <p>拒绝采样的流程是：让当前模型采样 N 条 → 用判据筛掉差的 → 好的拿去做 SFT。
+  它已经用上了"判断比生成便宜"这个杠杆，所以覆盖面远好于人工标注。点几轮看看：</p>
+
+  <div data-sb="reject"></div>
+
+  <div class="note bad">
+    <strong>看那两条线。</strong>前两轮涨得很快，你可能会觉得"再跑几轮就满了"。但第三轮开始增长明显变慢，
+    最后贴着红色虚线不动了。原因是：候选集的定义就是"模型采出来的那些"——它<strong>从没采到过</strong>的答案，
+    无论多好都不会出现。
+  </div>
+
+  <div class="formula" style="font-size:15px">
+    拒绝采样的覆盖面 ≤ 当前模型支撑集 supp(π<sub>θ</sub>)
+  </div>
+
+  <h3>那为什么人会写不出那些点</h3>
+  <p>因为生成和判断的成本差得很远。CS336 给的名字是 <strong>G-V gap</strong>（generation-verification gap）。点开始，看两组数字怎么拉开：</p>
+
+  <div data-sb="gvgap"></div>
+
+  <p style="font-size:15px;margin-top:16px;padding:13px 17px;background:#fffdf7;border-left:2.5px solid var(--accent);border-radius:0 var(--r-s) var(--r-s) 0">
+    <strong>注意代码那一行的括号：判断快是因为能跑测试。</strong>
+    这是第 7 章"可验证奖励"的伏笔——G-V gap 可以被"程序判定"部分填平。
+  </p>
+
+  <p>于是：</p>
+  <div class="formula" style="font-size:15px;padding:22px">
+    { 人类写得出来的好 } ⊊ { 人类认得出来的好 } = 𝒢(x)
+  </div>
+  <p><strong>严格包含。这是本章最重要的一行不等式。</strong></p>
+
+  <div class="note">
+    <strong>"数据里有多样性"这句话哪里错了？</strong>它没错，是<em>不完整</em>。
+    数据里确实有多个点，但都挤在"标注员想得到"的那一小片里。多样性是在<strong>有限范围内枚举</strong>，而不是<strong>覆盖</strong>。
+    用图说：你在加粗那几条带，没有在铺满整个面。
+  </div>`
+});
+
+/* ---------- 07 · §3.5 出路 ---------- */
+PAGES.push({
+  id:'p5', group:'正文 · ④ 出路', nav:'④ 怎么才能得到面',
+  qs:[
+    {tag:'§3.5', text:'要覆盖整个面，需要什么样的信号？'},
+    {tag:'§3.5', text:'"打分函数"和"示范"最大的差别是什么？'},
+    {tag:'§3.5', text:'三个方向各自的优缺点是什么？'}
+  ],
+  html:`
+  <div class="kicker">④ ／ 出路</div>
+  <h2>要得到面，得换一种信号</h2>
+
+  <p class="lead">到现在的结论是负面的：靠"逐条示范"拿不到面，因为示范天生是点，而交叉熵又主动把点之外的东西抽干。
+  出路只能在<strong>信号的形式</strong>上换。</p>
+
+  <h3>把两种信号并排放</h3>
+  <table>
+    <tr><th style="width:16%"></th><th>SFT 的信号</th><th>想要的信号</th></tr>
+    <tr><td>信号形式</td><td>一条具体回答 y</td><td>对任意回答 y 的一个分数 r(x, y)</td></tr>
+    <tr><td>定义域</td><td>数据集里那 N 条</td><td><strong>整个 𝒴</strong></td></tr>
+    <tr><td>能表达"这样也好"</td><td>不能</td><td>能（分数高就行）</td></tr>
+    <tr><td>能表达"这样不好"</td><td>不能</td><td>能（分数低）</td></tr>
+    <tr><td>对数据外的 y 有意见吗</td><td>没有，且被归一化压制</td><td><strong>有，而且直接给分</strong></td></tr>
+    <tr><td>几何形状</td><td>几个尖峰</td><td>覆盖全域的<strong>地形</strong></td></tr>
+  </table>
+
+  <div class="big-state">
+    <strong>关键差别不在"信号强弱"，在"信号的定义域"</strong>——一个是 N 个点上的值，一个是整个空间上的函数。
+  </div>
+
+  <h3>这个地形长什么样</h3>
+  <p>把打分函数想成一张地形图：每个回答是一块地面，分数是海拔。合格区域就是<strong>一块高原</strong>——高原上处处不低，高原外陡降。</p>
+  <p>模型要做的不是"复刻某几个脚印"，而是<strong>学会待在这块高原上</strong>。它可以在高原上自由走动，每一步都还是好答案。这正是"面"的工程含义。</p>
+
+  <h3>这个打分函数从哪来</h3>
+  <p>这是第 2 章的全部内容，这里只给三个方向的名字：</p>
+  <ol>
+    <li><strong>让人来打分</strong>（RLHF）：训一个奖励模型 r<sub>φ</sub>。通用，但贵、可被利用。</li>
+    <li><strong>让程序来判定</strong>（RLVR）：答案对不对能跑测试验证。便宜且准，但只适用于可验证任务。</li>
+    <li><strong>让 AI 来打分</strong>（RLAIF）：用另一个模型当评委。介于两者之间。</li>
+  </ol>
+  <p>三者算法层面几乎一样，<strong>区别只在分数从哪来</strong>。所以本章结论对三条路都成立：只要能对整个 𝒴 给分，就能拿到面。</p>
+
+  <div class="note good">
+    <strong>本章的收束。</strong>
+    SFT 的问题是"信号只定义在数据点上"。RL 的做法是"信号定义在整个空间上"。
+    换掉这一件事，整个几何形状就变了——从几个点，到一张地形。这就是为什么需要 RL。
+  </div>`
+});
+
+/* ---------- 08 · §3.6 四个模型 ---------- */
+PAGES.push({
+  id:'p6', group:'正文 · ⑤ 便利设施', nav:'⑤ 四个模型都是谁',
+  qs:[
+    {tag:'§3.6', text:'actor / reference / reward / critic，谁更新、谁冻结？'},
+    {tag:'§3.6', text:'reward model 是在什么时候训好的？'},
+    {tag:'§3.6', text:'post-train 四阶段和这四个模型什么关系？'}
+  ],
+  html:`
+  <div class="kicker">⑤ ／ 便利设施</div>
+  <h2>这些模型都是谁</h2>
+
+  <p class="lead">前面的论证只用了"信号定义域"这一个概念，不需要认识任何模型。
+  但往下读会反复出现四个名字，这里一次性对齐。看不懂就跳过，第 2 章会自然明白。</p>
+
+  <h3>post-train 的四个阶段</h3>
+  <table>
+    <tr><th style="width:16%">阶段</th><th style="width:26%">做什么</th><th>在本章框架里的位置</th></tr>
+    <tr><td><strong>1. SFT</strong></td><td>在示范数据上做监督微调</td><td>本章批评的对象：只能得到点</td></tr>
+    <tr><td><strong>2. 奖励建模</strong></td><td>用人类偏好对训一个 r<sub>φ</sub></td><td>造出"定义在 𝒴 上的打分函数"</td></tr>
+    <tr><td><strong>3. RL</strong></td><td>用 r<sub>φ</sub> 做 PPO / GRPO 优化</td><td>让模型在高原上走动，而不是复刻脚印</td></tr>
+    <tr><td><strong>4. 迭代</strong></td><td>重新采样、重新标注、再训</td><td>扩大高原的边界</td></tr>
+  </table>
+
+  <h3>四个模型，三条规矩</h3>
+  <table>
+    <tr><th style="width:20%">名字</th><th style="width:22%">是什么</th><th style="width:16%">训练中</th><th>一句话职责</th></tr>
+    <tr><td><strong>actor</strong> π<sub>θ</sub></td><td>被训练的语言模型本身</td><td style="color:var(--good);font-weight:660">更新</td><td>生成回答，也是最终交付物</td></tr>
+    <tr><td><strong>reference</strong> π<sub>ref</sub></td><td>SFT 完成后的一份冻结副本</td><td style="color:var(--ink3)">冻结</td><td>当"别跑太远"的锚，KL 惩罚对着它算</td></tr>
+    <tr><td><strong>reward</strong> r<sub>φ</sub></td><td>奖励模型</td><td style="color:var(--ink3)">冻结</td><td>给任意 (x, y) 打分——就是本章要的那个地形</td></tr>
+    <tr><td><strong>critic</strong> V<sub>ψ</sub></td><td>价值模型</td><td style="color:var(--good);font-weight:660">更新</td><td>估计"当前状态值多少"，用来算优势。GRPO 把它删了</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>三条规矩看这张表就够了：</strong>
+    ① <strong>reward model 在 RL 开始前就训完了</strong>，RL 期间一动不动——它是裁判，不是运动员；
+    ② <strong>reference 是 SFT 那一刻的快照</strong>，防止 actor 为了刷分把语言能力搞崩；
+    ③ <strong>critic 是唯一"可删"的</strong>，GRPO 用组内相对比较替代它，省一半显存。
+  </div>
+
+  <p>记住这张表，第 2 章讲三条路子时就能对上号：三条路的差别<strong>只在于 r 从哪里来</strong>，四个模型的骨架完全相同。</p>
+
+  <div class="slot">
+    <div class="slot-head">
+      <span class="slot-tag">VIZ-1.8</span><span class="slot-type">可视化</span>
+      <span class="slot-title">四个模型的数据流</span>
+    </div>
+    <dl>
+      <dt>展示什么</dt><dd>四节点图：prompt x → actor π<sub>θ</sub> → 回答 y → 同时进 r<sub>φ</sub>（出分数）和 π<sub>ref</sub>（出 KL）。虚线标出"冻结"的三处</dd>
+      <dt>动效</dt><dd>训练一步：actor 更新（边框闪一下），其余三个不动。连续跑 5 步，让"只有 actor 在变"被看见</dd>
+      <dt>结论</dt><dd>RL 训练期间，系统里只有一个东西在变</dd>
+      <dt>文案</dt><dd>"四个模型，一个在动。其余三个是尺子。"</dd>
+      <dt>设计注意</dt><dd>critic 用虚线框表示"可拆"，注明"GRPO 已拆"。不要在这一章解释怎么拆</dd>
+    </dl>
+  </div>`
+});
+
+/* ---------- 09 · 材料清单 ---------- */
+PAGES.push({
+  id:'reading', group:'收束 · 检验', nav:'读什么、别读什么',
+  qs:[
+    {tag:'材料', text:'本章必读的是哪几页？大概多久？'},
+    {tag:'材料', text:'哪些论文现在读会误导我？'}
+  ],
+  html:`
+  <div class="kicker">材料清单</div>
+  <h2>读什么，以及暂时别读什么</h2>
+
+  <p class="lead">本章需要的证据只有两处，都在 CS336 讲义里。论文留到后面的章节。</p>
+
+  <h3>必读（约 40 分钟）</h3>
+  <table>
+    <tr><th style="width:34%">材料</th><th style="width:16%">页码</th><th>读它为了什么</th></tr>
+    <tr>
+      <td>CS336 · Lecture 15<br><span style="font-size:11.5px;color:var(--ink3)">post-training 总览</span></td>
+      <td>p.28–36</td>
+      <td>确认三件事：SFT 被表述为"拟合参考分布 p*"、四阶段划分、RL 阶段的目标形式</td>
+    </tr>
+    <tr>
+      <td>CS336 · Lecture 15<br><span style="font-size:11.5px;color:var(--ink3)">G-V gap</span></td>
+      <td>p.33</td>
+      <td>拿到 30–75× 这个成本比的出处。这是全章唯一的外部事实</td>
+    </tr>
+    <tr>
+      <td>CS336 · Lecture 15<br><span style="font-size:11.5px;color:var(--ink3)">p* 视角的局限</span></td>
+      <td>p.50</td>
+      <td>讲义自己指出"纯生成建模视角"不够用。本章就是把这个"不够用"说具体</td>
+    </tr>
+  </table>
+
+  <h3>可选（30–60 分钟）</h3>
+  <ul>
+    <li><strong>R03 · InstructGPT</strong> §3.1（p.12–13）：看 SFT 目标的原始表述，交叉验证 §3.3 的逐 token 推论。</li>
+    <li><strong>R01 · Tülu 3</strong> §2：看工业界真实的四阶段流水线，验证 §3.6 那张表。</li>
+  </ul>
+
+  <h3>明确别现在读</h3>
+  <table>
+    <tr><th style="width:32%">材料</th><th>为什么现在读会误导</th></tr>
+    <tr><td>PPO 原论文</td><td>你还没有"为什么需要换信号"的问题意识，读到的全是超参数和裁剪细节</td></tr>
+    <tr><td>GRPO / DAPO 等改进算法</td><td>它们是"在已有骨架上做减法"，骨架没立住时看，只会记住一堆技巧</td></tr>
+    <tr><td>各类 RLHF 综述</td><td>综述会把所有争论摊平。现在读，你会失去"这条路为什么必须走"的紧张感</td></tr>
+  </table>
+
+  <div class="note blue">
+    <strong>一个方法建议。</strong>本章只有两处外部事实（G-V gap 的倍数、四阶段划分），其余全部可自己推导。
+    读的时候不妨先遮住结论，自己推一遍再对照。<strong>推错了比读对了更有价值。</strong>
+  </div>`
+});
+
+/* ---------- 10 · 常见误解 ---------- */
+PAGES.push({
+  id:'myths', group:'收束 · 检验', nav:'五个常见误解',
+  qs:[
+    {tag:'辨析', text:'"数据量不够"和"信号形式不对"，怎么区分？'},
+    {tag:'辨析', text:'"SFT 数据里也有多样性"这句话，错在哪？'},
+    {tag:'辨析', text:'为什么说"用 RL 是为了省钱"是误解？'}
+  ],
+  html:`
+  <div class="kicker">常见误解</div>
+  <h2>五个常见误解</h2>
+
+  <p class="lead">这一页的用处是：当你在别处听到这些说法时，能立刻分辨它错在哪一层。</p>
+
+  <div class="card">
+    <h4>误解 1 ｜ "数据量不够。再加到百万级就好了。"</h4>
+    <p style="margin-bottom:0">错在把<strong>程度问题</strong>当成了<strong>形式问题</strong>。加数据能让线更密，不能把线连成面。
+    而且加了数据还多一个副作用：每加一条，所有没加进去的好答案都被多压了一次。
+    <strong>判定方法</strong>：如果瓶颈是形式，"加 10 倍数据后分布外表现"应该基本不变——可以实测。</p>
+  </div>
+
+  <div class="card">
+    <h4>误解 2 ｜ "SFT 数据里本来就有多样性，不同标注员写法不同。"</h4>
+    <p style="margin-bottom:0">这句话<em>没错但不完整</em>。多样性确实存在，但它是在<strong>标注员想得到的范围</strong>内枚举。
+    用图说：你在多加粗几条带，没有铺满整个面。真正的检验是：找出一个"好但不像它们中任何一个"的回答——
+    这样的回答在数据里通常一条都没有。</p>
+  </div>
+
+  <div class="card">
+    <h4>误解 3 ｜ "用 RL 是为了省钱，因为标注比打分贵。"</h4>
+    <p style="margin-bottom:0">省钱是<strong>结果</strong>，不是<strong>理由</strong>。真正的理由在信号的定义域：打分能对任意 y 给意见，示范只能给出具体的 y。
+    就算标注完全免费、无限量，SFT 仍然到不了面——因为交叉熵会把数据外的东西抽干。<strong>这一点和成本无关。</strong></p>
+  </div>
+
+  <div class="card">
+    <h4>误解 4 ｜ "RL 会激发模型本来不会的能力。"</h4>
+    <p style="margin-bottom:0">大概率不会。RL 主要在<strong>已有能力里做选择</strong>——把偶发采到的好答案放大。
+    这就是 §3.4 第三种做法的天花板，也是 R1-Zero 之外所有工作都要保留冷启动 SFT 的原因。
+    更准确的说法是：RL <strong>重新分配了概率质量</strong>，而不是凭空造出新能力。</p>
+  </div>
+
+  <div class="card">
+    <h4>误解 5 ｜ "SFT 之后模型变差，是灾难性遗忘。"</h4>
+    <p style="margin-bottom:0">不完全是。本章给的机制是：交叉熵把所有非数据答案的概率抽走，其中就包括预训练时本来就会的答法。
+    所以"变差"里有一部分不是<strong>忘</strong>，是<strong>被主动压低</strong>。
+    这个区别有实操意义：遗忘靠混数据缓解，主动压低要靠限制更新幅度（KL）缓解。</p>
+  </div>`
+});
+
+/* ---------- 11 · 自测 ---------- */
+PAGES.push({
+  id:'quiz', group:'收束 · 检验', nav:'自测：三层九题',
+  qs:[
+    {tag:'自测', text:'复述层、应用层、判断层，我各能答到哪一层？'},
+    {tag:'自测', text:'Q4 那道概率分配，我算对了吗？'}
+  ],
+  html:`
+  <div class="kicker">自测</div>
+  <h2>三层九题</h2>
+
+  <p class="lead">复述层只是及格线。真正决定"通没通"的是判断层——那几题没有标准答案，但有"够不够格"的标准。</p>
+
+  <h3>第一层 · 复述</h3>
+
+  <p><strong>Q1.</strong> 写出 SFT 的损失函数，并指出求和号里只有什么。</p>
+  <details><summary>参考答案</summary><div class="ans">
+    L(θ) = −(1/N) Σ<sub>i</sub> log π<sub>θ</sub>(yᵢ|xᵢ)。求和号里只有数据里的 yᵢ，没有任何项涉及数据外的回答。
+    数据外的 y 在这条式子里<strong>不存在</strong>——不是权重小，是没有这一项。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q2.</strong> 为什么说"合格是一个面而不是一条线"？给出至少两条理由。</p>
+  <details><summary>参考答案</summary><div class="ans">
+    ① 数量级：同一个 prompt 的合格回答数在 10⁴⁰ 量级，数据里只有 3–5 条；
+    ② 可替换性：换措辞、换比喻、换讲法，人类仍判为合格，说明合格性由<strong>标准</strong>决定而非<strong>措辞</strong>；
+    ③ 数据点聚集：标注员受共同规范约束，写的点挤在几条细带里，带外大片区域同样合格但无人写。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q3.</strong> 交叉熵除了"对数据外没有监督"，还做了什么？</p>
+  <details><summary>参考答案</summary><div class="ans">
+    <strong>主动压低。</strong>因为 Σπ = 1，提高 π(yᵢ) 必然压低其他所有 y 的概率。
+    梯度形如 π(·|x) − δ<sub>yᵢ</sub>，等于把质量从所有别处搬到 yᵢ。
+    再叠加逐 token 分解，局部措辞不同也会被逐点压低。<strong>这是本章最关键的一步。</strong>
+  </div></details>
+
+  <h3>第二层 · 应用</h3>
+
+  <p><strong>Q4.</strong> 一个 toy 模型有 4 个候选回答，初始概率均为 0.25。对回答 A 做一步交叉熵更新后，A 变成 0.4。
+  另外三个各变成多少？先自己算，再展开。</p>
+  <details><summary>答案与解析</summary><div class="ans">
+    <strong>各变成 0.2。</strong>总和恒为 1，其他三个共分 0.6。<br><br>
+    <strong>要点</strong>：另外三个中如果有"同样合格但不在数据里"的，它也被削了——这就是主动压低的手算版本。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q5.</strong> 用拒绝采样跑 5 轮，覆盖率曲线的一般形态是什么？为什么？</p>
+  <details><summary>参考答案</summary><div class="ans">
+    前一两轮陡升，之后<strong>收敛到平台</strong>。
+    因为候选集恒为"当前模型采得到的样本"，模型支撑集在每轮 SFT 后反而收窄，所以能新增的覆盖只会递减。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q6.</strong> 有人说"SFT 后模型答得更差了，是灾难性遗忘"。用本章机制给一个更准确的解释。</p>
+  <details><summary>参考答案</summary><div class="ans">
+    其中一部分是<strong>被主动压低</strong>而非遗忘：预训练时本来会的好答法，因为不在 SFT 数据里，概率被归一化约束持续抽向 0。
+    区别在于缓解手段不同——遗忘靠混数据，主动压低靠限制更新幅度（KL）。
+  </div></details>
+
+  <h3>第三层 · 判断</h3>
+
+  <p><strong>Q7.</strong> 如果你有无限预算、可以雇 1000 名专家标注 10 年，SFT 能到面吗？</p>
+  <details><summary>看评分要点</summary><div class="ans">
+    关键不在结论，在<strong>是否区分了两个问题</strong>：
+    "数据能否覆盖更多点"（能，但仍是点集）与"损失函数能否表达面"（不能，与数据量无关）。
+    能同时说出"数据量解决了什么"和"解决不了什么"的，算通。
+    只答"不能，因为是线"而没有机制论证的，算没过——那只是在背结论。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q8.</strong> 什么情况下你会说"SFT 就够了，不必上 RL"？给一个具体场景。</p>
+  <details><summary>看评分要点</summary><div class="ans">
+    好答案接近<strong>唯一</strong>的任务：格式转换、抽取、按模板填表、固定语体的翻译。
+    这些任务里"面"很窄，几条线就足够覆盖。能举出具体例子并说明"为什么这里的面窄"的，算通。
+    加分项：指出这类任务用 SFT 更便宜、更可控、也更不容易被奖励利用。
+  </div></details>
+
+  <p style="margin-top:18px"><strong>Q9.</strong> 用一句话向完全没学过 ML 的人解释"为什么 SFT 之后还要 RL"。不许用"分布""梯度""概率"。</p>
+  <details><summary>看评分要点</summary><div class="ans">
+    合格的答案大致是："教人做菜时，你只能给他看几道你做的菜，他就照着那几道背；但你想要的是他会做菜——
+    那就得让他自己做，然后你尝一口告诉他好不好。尝比做便宜得多。"<br><br>
+    <strong>要点</strong>：必须同时抓住"示范是点"和"判断是广播式的"两件事。漏一个，说明还没真懂。
+  </div></details>`
+});
+
+/* ---------- 12 · 可证伪判断 ---------- */
+PAGES.push({
+  id:'falsify', group:'收束 · 检验', nav:'本章的可证伪判断',
+  qs:[
+    {tag:'可证伪', text:'本章的核心主张，怎么用实验打它？'},
+    {tag:'可证伪', text:'如果哪个结果出现，说明本章是错的？'}
+  ],
+  html:`
+  <div class="kicker">可证伪判断</div>
+  <h2>本章的主张，怎么被证伪</h2>
+
+  <p class="lead">一个只讲道理、无法被实验打翻的说法，不值得你记住。
+  这一页把本章的主张翻译成三个可执行的实验，并写明"什么结果说明我错了"。</p>
+
+  <table>
+    <tr><th style="width:14%">主张</th><th style="width:40%">实验</th><th>证伪条件</th></tr>
+    <tr>
+      <td><strong>F1</strong><br>加数据不能替代要面</td>
+      <td>固定模型规模与步数，SFT 数据量 ×1 / ×10 / ×100。在<strong>同分布</strong>和<strong>构造的分布外</strong>测试集上分别评测</td>
+      <td>如果 ×100 后分布外指标出现<strong>显著且持续的提升</strong>（而不是提前饱和），F1 被证伪</td>
+    </tr>
+    <tr>
+      <td><strong>F2</strong><br>交叉熵会主动压低数据外的好答案</td>
+      <td>构造两组同样合格的回答 A、B，只把 A 放进 SFT 数据。训前训后分别测 π(B|x)</td>
+      <td>如果 π(B|x) <strong>没有下降或反而上升</strong>，F2 被证伪。<br><span style="font-size:11.5px;color:var(--ink3)">预期：显著下降</span></td>
+    </tr>
+    <tr>
+      <td><strong>F3</strong><br>拒绝采样会收敛到平台</td>
+      <td>拒绝采样连跑 ≥6 轮，每轮记录相对上一轮的<strong>新增覆盖率</strong>与分布外指标</td>
+      <td>如果新增覆盖率<strong>长期不衰减</strong>，F3 被证伪</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <strong>F2 是最便宜的实验，也最值得先做。</strong>不需要训大模型，一个小模型 + 5 个候选回答就能验证。
+    如果结果符合预期，本章核心机制就站住了；如果不符合，后面所有章节都要重新检查前提。
+  </div>
+
+  <h3>本章没有主张的东西</h3>
+  <ul>
+    <li>没有声称"RL 一定比 SFT 好"——只说两者的信号定义域不同。</li>
+    <li>没有声称"面的边界清晰"——实际中合格区是模糊的、有争议的，本章为了可画做了简化。</li>
+    <li>没有声称"数据多样性没用"——它有用，只是上限由"标注员想得到的范围"决定。</li>
+    <li>没有声称"RL 能造出新能力"——见误解 4。</li>
+  </ul>`
+});
+
+/* ---------- 13 · 槽位总表 + 结算 ---------- */
+PAGES.push({
+  id:'slots', group:'收束 · 检验', nav:'槽位总表 · 结算',
+  qs:[
+    {tag:'实现', text:'本章一共几个可视化槽位、几个交互槽位？'},
+    {tag:'实现', text:'哪些是 P0 必做，哪些可以后补？'}
+  ],
+  html:`
+  <div class="kicker">槽位总表</div>
+  <h2>本章的可视化与交互槽位</h2>
+
+  <p class="lead">共 10 个槽位：6 个可视化 + 4 个交互实验。P0 是<strong>不做就讲不通</strong>的，
+  P1 是显著提升说服力的，P2 是锦上添花。</p>
+
+  <table>
+    <tr><th style="width:14%">编号</th><th style="width:12%">类型</th><th style="width:34%">标题</th><th style="width:8%">优先级</th><th>它承载的结论</th></tr>
+    <tr><td><code>VIZ-1.1</code></td><td>可视化</td><td>求和号里只有 yᵢ</td><td>P0</td><td>数据外的回答在公式里不存在</td></tr>
+    <tr><td><code>LAB-1.1</code></td><td>交互</td><td>亲手标注，看见面有多宽</td><td>P0</td><td>面是亲历的，不是被告知的</td></tr>
+    <tr><td><code>VIZ-1.3</code></td><td>动效</td><td>贴着线走会怎样</td><td>P1</td><td>线之外没有地面</td></tr>
+    <tr><td><code>VIZ-1.4</code></td><td>可视化</td><td>概率质量被抽走</td><td><strong>P0</strong></td><td><strong>主动压低 ≠ 没监督</strong>（本章最重要）</td></tr>
+    <tr><td><code>LAB-1.4</code></td><td>交互</td><td>一格训练，看水位怎么被抽</td><td>P0</td><td>手算级的主动压低</td></tr>
+    <tr><td><code>VIZ-1.5</code></td><td>可视化</td><td>点越密，越像面（但还不是面）</td><td>P1</td><td>加密不等于消灭空隙</td></tr>
+    <tr><td><code>LAB-1.2</code></td><td>交互</td><td>三种扩充的模拟器</td><td>P1</td><td>拒绝采样收敛到平台</td></tr>
+    <tr><td><code>VIZ-1.6</code></td><td>对照卡</td><td>先猜再翻</td><td>P1</td><td>线 vs 面那张表的记忆锚点</td></tr>
+    <tr><td><code>VIZ-1.7</code></td><td>可视化</td><td>从「几个脚印」到「一张地形图」</td><td>P1</td><td>换的是描述方式，不是数据量</td></tr>
+    <tr><td><code>VIZ-1.8</code></td><td>可视化</td><td>四个模型的数据流</td><td>P2</td><td>四个模型，一个在动</td></tr>
+    <tr><td><code>LAB-1.3</code></td><td>交互</td><td>生成 vs 判断的真实计数</td><td>P2</td><td>G-V gap 的体感</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>判断某个结论是否必须配槽位，用这一个标准：</strong>
+    学员能不能在纸上把这个结论画出来？能画，就该有槽位显式画出来；画不出，要么结论还不够清楚（回去改文案），
+    要么它本来就是纯文本结论（不需要槽位）。
+  </div>
+
+  <div class="verdict" id="verdict">
+    <h3>本章实验记录</h3>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:12px">
+      下面六件事你亲手做过几件？做过的会打钩。没做的，回到对应小节补一遍——这一章的说服力全在这些动作里。
+    </p>
+    <div class="vrow" data-task="scatter"><span class="vdot">✓</span>撒过点，看到覆盖率卡住（§3.2）</div>
+    <div class="vrow" data-task="annotate"><span class="vdot">✓</span>写完答案，认可了别人的（§3.2）</div>
+    <div class="vrow" data-task="peak"><span class="vdot">✓</span>拖过滑块，看到空隙不是"很小"而是 0（§3.2）</div>
+    <div class="vrow" data-task="tank"><span class="vdot">✓</span>拖过水箱，看到水被抽走（§3.3）</div>
+    <div class="vrow" data-task="trainer"><span class="vdot">✓</span>手点训练，看到 B 的概率掉下去（§3.3）</div>
+    <div class="vrow" data-task="reject"><span class="vdot">✓</span>跑过拒绝采样，看到收敛到平台（§3.4）</div>
+    <div class="vscore">
+      <b id="vscore-n">0</b><span>/ 6 个实验完成</span>
+    </div>
+  </div>
+
+  <hr>
+  <p style="font-size:13px;color:var(--ink3);text-align:center;padding:16px 0 8px">
+    第 1 章 · 完<br>
+    下一章：RL 绕开这个问题的三条路子
+  </p>`
+});
