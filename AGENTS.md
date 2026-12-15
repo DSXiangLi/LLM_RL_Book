@@ -115,5 +115,6 @@ pnpm test
 | 学什么、按什么顺序 | `docs/reference/INDEX.md` |
 | 某一讲在哪、缺不缺 | `docs/reference/00_课程讲义/README.md` |
 | 哪个论文该读、为什么 | `docs/reference/02_论文选型.md` |
+| 哪些 awesome 值得留、为什么 | `docs/reference/05_awesome精选.md` |
 | 哪份文件能不能给出去 | `docs/reference/不可分发清单.md` |
 | 能不能对外分享（条款） | `docs/reference/版权与合规说明.md` |
