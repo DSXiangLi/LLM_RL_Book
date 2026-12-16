@@ -411,7 +411,7 @@ window.__ModuleLoader__.load({
             editedAt: data.editedAt || null,
           })
           setChapterNotes(data.notes || [])
-          setChapters((prev) => prev.map((item) => item.id === id ? { ...item, read: true, notes: (data.notes || []).length } : item))
+          setChapters((prev) => prev.map((item) => item.id === id ? { ...item, notes: (data.notes || []).length } : item))
           setChapterEditing(false)
           editDirtyRef.current = false
           setSelection(null)
@@ -432,6 +432,26 @@ window.__ModuleLoader__.load({
           await refresh()
         } catch (e) {
           setError(e.message)
+        }
+      }
+
+      async function finishChapter() {
+        if (!chapter) return
+        if (chapterRead) return
+        setLoading(true)
+        setError('')
+        try {
+          await api('/chapter/read', {
+            method: 'POST',
+            body: JSON.stringify({ chapterId: chapter.id }),
+          })
+          setChapters((prev) => prev.map((item) => item.id === chapter.id ? { ...item, read: true } : item))
+          setNotice('这一章，收下了。')
+          await refresh()
+        } catch (e) {
+          setError(e.message)
+        } finally {
+          setLoading(false)
         }
       }
 
@@ -1453,6 +1473,8 @@ window.__ModuleLoader__.load({
       }))
       const totalCoins = chapters.length * 3
       const coinsLit = chapterCoins.reduce((sum, item) => sum + item.lights.filter(Boolean).length, 0)
+      const currentChapterMeta = chapters.find((item) => item.id === chapter?.id)
+      const chapterRead = Boolean(currentChapterMeta?.read)
       const nextChapter = chapters.find((item) => !item.read) || chapters.find((item) => item.id === chapterId) || chapters[0] || null
       const ticketChapter = nextChapter
       const ticketIndex = ticketChapter ? chapters.findIndex((item) => item.id === ticketChapter.id) : -1
@@ -1959,6 +1981,24 @@ window.__ModuleLoader__.load({
                         ? h('p', { className: 'rlw-meta' }, '选中正文里的一句话，浮窗会直接出现在它旁边。')
                         : chapterNotes.map(renderNoteCard),
                     ),
+                    !chapterEditing ? h('section', {
+                      className: `rlw-finish${chapterRead ? ' is-done' : ''}`,
+                      'aria-label': '章节收尾',
+                    },
+                      h('div', { className: 'rlw-finish-copy' },
+                        h('span', { className: 'rlw-kicker' }, chapterRead ? '本章已收下' : '章节收尾'),
+                        h('h2', null, chapterRead ? '这一章，收下了。' : '读到这里，把这一章收下。'),
+                        h('p', null, chapterRead ? '金币已经落在你的地图上。' : '读完再点一下；金币只认走到这里的人。'),
+                      ),
+                      chapterRead
+                        ? h('span', { className: 'rlw-finish-badge' }, h(Icon, { name: 'check', size: 15 }), '已收下')
+                        : h('button', {
+                            type: 'button',
+                            className: 'rlw-btn primary',
+                            onClick: finishChapter,
+                            disabled: loading,
+                          }, '读完了，收下这一章'),
+                    ) : null,
                   ),
                   h('aside', { className: 'rlw-margin', ref: marginRef, 'aria-label': '页边批注' },
                     chapterNotes.length === 0
@@ -2807,6 +2847,13 @@ window.__ModuleLoader__.load({
         .rlw-note-delete { width:22px; height:22px; display:grid; place-items:center; padding:0; border:0; border-radius:7px; background:none; color:#9c8b72; cursor:pointer; }
         .rlw-note-delete:hover { background:var(--peach-soft); color:#9c3f2d; }
         .rlw-note-card.is-pulse { animation:rlw-note-pulse .5s ease-out; }
+        .rlw-finish { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:28px 0 8px; padding:18px 20px; border:1.5px solid var(--ink); border-radius:20px; background:#fff8e4; box-shadow:0 4px 0 rgba(30,44,35,.16); }
+        .rlw-finish.is-done { background:var(--green-soft); border-color:#7eb58c; box-shadow:0 4px 0 rgba(30,44,35,.12); }
+        .rlw-finish-copy { min-width:0; }
+        .rlw-finish-copy .rlw-kicker { margin-bottom:3px; }
+        .rlw-finish h2 { margin:0 0 4px; font-family:var(--serif); font-size:19px; line-height:1.4; }
+        .rlw-finish p { margin:0; font-size:11.5px; line-height:1.65; color:var(--muted); }
+        .rlw-finish-badge { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:7px 11px; border:1px solid #9fc4a7; border-radius:999px; background:rgba(255,253,247,.72); color:var(--green-deep); font-size:11px; font-weight:600; }
         .rlw-inline-notes { display:none; margin-top:38px; padding-top:24px; border-top:1px solid var(--line); }
         .rlw-inline-notes h2 { margin:0 0 12px; font-family:var(--serif); font-size:19px; }
         .rlw-inline-notes .rlw-note-card { position:relative; left:0; right:0; top:auto; margin-bottom:12px; }

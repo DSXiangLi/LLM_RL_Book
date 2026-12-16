@@ -126,6 +126,10 @@ async function handle(service, llmConfig, ctx, req, res) {
       )
       return json(res, 200, question)
     }
+    if (method === 'POST' && route === '/chapter/read') {
+      const body = await readJson(req)
+      return json(res, 200, await service.markChapterRead(required(body.chapterId, 'chapterId')))
+    }
     if (method === 'POST' && route === '/chapter/edit') {
       const body = await readJson(req)
       return json(res, 200, await service.saveChapterEdit(
@@ -201,6 +205,7 @@ function statusFor(error) {
     if (error.code === 'not-found' || error.code === 'no-history') return 404
     return 400
   }
+  if (error?.code === 'chapter-not-found') return 404
   if (error?.code === 'llm-unavailable') return 503
   if (error?.code === 'llm-failed') return 502
   if (error instanceof ReviewError) {

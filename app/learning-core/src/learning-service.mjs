@@ -176,7 +176,6 @@ export class LearningService {
     const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
     let html = null
     try { html = await readFile(path.join(this.contentDir, htmlFile), 'utf8') } catch { /* 老内容没有 html 时回退 Markdown */ }
-    this.review.markChapterRead(id)
     const edit = this.review.getChapterEdit(id)
     return {
       ok: true,
@@ -188,6 +187,23 @@ export class LearningService {
       editedAt: edit ? edit.updatedAt : null,
       notes: this.review.listNotes(id),
     }
+  }
+
+  /**
+   * 用户明确收下一章后才标记为读完。
+   * 打开/读取章节本身不再改变完成状态，避免“点开即读完”的虚假进度。
+   */
+  async markChapterRead(id) {
+    await this.init()
+    const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
+    const chapter = index.find((entry) => entry.id === id)
+    if (!chapter) {
+      const error = new Error(`章节不存在：${id}`)
+      error.code = 'chapter-not-found'
+      throw error
+    }
+    this.review.markChapterRead(id)
+    return { ok: true, chapterId: id, read: true }
   }
 
   async saveChapterEdit(chapterId, html) {

@@ -65,3 +65,19 @@ test('service validates review items and grades', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('reading a chapter does not complete it; explicit completion is idempotent', async () => {
+  const { root, service } = await makeService()
+  try {
+    await service.readChapter('ch01')
+    assert.equal(Boolean(service.review.getChapterRead('ch01')), false)
+    await service.markChapterRead('ch01')
+    assert.equal(Boolean(service.review.getChapterRead('ch01')), true)
+    const again = await service.markChapterRead('ch01')
+    assert.equal(again.read, true)
+    await assert.rejects(() => service.markChapterRead('missing'), /章节不存在/)
+  } finally {
+    service.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})

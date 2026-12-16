@@ -111,3 +111,29 @@ test('host routes: bad body and not found', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('host routes: opening a chapter does not mark it read; explicit completion does', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'GET', '/learning/api/chapters')
+    assert.equal(res.status, 200)
+    assert.equal(res.json().chapters.find((item) => item.id === 'ch01').read, false)
+
+    res = await call(route, 'GET', '/learning/api/chapter?id=ch01')
+    assert.equal(res.status, 200)
+    res = await call(route, 'GET', '/learning/api/chapters')
+    assert.equal(res.json().chapters.find((item) => item.id === 'ch01').read, false)
+
+    res = await call(route, 'POST', '/learning/api/chapter/read', { chapterId: 'ch01' })
+    assert.equal(res.status, 200)
+    assert.equal(res.json().read, true)
+    res = await call(route, 'GET', '/learning/api/chapters')
+    assert.equal(res.json().chapters.find((item) => item.id === 'ch01').read, true)
+
+    res = await call(route, 'POST', '/learning/api/chapter/read', { chapterId: 'missing' })
+    assert.equal(res.status, 404)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
