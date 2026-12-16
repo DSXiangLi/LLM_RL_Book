@@ -1534,6 +1534,11 @@ window.__ModuleLoader__.load({
       const current = reviewItems[reviewIndex]
       const due = status ? status.due : 0
       const pageCount = pages.length
+      const noteCount = status?.reviews?.notes || 0
+      const latestNote = status?.recentNotes?.[0] || null
+      const latestNoteChapterIndex = latestNote ? chapters.findIndex((item) => item.id === latestNote.chapterId) : -1
+      const latestPage = pages[0] || null
+      const personalSummary = [noteCount ? `${noteCount} 条边注` : null, pageCount ? `${pageCount} 页 Wiki` : null].filter(Boolean).join(' · ') || '还空着，等你写一句'
       const filteredPages = pageQuery.trim()
         ? pages.filter((item) => `${item.title} ${item.summary} ${item.slug}`.toLowerCase().includes(pageQuery.trim().toLowerCase()))
         : pages
@@ -1726,26 +1731,56 @@ window.__ModuleLoader__.load({
                   ),
                   h('section', { className: 'rlw-pouch', 'aria-label': '我的行囊' },
                     h('div', { className: 'rlw-pouch-head' },
-                      h('span', { className: 'rlw-pouch-title' }, '我的行囊'),
-                      h('span', { className: 'rlw-pouch-hint' }, '路上带回来的东西'),
+                      h('div', { className: 'rlw-pouch-heading' },
+                        h('span', { className: 'rlw-pouch-title' }, '我的行囊'),
+                        h('span', { className: 'rlw-pouch-hint' }, '路上带回来的东西'),
+                      ),
+                      h('span', { className: 'rlw-pouch-summary' }, personalSummary),
                     ),
-                    h('div', { className: 'rlw-pouch-items' },
-                      h('span', { className: 'rlw-pouch-item' },
-                        h(CoinIcon, { lit: true, size: 17 }),
-                        h('b', null, coinsLit), h('span', null, `/ ${totalCoins} 金币`),
-                      ),
-                      h('span', { className: 'rlw-pouch-item' },
-                        h(Icon, { name: 'reader', size: 16 }),
-                        h('b', null, readCount), h('span', null, `/ ${chapters.length} 章`),
-                      ),
-                      h('span', { className: 'rlw-pouch-item' },
-                        h(Icon, { name: 'note', size: 16 }),
-                        h('b', null, status?.reviews?.notes || 0), h('span', null, '条边注'),
-                      ),
-                      h('span', { className: 'rlw-pouch-item' },
-                        h(Icon, { name: 'wiki', size: 16 }),
-                        h('b', null, pageCount), h('span', null, '页 Wiki'),
-                      ),
+                    h('div', { className: 'rlw-pouch-grid' },
+                      latestNote
+                        ? h('button', {
+                            type: 'button',
+                            className: 'rlw-pouch-card',
+                            title: '回到这一章',
+                            onClick: () => pickChapter(latestNote.chapterId),
+                          },
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'note', size: 14 }), '最近一条边注'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, latestNote.body),
+                            h('span', { className: 'rlw-pouch-card-meta' },
+                              latestNoteChapterIndex >= 0 ? `第 ${latestNoteChapterIndex + 1} 章 · 你留下的` : '你留下的',
+                            ),
+                          )
+                        : h('button', {
+                            type: 'button',
+                            className: 'rlw-pouch-card is-empty',
+                            onClick: continueReading,
+                            disabled: chapters.length === 0,
+                          },
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'note', size: 14 }), '最近一条边注'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, '还没有便签。读的时候顺手留一句，它就长在这里。'),
+                            h('span', { className: 'rlw-pouch-card-meta' }, '去留第一句 →'),
+                          ),
+                      latestPage
+                        ? h('button', {
+                            type: 'button',
+                            className: 'rlw-pouch-card',
+                            title: '打开这一页 Wiki',
+                            onClick: () => openWikiPage(latestPage.slug),
+                          },
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'wiki', size: 14 }), 'Wiki 里的一页'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, latestPage.title || latestPage.slug),
+                            h('span', { className: 'rlw-pouch-card-meta' }, latestPage.summary || '还没有摘要。'),
+                          )
+                        : h('button', {
+                            type: 'button',
+                            className: 'rlw-pouch-card is-empty',
+                            onClick: () => setMode('wiki'),
+                          },
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'wiki', size: 14 }), 'Wiki 里的一页'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, 'Wiki 还空着。读完一章，点「整理本章」，它就有第一页。'),
+                            h('span', { className: 'rlw-pouch-card-meta' }, '去 Wiki →'),
+                          ),
                     ),
                   ),
                   h('section', { className: 'rlw-section' },
@@ -1776,34 +1811,25 @@ window.__ModuleLoader__.load({
                         }),
                       ),
                   ),
-                  h('section', { className: 'rlw-section' },
+                  pageCount > 0 ? h('section', { className: 'rlw-section' },
                     h('div', { className: 'rlw-section-head' },
                       h('div', null, h('h2', null, 'Wiki 页面'), h('p', null, '把一章读过的内容，整理成以后能查的概念页。')),
                       h('button', { type: 'button', className: 'rlw-link', onClick: () => setMode('wiki') }, '打开 Wiki', h(Icon, { name: 'arrow', size: 13 })),
                     ),
-                    pageCount === 0
-                      ? h('div', { className: 'rlw-empty-paper' },
-                        h('span', { className: 'rlw-empty-icon' }, h(Icon, { name: 'wiki', size: 22 })),
-                        h('div', null,
-                          h('b', null, 'Wiki 还是空的'),
-                          h('span', null, '读一章，点「整理本章」，AI 会把它整理成页面；也可以直接在 Wiki 里新建。'),
-                        ),
-                        h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('wiki') }, '去 Wiki'),
-                      )
-                      : h('div', { className: 'rlw-wiki-grid' },
-                        pages.slice(0, 4).map((item) => h('button', {
-                          key: item.slug,
-                          type: 'button',
-                          className: 'rlw-wiki-card',
-                          onClick: () => openWikiPage(item.slug),
-                        },
-                          h('span', { className: 'rlw-wiki-card-type' }, item.type === 'chapter' ? '章节' : '概念'),
-                          h('strong', null, item.title || item.slug),
-                          h('span', { className: 'rlw-wiki-card-sum' }, item.summary || '还没有摘要。'),
-                          h('small', null, `${item.sources || 0} 处来源`),
-                        )),
-                      ),
-                  ),
+                    h('div', { className: 'rlw-wiki-grid' },
+                      pages.slice(0, 4).map((item) => h('button', {
+                        key: item.slug,
+                        type: 'button',
+                        className: 'rlw-wiki-card',
+                        onClick: () => openWikiPage(item.slug),
+                      },
+                        h('span', { className: 'rlw-wiki-card-type' }, item.type === 'chapter' ? '章节' : '概念'),
+                        h('strong', null, item.title || item.slug),
+                        h('span', { className: 'rlw-wiki-card-sum' }, item.summary || '还没有摘要。'),
+                        h('small', null, `${item.sources || 0} 处来源`),
+                      )),
+                    ),
+                  ) : null,
                 ),
               ),
             ),
@@ -2375,6 +2401,9 @@ window.__ModuleLoader__.load({
       })
       const activePoint = activeId ? points.find((point) => point.id === activeId) : null
       const pageTotal = Object.values(props.pagesByChapter || {}).reduce((sum, value) => sum + value, 0)
+      const noteTotal = chapters.reduce((sum, item) => sum + (item.notes || 0), 0)
+      const personalParts = [noteTotal ? `${noteTotal} 条边注` : null, pageTotal ? `${pageTotal} 页 Wiki` : null].filter(Boolean)
+      const personalSummary = personalParts.length ? `你的 ${personalParts.join(' · ')}` : '读完 · 边注 · 整理'
       return h('aside', {
         className: `rlw-map${props.open ? ' is-open' : ''}`,
         'aria-label': '课程地图',
@@ -2392,7 +2421,7 @@ window.__ModuleLoader__.load({
             h('b', null, props.coinsLit),
             h('span', null, `/ ${props.totalCoins} 枚金币`),
           ),
-          h('span', { className: 'rlw-map-summary-side' }, '读完 · 边注 · 整理'),
+          h('span', { className: 'rlw-map-summary-side' }, personalSummary),
         ),
         h('div', { className: 'rlw-map-scroll' },
           h('div', { className: 'rlw-map-track', style: { height: `${height}px` } },
@@ -2791,13 +2820,21 @@ window.__ModuleLoader__.load({
         .rlw-stat b { display:block; font-size:22px; line-height:1.05; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
         .rlw-stat b small { font-size:11px; font-weight:500; letter-spacing:0; color:var(--muted); }
         .rlw-stat div > span { display:block; margin-top:4px; font-size:11px; color:var(--muted); }
-        .rlw-pouch { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; padding:11px 15px; border:1px solid var(--line); border-radius:16px; background:rgba(255,253,247,.68); box-shadow:0 2px 0 rgba(30,44,35,.06); }
-        .rlw-pouch-head { display:flex; flex-direction:column; gap:1px; min-width:96px; }
+        .rlw-pouch { display:flex; flex-direction:column; gap:12px; padding:15px 16px 14px; border:1px solid var(--line); border-radius:18px; background:rgba(255,253,247,.68); box-shadow:0 2px 0 rgba(30,44,35,.06); }
+        .rlw-pouch-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+        .rlw-pouch-heading { display:flex; flex-direction:column; gap:1px; min-width:96px; }
         .rlw-pouch-title { font-family:var(--serif); font-size:14px; font-weight:700; line-height:1.35; }
         .rlw-pouch-hint { font-size:9.5px; color:var(--muted); }
-        .rlw-pouch-items { display:flex; align-items:center; flex-wrap:wrap; gap:7px 14px; }
-        .rlw-pouch-item { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); white-space:nowrap; }
-        .rlw-pouch-item b { font-size:14px; line-height:1.2; color:var(--ink); font-variant-numeric:tabular-nums; }
+        .rlw-pouch-summary { font-size:10.5px; color:var(--muted); white-space:nowrap; }
+        .rlw-pouch-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+        .rlw-pouch-card { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-height:92px; padding:12px 13px; border:1px dashed var(--line-strong); border-radius:14px; background:var(--surface); color:var(--ink); text-align:left; cursor:pointer; transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+        .rlw-pouch-card:hover { transform:translateY(-1px); border-color:var(--green); box-shadow:0 4px 0 rgba(30,44,35,.1); }
+        .rlw-pouch-card:active { transform:translateY(1px); box-shadow:none; }
+        .rlw-pouch-card.is-empty { border-style:dashed; background:rgba(255,253,247,.55); }
+        .rlw-pouch-card-kicker { display:inline-flex; align-items:center; gap:4px; font-size:9.5px; font-weight:600; letter-spacing:.02em; color:var(--green-deep); }
+        .rlw-pouch-card-body { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; font-weight:600; line-height:1.55; }
+        .rlw-pouch-card.is-empty .rlw-pouch-card-body { font-weight:500; color:var(--ink-soft); }
+        .rlw-pouch-card-meta { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; margin-top:auto; font-size:10px; color:var(--muted); }
         .rlw-section { display:flex; flex-direction:column; gap:12px; }
         .rlw-section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
         .rlw-section-head h2 { margin:0; font-family:var(--serif); font-size:20px; line-height:1.35; letter-spacing:-.012em; }
@@ -3134,6 +3171,7 @@ window.__ModuleLoader__.load({
         .rlw-narrow .rlw-ticket { transform:none; }
         .rlw-narrow .rlw-stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
         .rlw-narrow .rlw-level-grid, .rlw-narrow .rlw-wiki-grid { grid-template-columns:1fr; }
+        .rlw-narrow .rlw-pouch-grid { grid-template-columns:1fr; }
         .rlw-narrow .rlw-section-head { align-items:flex-start; flex-direction:column; gap:4px; }
         .rlw-narrow .rlw-section-head .rlw-link { align-self:flex-start; }
         .rlw-narrow .rlw-article { padding:24px 18px 90px; }

@@ -51,6 +51,7 @@ export class LearningService {
       pages: pages.length,
       due: this.review.stats().due,
       reviews: this.review.stats(),
+      recentNotes: this.review.recentNotes(3),
       pet: {
         everyPercent: this.petEveryPercent,
         contextPath: this.petContextPath,

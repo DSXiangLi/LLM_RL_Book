@@ -106,3 +106,22 @@ test('suspended items are not due', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('recentNotes returns newest notes first and respects limit', async () => {
+  const { root, store, advance } = await tempStore()
+  try {
+    store.addNote({ chapterId: 'ch01', body: '第一条' })
+    advance(1000)
+    store.addNote({ chapterId: 'ch02', body: '第二条' })
+    advance(1000)
+    store.addNote({ chapterId: 'ch01', body: '第三条' })
+    const recent = store.recentNotes(2)
+    assert.equal(recent.length, 2)
+    assert.equal(recent[0].body, '第三条')
+    assert.equal(recent[1].body, '第二条')
+    assert.equal(recent[0].chapterId, 'ch01')
+  } finally {
+    store.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})

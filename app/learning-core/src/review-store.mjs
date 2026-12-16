@@ -240,6 +240,21 @@ export class ReviewStore {
     }))
   }
 
+  /** 最近留下的边注，用于首页「我的行囊」。 */
+  recentNotes(limit = 3) {
+    const safeLimit = Math.max(1, Math.min(20, Math.round(Number(limit) || 3)))
+    return this.db.prepare(`
+      SELECT * FROM note ORDER BY created_at DESC, id DESC LIMIT ?
+    `).all(safeLimit).map((row) => ({
+      id: row.id,
+      chapterId: row.chapter_id,
+      sectionId: row.section_id,
+      quote: row.quote,
+      body: row.body,
+      createdAt: row.created_at,
+    }))
+  }
+
   /** @param {string} chapterId */
   getChapterEdit(chapterId) {
     const row = this.db.prepare('SELECT * FROM chapter_edit WHERE chapter_id = ?').get(chapterId)
