@@ -1624,11 +1624,11 @@ window.__ModuleLoader__.load({
               'aria-label': mapOpen ? '收起课程地图' : '打开课程地图',
               'aria-expanded': mapOpen,
             }, h(Icon, { name: 'map', size: 20 })),
-            h('span', { className: 'rlw-coin-chip', title: `已点亮 ${coinsLit}/${totalCoins} 枚金币` },
+            mapCompact ? h('span', { className: 'rlw-coin-chip', title: `已点亮 ${coinsLit}/${totalCoins} 枚金币` },
               h(CoinIcon, { lit: true, size: 18 }),
               h('b', null, coinsLit),
               h('span', null, `/ ${totalCoins}`),
-            ),
+            ) : null,
             h('button', {
               type: 'button',
               className: 'rlw-icon-btn',
@@ -1637,11 +1637,16 @@ window.__ModuleLoader__.load({
               title: '刷新',
               'aria-label': '刷新',
             }, h(Icon, { name: 'refresh', size: 18, className: loading ? 'rlw-spin' : undefined })),
-            h('button', { type: 'button', className: `rlw-btn review${due > 0 ? ' has-due' : ''}`, onClick: startReview },
-              h(Icon, { name: 'spark', size: 16 }),
-              h('span', null, '回顾'),
-              due > 0 ? h('span', { className: 'rlw-due-badge' }, String(due)) : null,
-            ),
+            due > 0
+              ? h('button', { type: 'button', className: 'rlw-btn review has-due', onClick: startReview },
+                  h(Icon, { name: 'spark', size: 16 }),
+                  h('span', null, '回顾'),
+                  h('span', { className: 'rlw-due-badge' }, String(due)),
+                )
+              : h('button', { type: 'button', className: 'rlw-review-quiet', onClick: startReview },
+                  h(Icon, { name: 'spark', size: 15 }),
+                  h('span', null, '回顾'),
+                ),
           ),
         ),
         error || notice ? h('div', { className: 'rlw-toasts' },
@@ -1694,26 +1699,20 @@ window.__ModuleLoader__.load({
                       h('h1', null, '把强化学习，', h('br'), '读成自己的地图。'),
                       h('p', { className: 'rlw-hero-lede' }, '一边读，一边把问题写在页边，把概念收进 Wiki；再让小梯陪你回头看一眼。'),
                       h('div', { className: 'rlw-hero-actions' },
-                        h('button', { type: 'button', className: 'rlw-btn primary big', onClick: continueReading, disabled: chapters.length === 0 },
-                          h(Icon, { name: 'reader', size: 17 }),
-                          h('span', null, readCount === 0 ? '开始阅读' : '继续阅读'),
-                          h(Icon, { name: 'arrow', size: 15 }),
-                        ),
-                        due > 0
-                          ? h('button', { type: 'button', className: 'rlw-btn big', onClick: startReview }, h(Icon, { name: 'spark', size: 16 }), '回顾 ', String(due))
-                          : h('button', { type: 'button', className: 'rlw-btn big', onClick: () => setMode('tree') }, h(Icon, { name: 'tree', size: 16 }), '看知识树'),
+                        h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('tree') }, h(Icon, { name: 'tree', size: 15 }), '逛逛知识树'),
                       ),
                       h('div', { className: 'rlw-hero-progress' },
                         h('div', { className: 'rlw-hero-progress-head' },
-                          h('span', null, h(CoinIcon, { lit: true, size: 16 }), ' 已点亮 ', h('b', null, coinsLit), '/', String(totalCoins), ' 枚金币'),
+                          h('span', null, '学习进度'),
                           h('span', null, `${readCount}/${chapters.length} 章已读`),
                         ),
                         h('div', { className: 'rlw-progress-line', 'aria-hidden': true },
-                          h('span', { style: { width: `${totalCoins ? Math.round((coinsLit / totalCoins) * 100) : 0}%` } }),
+                          h('span', { style: { width: `${chapters.length ? Math.round((readCount / chapters.length) * 100) : 0}%` } }),
                         ),
+                        h('span', { className: 'rlw-hero-whisper' }, '一小节一小节走，地图会自己长出来。'),
                       ),
                     ),
-                    ticketChapter ? h('button', { type: 'button', className: 'rlw-ticket', onClick: () => pickChapter(ticketChapter.id) },
+                    ticketChapter ? h('button', { type: 'button', className: 'rlw-ticket', onClick: continueReading },
                       h('span', { className: 'rlw-ticket-top' },
                         h('span', null, ticketChapter.read ? '回头读' : '下一站'),
                         h('span', { className: 'rlw-ticket-stamp' }, h(CoinIcon, { lit: true, size: 15 })),
@@ -1722,25 +1721,31 @@ window.__ModuleLoader__.load({
                       h('strong', { className: 'rlw-ticket-title' }, chapterShortTitle(ticketChapter.title)),
                       h('span', { className: 'rlw-ticket-meta' }, `${ticketChapter.hours || '—'}h · ${ticketChapter.read ? '已读' : '未读'} · ${ticketChapter.notes || 0} 条边注`),
                       h('span', { className: 'rlw-ticket-perf', 'aria-hidden': true }),
-                      h('span', { className: 'rlw-ticket-cta' }, '翻开这一章', h(Icon, { name: 'arrow', size: 14 })),
+                      h('span', { className: 'rlw-ticket-cta' }, ticketChapter.read ? '再读一遍' : (readCount === 0 ? '开始这一章' : '继续读这一章'), h(Icon, { name: 'arrow', size: 14 })),
                     ) : null,
                   ),
-                  h('section', { className: 'rlw-stats', 'aria-label': '学习进度' },
-                    h('div', { className: 'rlw-stat', 'data-tone': 'gold' },
-                      h('span', { className: 'rlw-stat-icon' }, h(CoinIcon, { lit: true, size: 20 })),
-                      h('div', null, h('b', null, coinsLit, h('small', null, ` / ${totalCoins}`)), h('span', null, '金币已点亮')),
+                  h('section', { className: 'rlw-pouch', 'aria-label': '我的行囊' },
+                    h('div', { className: 'rlw-pouch-head' },
+                      h('span', { className: 'rlw-pouch-title' }, '我的行囊'),
+                      h('span', { className: 'rlw-pouch-hint' }, '路上带回来的东西'),
                     ),
-                    h('div', { className: 'rlw-stat', 'data-tone': 'green' },
-                      h('span', { className: 'rlw-stat-icon' }, h(Icon, { name: 'reader', size: 19 })),
-                      h('div', null, h('b', null, readCount, h('small', null, ` / ${chapters.length}`)), h('span', null, '章节已读')),
-                    ),
-                    h('div', { className: 'rlw-stat', 'data-tone': 'peach' },
-                      h('span', { className: 'rlw-stat-icon' }, h(Icon, { name: 'note', size: 19 })),
-                      h('div', null, h('b', null, status?.reviews?.notes || 0), h('span', null, '页边注')),
-                    ),
-                    h('div', { className: 'rlw-stat', 'data-tone': 'blue' },
-                      h('span', { className: 'rlw-stat-icon' }, h(Icon, { name: 'wiki', size: 19 })),
-                      h('div', null, h('b', null, pageCount), h('span', null, 'Wiki 页')),
+                    h('div', { className: 'rlw-pouch-items' },
+                      h('span', { className: 'rlw-pouch-item' },
+                        h(CoinIcon, { lit: true, size: 17 }),
+                        h('b', null, coinsLit), h('span', null, `/ ${totalCoins} 金币`),
+                      ),
+                      h('span', { className: 'rlw-pouch-item' },
+                        h(Icon, { name: 'reader', size: 16 }),
+                        h('b', null, readCount), h('span', null, `/ ${chapters.length} 章`),
+                      ),
+                      h('span', { className: 'rlw-pouch-item' },
+                        h(Icon, { name: 'note', size: 16 }),
+                        h('b', null, status?.reviews?.notes || 0), h('span', null, '条边注'),
+                      ),
+                      h('span', { className: 'rlw-pouch-item' },
+                        h(Icon, { name: 'wiki', size: 16 }),
+                        h('b', null, pageCount), h('span', null, '页 Wiki'),
+                      ),
                     ),
                   ),
                   h('section', { className: 'rlw-section' },
@@ -2762,6 +2767,7 @@ window.__ModuleLoader__.load({
         .rlw-hero-progress-head { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:11px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
         .rlw-hero-progress-head span:first-child { display:inline-flex; align-items:center; gap:4px; }
         .rlw-hero-progress-head b { color:var(--ink); font-size:13px; }
+        .rlw-hero-whisper { font-size:10.5px; line-height:1.5; color:var(--muted); }
         .rlw-progress-line { height:8px; overflow:hidden; border:1px solid #c6dccb; border-radius:99px; background:rgba(255,253,247,.75); }
         .rlw-progress-line span { display:block; height:100%; border-radius:99px; background:var(--green); transition:width .5s ease; }
         .rlw-ticket { display:flex; flex-direction:column; gap:5px; width:100%; padding:16px 17px 15px; border:1.5px solid var(--ink); border-radius:18px; background:var(--surface); color:var(--ink); text-align:left; cursor:pointer; box-shadow:0 5px 0 rgba(30,44,35,.78); transform:rotate(1.2deg); transition:transform .2s ease, box-shadow .2s ease; }
@@ -2773,7 +2779,9 @@ window.__ModuleLoader__.load({
         .rlw-ticket-title { font-family:var(--serif); font-size:18px; line-height:1.45; letter-spacing:-.01em; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
         .rlw-ticket-meta { font-size:10.5px; color:var(--muted); }
         .rlw-ticket-perf { display:block; margin:7px -17px 2px; border-top:1.5px dashed var(--line-strong); }
-        .rlw-ticket-cta { display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:600; color:var(--green-deep); }
+        .rlw-ticket-cta { display:flex; align-items:center; justify-content:space-between; margin-top:4px; padding:7px 10px; border-radius:9px; background:var(--green-deep); color:#fffdf7; font-size:11.5px; font-weight:600; box-shadow:0 2px 0 #0c3a24; }
+        .rlw-review-quiet { height:32px; display:inline-flex; align-items:center; gap:6px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink-soft); font-size:12px; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+        .rlw-review-quiet:hover { border-color:var(--line-strong); background:var(--paper); color:var(--ink); }
         .rlw-stats { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
         .rlw-stat { display:flex; align-items:center; gap:10px; padding:13px 14px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:0 2px 0 rgba(30,44,35,.08); }
         .rlw-stat-icon { width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border-radius:11px; background:var(--yellow-soft); color:#735008; }
@@ -2783,6 +2791,13 @@ window.__ModuleLoader__.load({
         .rlw-stat b { display:block; font-size:22px; line-height:1.05; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
         .rlw-stat b small { font-size:11px; font-weight:500; letter-spacing:0; color:var(--muted); }
         .rlw-stat div > span { display:block; margin-top:4px; font-size:11px; color:var(--muted); }
+        .rlw-pouch { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; padding:11px 15px; border:1px solid var(--line); border-radius:16px; background:rgba(255,253,247,.68); box-shadow:0 2px 0 rgba(30,44,35,.06); }
+        .rlw-pouch-head { display:flex; flex-direction:column; gap:1px; min-width:96px; }
+        .rlw-pouch-title { font-family:var(--serif); font-size:14px; font-weight:700; line-height:1.35; }
+        .rlw-pouch-hint { font-size:9.5px; color:var(--muted); }
+        .rlw-pouch-items { display:flex; align-items:center; flex-wrap:wrap; gap:7px 14px; }
+        .rlw-pouch-item { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); white-space:nowrap; }
+        .rlw-pouch-item b { font-size:14px; line-height:1.2; color:var(--ink); font-variant-numeric:tabular-nums; }
         .rlw-section { display:flex; flex-direction:column; gap:12px; }
         .rlw-section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
         .rlw-section-head h2 { margin:0; font-family:var(--serif); font-size:20px; line-height:1.35; letter-spacing:-.012em; }
