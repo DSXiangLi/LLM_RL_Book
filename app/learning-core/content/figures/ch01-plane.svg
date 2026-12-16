@@ -1,0 +1,43 @@
+<svg viewBox="0 0 620 310" role="img" aria-label="合格回答是一个面，SFT 数据是面里的几个点">
+                  <defs>
+                    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#94a3b8"/></marker>
+                  </defs>
+                  <!-- 轴 -->
+                  <line x1="70" y1="266" x2="584" y2="266" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="70" y1="266" x2="70" y2="34" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="584" y1="266" x2="584" y2="266" stroke="#cbd5e1" stroke-width="1"/>
+                  <path d="M578 262 584 266 578 270" fill="#94a3b8"/>
+                  <path d="M66 40 70 34 74 40" fill="#94a3b8"/>
+                  <text x="70" y="285" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">极简</text>
+                  <text x="560" y="285" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">完整推导</text>
+                  <text x="24" y="46" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">抽象</text>
+                  <text x="24" y="266" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">具体</text>
+                  <text x="327" y="300" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif" text-anchor="middle">详略程度</text>
+                  <!-- 合格区域 -->
+                  <ellipse cx="330" cy="155" rx="218" ry="94" fill="#edf2ff" fill-opacity=".55" stroke="#2457f5" stroke-width="1.2" stroke-dasharray="5 5"/>
+                  <text x="330" y="64" font-size="10" fill="#1b3fbf" font-family="PingFang SC,sans-serif" text-anchor="middle">合格区域 𝒢(x) · 一个面</text>
+                  <!-- 散点 -->
+                  <g fill="#94a3b8" opacity=".55">
+                    <circle cx="180" cy="120" r="1.7"/><circle cx="205" cy="185" r="1.7"/><circle cx="225" cy="102" r="1.7"/><circle cx="243" cy="210" r="1.7"/><circle cx="260" cy="140" r="1.7"/><circle cx="278" cy="94" r="1.7"/><circle cx="292" cy="228" r="1.7"/><circle cx="310" cy="112" r="1.7"/><circle cx="330" cy="206" r="1.7"/><circle cx="348" cy="88" r="1.7"/><circle cx="366" cy="180" r="1.7"/><circle cx="384" cy="128" r="1.7"/><circle cx="402" cy="218" r="1.7"/><circle cx="420" cy="104" r="1.7"/><circle cx="438" cy="196" r="1.7"/><circle cx="456" cy="132" r="1.7"/><circle cx="474" cy="174" r="1.7"/><circle cx="196" cy="148" r="1.7"/><circle cx="218" cy="232" r="1.7"/><circle cx="238" cy="166" r="1.7"/><circle cx="256" cy="204" r="1.7"/><circle cx="274" cy="122" r="1.7"/><circle cx="296" cy="172" r="1.7"/><circle cx="318" cy="238" r="1.7"/><circle cx="338" cy="132" r="1.7"/><circle cx="358" cy="222" r="1.7"/><circle cx="378" cy="104" r="1.7"/><circle cx="398" cy="158" r="1.7"/><circle cx="418" cy="238" r="1.7"/><circle cx="442" cy="150" r="1.7"/><circle cx="462" cy="214" r="1.7"/><circle cx="482" cy="120" r="1.7"/><circle cx="500" cy="182" r="1.7"/><circle cx="230" cy="126" r="1.7"/><circle cx="350" cy="248" r="1.7"/><circle cx="410" cy="86" r="1.7"/><circle cx="470" cy="152" r="1.7"/><circle cx="520" cy="144" r="1.7"/><circle cx="186" cy="214" r="1.7"/><circle cx="284" cy="186" r="1.7"/><circle cx="326" cy="168" r="1.7"/><circle cx="394" cy="202" r="1.7"/><circle cx="450" cy="110" r="1.7"/><circle cx="510" cy="200" r="1.7"/>
+                  </g>
+                  <!-- SFT 数据点 -->
+                  <g fill="#b93e1a">
+                    <text x="270" y="164" font-size="12" text-anchor="middle">★</text>
+                    <text x="295" y="139" font-size="12" text-anchor="middle">★</text>
+                    <text x="312" y="174" font-size="12" text-anchor="middle">★</text>
+                    <text x="332" y="152" font-size="12" text-anchor="middle">★</text>
+                    <text x="352" y="168" font-size="12" text-anchor="middle">★</text>
+                    <text x="287" y="183" font-size="12" text-anchor="middle">★</text>
+                  </g>
+                  <path d="M270 164 295 139 312 174 332 152 352 168 287 183 270 164" fill="none" stroke="#b93e1a" stroke-width=".8" opacity=".5"/>
+                  <!-- 空隙标注 -->
+                  <circle cx="456" cy="212" r="20" fill="none" stroke="#8494a8" stroke-dasharray="3 3"/>
+                  <line x1="472" y1="200" x2="508" y2="178" stroke="#94a3b8" stroke-width=".8"/>
+                  <text x="512" y="176" font-size="9.5" fill="#5b6b80" font-family="PingFang SC,sans-serif">空隙里也是“好”</text>
+                  <text x="512" y="188" font-size="9.5" fill="#8494a8" font-family="PingFang SC,sans-serif">数据里一条都没有</text>
+                  <!-- 图例 -->
+                  <g font-size="9.5" fill="#5b6b80" font-family="PingFang SC,sans-serif">
+                    <circle cx="86" cy="34" r="2" fill="#94a3b8"/><text x="94" y="37">合格回答</text>
+                    <text x="166" y="37" fill="#b93e1a">★</text><text x="178" y="37">SFT 数据</text>
+                  </g>
+                </svg>

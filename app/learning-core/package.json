@@ -1,0 +1,49 @@
+{
+  "name": "@local/rl-learning-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RL 学习工作台 V1：文件版个人 Wiki + 复习调度，DSH main 面板。",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./wiki": "./src/wiki-store.mjs",
+    "./review": "./src/review-store.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "src",
+    "content",
+    "bin",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "content:build": "node bin/build-content.mjs"
+  },
+  "engines": {
+    "node": ">=22.5",
+    "dsh": ">=0.2.0-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

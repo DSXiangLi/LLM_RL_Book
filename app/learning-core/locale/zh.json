@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "RL 学习工作台",
+    "description": "闯关课程地图 + 块级编辑 + 推荐阅读抽屉 + 页边批注 + 按阅读进度提问的小梯；读、批注、整理、回顾都在 DSH 主面板里。",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "title": "学习",
+    "wiki": "Wiki",
+    "review": "回顾"
+  }
+}

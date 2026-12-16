@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 章 · 好是一个区域 · RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:阅读, ask:划词提问, note:记边注, edit:编辑, material:材料">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* ============================================================
+     阅读页：纸面 + 页边
+     中心是正文；边注、提问、材料都从右侧进入，不离开这一页
+     ============================================================ */
+  html[data-state="note"], html[data-state="ask"], html[data-state="material"] { --drawer-open: 1; }
+  .reader-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .reader-body { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
+
+  /* ---------- 顶栏 ---------- */
+  .reader-top { gap: 12px; }
+  .crumb { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; color: var(--muted); }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .crumb .sep { color: var(--muted); }
+  .reader-progress { display: flex; align-items: center; gap: 7px; margin-left: 4px; }
+  .reader-progress .bar { width: 74px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .reader-progress .bar i { display: block; width: 42%; height: 100%; background: var(--coral); border-radius: 2px; }
+  .reader-progress b { font-family: var(--font-mono); font-size: 10px; color: var(--coral); font-weight: 500; }
+  .top-sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+
+  /* ---------- 本章大纲 ---------- */
+  .outline {
+    width: var(--toc-w); flex: 0 0 var(--toc-w);
+    border-right: 1px solid var(--line);
+    background: var(--surface);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .outline-head { padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+  .outline-kicker { font-size: 10px; letter-spacing: .15em; color: var(--coral); font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+  .outline-title { font-size: 13px; font-weight: 600; line-height: 1.5; }
+  .outline-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .ring { width: 38px; height: 38px; flex: 0 0 38px; position: relative; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .bg { stroke: var(--line); }
+  .ring .fg { stroke: var(--coral); stroke-linecap: round; }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--coral); font-weight: 500; }
+  .outline-progress .meta { font-size: 10px; color: var(--muted); line-height: 1.5; }
+  .outline-progress .meta b { color: var(--ink); font-weight: 500; }
+  .outline-nav { flex: 1; overflow-y: auto; padding: 10px 8px 12px; }
+  .on-group { margin-bottom: 4px; }
+  .on-item {
+    display: flex; align-items: center; gap: 8px; min-height: 30px;
+    padding: 3px 8px; border-radius: var(--r-sm);
+    font-size: 11.5px; color: var(--muted); cursor: pointer;
+  }
+  .on-item:hover { background: var(--surface-3); color: var(--ink); }
+  .on-item.is-active { background: var(--coral-soft); color: var(--coral); font-weight: 600; }
+  .on-item .n { font-family: var(--font-mono); font-size: 10px; width: 14px; flex: 0 0 14px; color: var(--muted); }
+  .on-item.is-active .n { color: var(--coral); }
+  .on-item .tick { margin-left: auto; color: var(--accent); width: 12px; height: 12px; }
+  .on-sub { padding-left: 30px; }
+  .on-sub .on-item { min-height: 26px; font-size: 11px; }
+  .on-sub .n { width: 22px; flex-basis: 22px; }
+  .outline-materials { border-top: 1px solid var(--line); padding: 12px 16px 16px; }
+  .mat-title { font-size: 10px; letter-spacing: .12em; color: var(--muted); font-weight: 600; margin-bottom: 7px; }
+  .mat-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 11px; color: var(--ink-2); }
+  .mat-item .ico { color: var(--muted); }
+  .mat-item .pg { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .mat-item:hover { color: var(--primary); }
+
+  /* ---------- 纸面 ---------- */
+  .doc { flex: 1; min-width: 0; position: relative; }
+  .paper-scroll { height: 100%; overflow-y: auto; }
+  .paper-stage {
+    width: 780px; max-width: calc(100% - 48px);
+    margin: 0 auto; padding: 34px 0 80px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 22px;
+    transition: width var(--dur-sheet) var(--ease-sheet);
+  }
+  html[data-state="note"] .paper-scroll,
+  html[data-state="ask"] .paper-scroll,
+  html[data-state="material"] .paper-scroll { padding-right: var(--drawer-w); }
+  html[data-state="note"] .paper-stage,
+  html[data-state="ask"] .paper-stage,
+  html[data-state="material"] .paper-stage { width: 100%; margin: 0; padding: 34px 24px 80px; grid-template-columns: minmax(0,1fr); }
+  html[data-state="note"] .paper,
+  html[data-state="ask"] .paper,
+  html[data-state="material"] .paper { padding: 38px 34px 48px; }
+  html[data-state="note"] .margin-rail,
+  html[data-state="ask"] .margin-rail,
+  html[data-state="material"] .margin-rail { display: none; }
+
+  .paper {
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgb(15 23 42 / .03), 0 20px 50px -30px rgb(15 23 42 / .18);
+    padding: 46px 46px 56px;
+    min-width: 0;
+  }
+  .page-kicker { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .14em; color: var(--coral); font-weight: 700; text-transform: uppercase; }
+  .page-kicker .rule { width: 16px; height: 1px; background: var(--coral); }
+  .page-title { margin: 12px 0 10px; font-size: 30px; line-height: 1.34; font-weight: 650; letter-spacing: -.025em; text-wrap: balance; }
+  .page-meta { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .page-meta .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+  .page-lead {
+    margin: 22px 0 26px; padding: 15px 18px;
+    background: var(--surface-2); border-left: 2px solid var(--primary);
+    font-size: 15px; line-height: 1.78; color: var(--ink-2);
+  }
+  .page-lead b { font-weight: 600; color: var(--ink); }
+  .paper h2 {
+    margin: 34px 0 14px; font-size: 19px; line-height: 1.45; font-weight: 650; letter-spacing: -.015em;
+    display: flex; align-items: baseline; gap: 9px;
+  }
+  .paper h2 .sec-n { font-family: var(--font-mono); font-size: 11px; color: var(--coral); font-weight: 500; letter-spacing: .02em; }
+  .paper p { margin: 0 0 15px; font-size: 15.5px; line-height: 1.9; color: var(--ink-2); text-align: justify; }
+  .paper p b, .paper p strong { font-weight: 600; color: var(--ink); }
+  .paper p em { font-style: normal; background: linear-gradient(transparent 62%, var(--highlight) 62%); padding: 0 1px; }
+  .paper .src { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin-top: -8px; }
+
+  .formula {
+    margin: 18px 0; padding: 16px 18px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm);
+    font-family: "Times New Roman", "Songti SC", serif;
+    font-size: 16.5px; text-align: center; color: var(--ink);
+    overflow-x: auto; line-height: 1.9;
+  }
+  .formula .small { font-size: 12px; color: var(--muted); }
+
+  .hw {
+    background: linear-gradient(transparent 60%, var(--highlight) 60%);
+    padding: 0 2px; border-radius: 1px;
+  }
+  .mark-note { position: relative; cursor: pointer; }
+  .mark-note::after {
+    content: ""; position: absolute; right: -9px; top: 1px; bottom: 1px;
+    width: 2px; border-radius: 1px; background: var(--gold);
+  }
+
+  /* 论文角标 */
+  .ref-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 16px; padding: 0 4px; margin: 0 1px;
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--line));
+    border-radius: 3px; background: var(--primary-soft);
+    font-family: var(--font-mono); font-size: 10px; color: var(--primary-deep);
+    vertical-align: 2px; line-height: 1;
+  }
+  .ref-chip:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* 材料卡 */
+  .source-card {
+    display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 12px;
+    margin: 20px 0; padding: 14px; border: 1px solid var(--line);
+    border-radius: var(--r-md); background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .source-ico { width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+  .source-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--primary); margin-bottom: 2px; }
+  .source-title { font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+  .source-claim { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+  .source-go { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--primary); white-space: nowrap; }
+  .source-card:hover { border-color: color-mix(in srgb, var(--primary) 35%, var(--line)); }
+
+  /* 图：合格区域 */
+  .fig { margin: 22px 0 24px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig-cap { display: flex; gap: 8px; margin-top: 8px; font-size: 10.5px; color: var(--muted); line-height: 1.6; }
+  .fig-cap b { color: var(--ink-2); font-weight: 500; }
+  .fig-cap .k { display: inline-flex; align-items: center; gap: 4px; }
+
+  .read-hint {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 10.5px; color: var(--muted);
+  }
+  .read-hint .kbd { font-size: 10px; }
+
+  /* ---------- 页边批注 rail ---------- */
+  .margin-rail { position: relative; padding-top: 4px; }
+  .rail-line { position: absolute; left: 20px; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+  .rail-mark {
+    position: absolute; left: 0; width: 42px; min-height: 26px;
+    display: flex; align-items: center; gap: 4px;
+    color: var(--muted); cursor: pointer;
+  }
+  .rail-mark .tick { width: 3px; height: 18px; border-radius: 2px; background: var(--line-strong); }
+  .rail-mark.note .tick { background: var(--gold); }
+  .rail-mark.q .tick { background: var(--coral); }
+  .rail-mark.mat .tick { background: var(--primary); }
+  .rail-mark .cnt { font-family: var(--font-mono); font-size: 10px; }
+  .rail-mark:hover .tick { transform: scaleY(1.2); }
+  .rail-mark .pop {
+    position: absolute; right: 42px; top: -6px; width: 224px;
+    background: var(--ink); color: #fff; padding: 9px 11px; border-radius: var(--r-sm);
+    font-size: 10.5px; line-height: 1.55; opacity: 0; transform: translateY(2px);
+    pointer-events: none; transition: .14s var(--ease); z-index: 8;
+  }
+  .rail-mark:hover .pop { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .rail-mark .pop b { color: #fff; font-weight: 600; }
+  .rail-mark .pop span { color: rgb(255 255 255 / .62); display: block; margin-top: 2px; font-size: 10px; }
+
+  /* ---------- 抽屉 ---------- */
+  .drawer {
+    position: absolute; top: 0; right: 0; bottom: 0; width: var(--drawer-w);
+    background: var(--surface); border-left: 1px solid var(--line);
+    box-shadow: -12px 0 40px -24px rgb(15 23 42 / .25);
+    display: none; flex-direction: column; z-index: 15;
+  }
+  html[data-state="note"] .drawer[data-for="note"],
+  html[data-state="ask"] .drawer[data-for="ask"],
+  html[data-state="material"] .drawer[data-for="material"] { display: flex; animation: drawerIn var(--dur-sheet) var(--ease-sheet); }
+  @keyframes drawerIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .drawer-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: flex-start; gap: 8px; }
+  .drawer-kicker { font-size: 10px; letter-spacing: .13em; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-bottom: 3px; }
+  .drawer-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .drawer-head .icon-btn { margin-left: auto; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px 20px; }
+  .drawer-foot { padding: 12px 18px; border-top: 1px solid var(--line); background: var(--surface-2); }
+
+  /* 边注 */
+  .composer { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); padding: 10px; margin-bottom: 18px; }
+  .composer:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .composer textarea { width: 100%; min-height: 68px; resize: vertical; border: 0; outline: 0; background: transparent; font-size: 12.5px; line-height: 1.65; color: var(--ink); }
+  .composer textarea::placeholder { color: var(--muted); }
+  .composer-types { display: flex; gap: 4px; margin: 6px 0 8px; flex-wrap: wrap; }
+  .type-btn { height: 24px; padding: 0 8px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-full); font-size: 10.5px; color: var(--muted); }
+  .type-btn.is-on { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 30%, var(--line)); color: var(--gold); }
+  .composer-foot { display: flex; align-items: center; gap: 6px; }
+  .anchor-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border-radius: 3px; background: var(--surface); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; color: var(--muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .composer-foot .btn { height: 26px; font-size: 10.5px; padding: 0 8px; margin-left: auto; }
+
+  .note-card { position: relative; padding: 10px 0 11px 12px; border-top: 1px solid var(--line); }
+  .note-card:first-of-type { border-top: 0; }
+  .note-card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 1px; background: var(--gold); }
+  .note-card.is-q::before { background: var(--coral); }
+  .note-card.is-link::before { background: var(--primary); }
+  .note-quote { font-size: 10.5px; color: var(--muted); line-height: 1.55; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note-quote b { color: var(--muted); font-weight: 500; background: var(--gold-soft); }
+  .note-text { font-size: 12px; color: var(--ink-2); line-height: 1.65; }
+  .note-foot { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 10.5px; color: var(--muted); }
+  .note-foot .tag { color: var(--gold); }
+  .note-foot .tag.q { color: var(--coral); }
+  .note-foot .tag.link { color: var(--primary); }
+  .note-act { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity var(--dur-fast); }
+  .note-card:hover .note-act { opacity: 1; }
+  .note-act button { width: 24px; height: 24px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); padding: 0; border-radius: 3px; }
+  .note-act button:hover { color: var(--ink); background: var(--surface-3); }
+  .drawer-summary { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+
+  /* 提问 */
+  .context-box { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px; margin-bottom: 14px; }
+  .context-head { display: flex; align-items: center; justify-content: space-between; font-size: 10px; letter-spacing: .08em; color: var(--muted); margin-bottom: 7px; }
+  .ctx-row { display: flex; align-items: flex-start; gap: 7px; padding: 5px 0; font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+  .ctx-row input { margin-top: 2px; accent-color: var(--primary); }
+  .ctx-row .meta { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .ask-area { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; margin-bottom: 12px; }
+  .ask-area:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .ask-area textarea { width: 100%; min-height: 104px; padding: 12px; border: 0; outline: 0; resize: vertical; font-size: 12.5px; line-height: 1.65; background: var(--surface); }
+  .ask-tools { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); background: var(--surface-2); }
+  .ask-tools .hint { margin-left: auto; font-size: 10px; color: var(--muted); }
+  .ask-send { width: 100%; }
+  .privacy { display: flex; align-items: flex-start; gap: 6px; margin-top: 9px; font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+  .privacy .ico { margin-top: 1px; }
+  .ask-recent { margin-top: 16px; }
+  .ask-recent h4 { font-size: 10px; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .ask-recent a { display: block; padding: 7px 0; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+  .ask-recent a span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* 材料 */
+  .mat-tabs { display: flex; gap: 2px; margin-bottom: 14px; background: var(--surface-3); padding: 2px; border-radius: var(--r-sm); }
+  .mat-tabs span { flex: 1; text-align: center; font-size: 10px; padding: 5px 0; border-radius: 4px; color: var(--muted); }
+  .mat-tabs .on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .mat-detail { border: 1px solid var(--line); border-radius: var(--r-md); padding: 13px; }
+  .mat-detail .kind { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--primary); margin-bottom: 6px; }
+  .mat-detail h3 { font-size: 14px; line-height: 1.45; font-weight: 600; margin-bottom: 3px; }
+  .mat-detail .src { font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+  .mat-detail .lbl { font-size: 10px; letter-spacing: .08em; color: var(--muted); margin: 10px 0 3px; }
+  .mat-detail p { font-size: 11px; line-height: 1.65; color: var(--ink-2); }
+  .mat-detail .btn { width: 100%; margin-top: 12px; }
+  .mat-more { margin-top: 14px; }
+  .mat-more h4 { font-size: 10px; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .mat-more a { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-2); }
+  .mat-more a .ico { color: var(--muted); }
+  .mat-more a .pg { margin-left: auto; font-family: var(--font-mono); font-size: 8.5px; color: var(--muted); }
+
+  /* 编辑 */
+  .edit-bar {
+    display: none; align-items: center; gap: 8px;
+    margin: 0 0 12px; padding: 8px 12px;
+    background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--line));
+    border-radius: var(--r-md); font-size: 10.5px; color: var(--primary-deep);
+  }
+  html[data-state="edit"] .edit-bar { display: flex; }
+  html[data-state="edit"] .editable-block {
+    outline: 1.5px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+    outline-offset: 7px; border-radius: 2px; position: relative;
+  }
+  html[data-state="edit"] .editable-block::after {
+    content: "编辑中"; position: absolute; right: -7px; top: -22px;
+    font-family: var(--font-mono); font-size: 8px; letter-spacing: .04em;
+    color: var(--primary); background: var(--primary-soft); padding: 1px 4px; border-radius: 2px;
+  }
+  .edit-bar .save { margin-left: auto; color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+  .edit-bar .btn { height: 24px; font-size: 10px; }
+
+  /* 划词工具条 */
+  .sel-wrap { position: relative; }
+  .sel-toolbar {
+    display: none; position: absolute; left: 118px; top: -46px; z-index: 9;
+    align-items: center; gap: 1px;
+    background: var(--ink); border-radius: var(--r-md); padding: 4px;
+    box-shadow: var(--shadow-md);
+  }
+  html[data-state="ask"] .sel-toolbar { display: flex; }
+  .sel-toolbar::after { content: ""; position: absolute; left: 22px; bottom: -4px; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); }
+  .sel-toolbar a, .sel-toolbar button {
+    display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px;
+    border: 0; background: transparent; color: rgb(255 255 255 / .78); border-radius: 4px;
+    font-size: 10px; white-space: nowrap;
+  }
+  .sel-toolbar a:hover, .sel-toolbar button:hover { background: rgb(255 255 255 / .12); color: #fff; }
+  .sel-toolbar .is-key { background: var(--primary); color: #fff; }
+  .sel-toolbar .div { width: 1px; height: 16px; background: rgb(255 255 255 / .16); margin: 0 2px; }
+  .sel-mark { background: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); border-radius: 1px; }
+
+  /* 浮动记笔记 */
+  .fab-note {
+    position: absolute; right: 20px; bottom: 20px; z-index: 12;
+    height: 38px; padding: 0 14px 0 12px;
+    display: flex; align-items: center; gap: 7px;
+    background: var(--ink); color: #fff; border: 0; border-radius: var(--r-full);
+    box-shadow: 0 8px 20px -8px rgb(15 23 42 / .5);
+    font-size: 11.5px;
+    transition: transform var(--dur-fast), background var(--dur-fast);
+  }
+  .fab-note:hover { transform: translateY(-2px); background: var(--primary-deep); }
+  html[data-state="note"] .fab-note,
+  html[data-state="ask"] .fab-note,
+  html[data-state="material"] .fab-note { display: none; }
+
+  /* 窄屏 */
+  @media (max-width: 1120px) {
+    .paper-stage { width: 700px; }
+    .paper { padding: 38px 36px 48px; }
+    .outline { width: 208px; flex-basis: 208px; }
+  }
+  @media (max-width: 900px) {
+    .outline { display: none; }
+    .paper-stage { width: calc(100% - 32px); grid-template-columns: 1fr; }
+    .margin-rail { display: none; }
+    .paper { padding: 30px 24px 40px; }
+    .drawer { width: min(336px, 92vw); }
+  }
+  .link-btn { min-height: 24px; padding: 0 2px; border: 0; background: none; color: var(--primary); font-size: 10.5px; }
+  .link-btn:hover { color: var(--primary-deep); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="主导航">
+    <a class="logo" href="home.html" title="RL 学习工作台" aria-label="回到总览">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 12 12)"/><circle cx="19" cy="7" r="1.6" fill="currentColor"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a class="rail-btn" href="home.html" data-tip="总览" aria-label="总览"><svg class="ico ico-lg"><use href="icons.svg#i-home"/></svg></a>
+      <a class="rail-btn is-active" href="reader.html" data-tip="阅读" aria-label="阅读"><svg class="ico ico-lg"><use href="icons.svg#i-read"/></svg></a>
+      <a class="rail-btn" href="tree.html" data-tip="知识树" aria-label="知识树"><svg class="ico ico-lg"><use href="icons.svg#i-tree"/></svg></a>
+      <a class="rail-btn" href="wiki.html" data-tip="Wiki" aria-label="Wiki"><svg class="ico ico-lg"><use href="icons.svg#i-book"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=note" data-tip="笔记本" aria-label="笔记本"><svg class="ico ico-lg"><use href="icons.svg#i-note"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=material" data-tip="材料库" aria-label="材料库"><svg class="ico ico-lg"><use href="icons.svg#i-file"/></svg></a>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-btn" data-tip="设置" aria-label="设置"><svg class="ico ico-lg"><use href="icons.svg#i-settings"/></svg></button>
+      <div class="avatar" title="我">L</div>
+    </div>
+  </aside>
+
+  <main class="main reader-main">
+    <header class="topbar reader-top">
+      <a class="icon-btn" href="home.html" aria-label="返回总览"><svg class="ico"><use href="icons.svg#i-arrow-left"/></svg></a>
+      <div class="crumb">
+        <span>第 1 章</span><span class="sep">/</span><b class="truncate" style="max-width:260px">好是一个区域，而 SFT 只学到了一组点</b>
+      </div>
+      <div class="reader-progress"><span class="bar"><i></i></span><b>42%</b></div>
+      <div class="topbar-spacer"></div>
+      <a class="btn btn-sm" href="?state=ask"><svg class="ico ico-sm"><use href="icons.svg#i-question"/></svg>提问</a>
+      <a class="btn btn-sm" href="?state=note"><svg class="ico ico-sm"><use href="icons.svg#i-pen"/></svg>边注</a>
+      <div class="top-sep"></div>
+      <a class="icon-btn" href="?state=edit" title="编辑这一页" aria-label="编辑这一页"><svg class="ico"><use href="icons.svg#i-edit"/></svg></a>
+      <button class="icon-btn" title="字号" aria-label="字号">Aa</button>
+      <button class="icon-btn" title="专注模式" aria-label="专注模式"><svg class="ico"><use href="icons.svg#i-command"/></svg></button>
+      <button class="icon-btn" title="更多" aria-label="更多"><svg class="ico"><use href="icons.svg#i-more"/></svg></button>
+    </header>
+
+    <div class="reader-body">
+      <!-- 本章大纲 -->
+      <aside class="outline" aria-label="本章大纲">
+        <div class="outline-head">
+          <div class="outline-kicker">第 1 章 · Ⅰ 动机</div>
+          <div class="outline-title">好是一个区域，而 SFT 只学到了一组点</div>
+          <div class="outline-progress">
+            <div class="ring">
+              <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+                <circle class="bg" cx="19" cy="19" r="16" fill="none" stroke-width="2.5"/>
+                <circle class="fg" cx="19" cy="19" r="16" fill="none" stroke-width="2.5" stroke-dasharray="100.5" stroke-dashoffset="58.3"/>
+              </svg>
+              <b>42</b>
+            </div>
+            <div class="meta"><b>6h 20m</b> / 6h<br>5 个交互 · 3 篇材料</div>
+          </div>
+        </div>
+        <nav class="outline-nav">
+          <div class="on-group">
+            <div class="on-item"><span class="n">1</span><span>本章要回答的问题</span><svg class="ico tick"><use href="icons.svg#i-check"/></svg></div>
+            <div class="on-item"><span class="n">2</span><span>前置检查</span><svg class="ico tick"><use href="icons.svg#i-check"/></svg></div>
+            <div class="on-item is-active"><span class="n">3</span><span>主体讲解</span></div>
+            <div class="on-sub">
+              <div class="on-item"><span class="n">3.1</span><span>求和号里只有 yᵢ</span><svg class="ico tick"><use href="icons.svg#i-check"/></svg></div>
+              <div class="on-item"><span class="n">3.2</span><span>好是一个区域</span><svg class="ico tick"><use href="icons.svg#i-check"/></svg></div>
+              <div class="on-item is-active"><span class="n">3.3</span><span>为什么到不了面</span></div>
+              <div class="on-item"><span class="n">3.4</span><span>三种扩充数据</span></div>
+              <div class="on-item"><span class="n">3.5</span><span>G-V gap</span></div>
+            </div>
+            <div class="on-item"><span class="n">4</span><span>论文卡片</span><span class="n" style="margin-left:auto;width:auto">6</span></div>
+            <div class="on-item"><span class="n">5</span><span>自测</span></div>
+            <div class="on-item"><span class="n">6</span><span>可证伪判断</span></div>
+          </div>
+        </nav>
+        <div class="outline-materials">
+          <div class="mat-title">本章材料</div>
+          <a class="mat-item" href="?state=material"><svg class="ico ico-sm"><use href="icons.svg#i-file"/></svg><span class="truncate">CS336 L15 · 讲义</span><span class="pg">p.32</span></a>
+          <a class="mat-item" href="?state=material"><svg class="ico ico-sm"><use href="icons.svg#i-file"/></svg><span class="truncate">RLHF Book L03</span><span class="pg">§2</span></a>
+          <a class="mat-item" href="?state=material"><svg class="ico ico-sm"><use href="icons.svg#i-play"/></svg><span class="truncate">CS336 视频 · L15</span><span class="pg">48:12</span></a>
+        </div>
+      </aside>
+
+      <!-- 纸面 -->
+      <div class="doc">
+        <div class="paper-scroll scroll">
+          <div class="paper-stage">
+            <article class="paper">
+              <div class="edit-bar">
+                <svg class="ico ico-sm"><use href="icons.svg#i-edit"/></svg>
+                <span>编辑模式 · 只改这一页的副本，原文不动</span>
+                <span class="save">自动保存 12:04</span>
+                <a class="btn btn-sm" href="reader.html">查看原文</a>
+                <a class="btn btn-sm btn-primary" href="reader.html">完成</a>
+              </div>
+
+              <div class="page-kicker"><span class="rule"></span>第 1 章 · 全课地基</div>
+              <h1 class="page-title">好是一个区域，<br>而 SFT 只学到了一组点</h1>
+              <div class="page-meta">
+                <span>6h</span><span class="dot-sep"></span><span>5 个交互</span><span class="dot-sep"></span><span>3 篇材料</span><span class="dot-sep"></span><span>上次停在昨天 22:14</span>
+              </div>
+
+              <div class="page-lead">
+                SFT 的全部监督信息，就是数据集里那些具体的、一个一个的 <b>yᵢ</b>。除此之外，它什么都不知道。
+                这一章要说明：这件事不是“数据不够多”，而是损失函数的形状决定了它到不了“好”的整个区域。
+              </div>
+
+              <h2><span class="sec-n">1</span>求和号里只有 yᵢ</h2>
+              <p>SFT 的损失写成期望，再展开成求和，就是一句很朴素的话：</p>
+              <div class="formula">
+                𝓛<sub>SFT</sub>(θ) = −𝔼<sub>𝒟</sub>[ log π<sub>θ</sub>(y | x) ]
+                &nbsp;=&nbsp; − <span style="white-space:nowrap">(1 / N)</span>
+                <span style="font-size:20px;vertical-align:-2px">Σ</span><sub style="vertical-align:-3px">i</sub>
+                log π<sub>θ</sub>(y<sub>i</sub> | x<sub>i</sub>)
+              </div>
+              <p>𝒟 = {(xᵢ, yᵢ)} 是 N 条人工写的（指令，回答）对。求和号里只有 yᵢ。<b>一个不在数据集里的回答 y′，在这条式子里没有位置——不是权重小，是不存在。</b></p>
+              <p>CS336 把这个视角称为拟合参考分布 p*，对应最小化 <span class="mono" style="font-size:12px">KL(p* ‖ π_θ)</span>。它成立的一面是数据确实来自人类；不成立的一面是 p* 未必等于“合格”。</p>
+              <p class="src">CS336 Lecture 15 · p.32 / p.50</p>
+
+              <h2><span class="sec-n">2</span>好是一个区域，数据是区域里的几根线</h2>
+              <p>先把“好”画出来。设所有可能回答的集合为 𝒴，其中人类认为合格的回答构成子集 𝒢(x)。它不是一条回答，是<span class="mark-note hw">一堆回答</span>——换个比喻、先否定再纠正、举反例、用公式，粗估有 10<sup>40</sup> 种措辞。而任何一份 SFT 数据集里，一个 prompt 通常只有 <b>3–5 条</b>。</p>
+              <p>在二维平面上画（真实维度是无穷，但二维已经能说明问题）：横轴是详略程度，纵轴是抽象层级。区域里的每一个点，人类都会说“这可以”；★ 是数据集里实际有的那几个点。</p>
+
+              <figure class="fig">
+                <svg viewBox="0 0 620 310" role="img" aria-label="合格回答是一个面，SFT 数据是面里的几个点">
+                  <defs>
+                    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#94a3b8"/></marker>
+                  </defs>
+                  <!-- 轴 -->
+                  <line x1="70" y1="266" x2="584" y2="266" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="70" y1="266" x2="70" y2="34" stroke="#cbd5e1" stroke-width="1"/>
+                  <line x1="584" y1="266" x2="584" y2="266" stroke="#cbd5e1" stroke-width="1"/>
+                  <path d="M578 262 584 266 578 270" fill="#94a3b8"/>
+                  <path d="M66 40 70 34 74 40" fill="#94a3b8"/>
+                  <text x="70" y="285" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">极简</text>
+                  <text x="560" y="285" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">完整推导</text>
+                  <text x="24" y="46" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">抽象</text>
+                  <text x="24" y="266" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif">具体</text>
+                  <text x="327" y="300" font-size="10" fill="#8494a8" font-family="PingFang SC,sans-serif" text-anchor="middle">详略程度</text>
+                  <!-- 合格区域 -->
+                  <ellipse cx="330" cy="155" rx="218" ry="94" fill="#edf2ff" fill-opacity=".55" stroke="#2457f5" stroke-width="1.2" stroke-dasharray="5 5"/>
+                  <text x="330" y="64" font-size="10" fill="#1b3fbf" font-family="PingFang SC,sans-serif" text-anchor="middle">合格区域 𝒢(x) · 一个面</text>
+                  <!-- 散点 -->
+                  <g fill="#94a3b8" opacity=".55">
+                    <circle cx="180" cy="120" r="1.7"/><circle cx="205" cy="185" r="1.7"/><circle cx="225" cy="102" r="1.7"/><circle cx="243" cy="210" r="1.7"/><circle cx="260" cy="140" r="1.7"/><circle cx="278" cy="94" r="1.7"/><circle cx="292" cy="228" r="1.7"/><circle cx="310" cy="112" r="1.7"/><circle cx="330" cy="206" r="1.7"/><circle cx="348" cy="88" r="1.7"/><circle cx="366" cy="180" r="1.7"/><circle cx="384" cy="128" r="1.7"/><circle cx="402" cy="218" r="1.7"/><circle cx="420" cy="104" r="1.7"/><circle cx="438" cy="196" r="1.7"/><circle cx="456" cy="132" r="1.7"/><circle cx="474" cy="174" r="1.7"/><circle cx="196" cy="148" r="1.7"/><circle cx="218" cy="232" r="1.7"/><circle cx="238" cy="166" r="1.7"/><circle cx="256" cy="204" r="1.7"/><circle cx="274" cy="122" r="1.7"/><circle cx="296" cy="172" r="1.7"/><circle cx="318" cy="238" r="1.7"/><circle cx="338" cy="132" r="1.7"/><circle cx="358" cy="222" r="1.7"/><circle cx="378" cy="104" r="1.7"/><circle cx="398" cy="158" r="1.7"/><circle cx="418" cy="238" r="1.7"/><circle cx="442" cy="150" r="1.7"/><circle cx="462" cy="214" r="1.7"/><circle cx="482" cy="120" r="1.7"/><circle cx="500" cy="182" r="1.7"/><circle cx="230" cy="126" r="1.7"/><circle cx="350" cy="248" r="1.7"/><circle cx="410" cy="86" r="1.7"/><circle cx="470" cy="152" r="1.7"/><circle cx="520" cy="144" r="1.7"/><circle cx="186" cy="214" r="1.7"/><circle cx="284" cy="186" r="1.7"/><circle cx="326" cy="168" r="1.7"/><circle cx="394" cy="202" r="1.7"/><circle cx="450" cy="110" r="1.7"/><circle cx="510" cy="200" r="1.7"/>
+                  </g>
+                  <!-- SFT 数据点 -->
+                  <g fill="#b93e1a">
+                    <text x="270" y="164" font-size="12" text-anchor="middle">★</text>
+                    <text x="295" y="139" font-size="12" text-anchor="middle">★</text>
+                    <text x="312" y="174" font-size="12" text-anchor="middle">★</text>
+                    <text x="332" y="152" font-size="12" text-anchor="middle">★</text>
+                    <text x="352" y="168" font-size="12" text-anchor="middle">★</text>
+                    <text x="287" y="183" font-size="12" text-anchor="middle">★</text>
+                  </g>
+                  <path d="M270 164 295 139 312 174 332 152 352 168 287 183 270 164" fill="none" stroke="#b93e1a" stroke-width=".8" opacity=".5"/>
+                  <!-- 空隙标注 -->
+                  <circle cx="456" cy="212" r="20" fill="none" stroke="#8494a8" stroke-dasharray="3 3"/>
+                  <line x1="472" y1="200" x2="508" y2="178" stroke="#94a3b8" stroke-width=".8"/>
+                  <text x="512" y="176" font-size="9.5" fill="#5b6b80" font-family="PingFang SC,sans-serif">空隙里也是“好”</text>
+                  <text x="512" y="188" font-size="9.5" fill="#8494a8" font-family="PingFang SC,sans-serif">数据里一条都没有</text>
+                  <!-- 图例 -->
+                  <g font-size="9.5" fill="#5b6b80" font-family="PingFang SC,sans-serif">
+                    <circle cx="86" cy="34" r="2" fill="#94a3b8"/><text x="94" y="37">合格回答</text>
+                    <text x="166" y="37" fill="#b93e1a">★</text><text x="178" y="37">SFT 数据</text>
+                  </g>
+                </svg>
+                <figcaption class="fig-cap">
+                  <span><b>读数：</b>面里的每一个点人类都认可；★ 只落在面的一小块里，而且彼此挨得很近。</span>
+                </figcaption>
+              </figure>
+
+              <p>三个读数，一个都不能漏：</p>
+              <ol style="margin:0 0 16px 22px; font-size:14.8px; line-height:1.85; color:var(--ink-2)">
+                <li style="margin-bottom:7px">合格区域是一个<span class="hw">面</span>，不是一条线，也不是一个点。</li>
+                <li style="margin-bottom:7px">★ 是面里被抽到的几个点；它们挤在一起，因为标注员有共同的写作习惯。</li>
+                <li>★ 之间的空隙是巨大的。空隙里那些点也是“好”，但数据集里一条都没有。</li>
+              </ol>
+
+              <div class="sel-wrap">
+                <div class="sel-toolbar" role="toolbar" aria-label="选中文字的快捷操作">
+                  <a class="is-key" href="?state=ask"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-question"/></svg>提问</a>
+                  <a href="?state=note"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-pen"/></svg>记边注</a>
+                  <button type="button"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-highlight"/></svg>高亮</button>
+                  <span class="div"></span>
+                  <button type="button"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-link"/></svg>引用</button>
+                </div>
+                <p class="editable-block">好的内容是<b>面</b>。SFT 数据是面里的<b>几根线</b>。SFT 的训练，是让模型<span class="sel-mark">贴着这几根线走</span>——而线之外，没有地面。</p>
+              </div>
+
+              <div class="source-card">
+                <div class="source-ico"><svg class="ico"><use href="icons.svg#i-file"/></svg></div>
+                <div>
+                  <div class="source-kicker">CS336 L15 · p.32–33</div>
+                  <div class="source-title">它支撑的：SFT 在拟合参考分布 p*，而不是“合格”</div>
+                  <div class="source-claim">读法：看新闻摘要那个例子的两个数字——“人写一条”与“人判断一条”的耗时。</div>
+                </div>
+                <a class="source-go" href="?state=material">去原文 <svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-arrow-right"/></svg></a>
+              </div>
+
+              <h2><span class="sec-n">3</span>SFT 的损失函数为什么到不了面</h2>
+              <p>到此为止只是说“数据不够宽”。但还有一个更深的问题：<b>就算数据够宽，SFT 的损失函数形状也不对。</b>交叉熵只把 π(yᵢ) 往上推；因为概率总和恒为 1，推高一个点，必然压低其他所有点。</p>
+              <p>这不是实现选择，是归一化的直接后果。下一节会把“主动压低”拆成可以手点的一步。</p>
+
+              <div class="read-hint">
+                <svg class="ico ico-sm"><use href="icons.svg#i-pen"/></svg>
+                <span>选中任意文字可以提问或记一条；按</span><span class="kbd">N</span><span>随时记边注。</span>
+              </div>
+            </article>
+
+            <div class="margin-rail" aria-label="页边批注">
+              <div class="rail-line"></div>
+              <div class="rail-mark note" style="top:292px" tabindex="0">
+                <span class="tick"></span><span class="cnt">1</span>
+                <span class="pop"><b>“概率总和是 1 不是约束，是零和。”</b><span>你昨天 22:08 的边注 · 想法</span></span>
+              </div>
+              <div class="rail-mark q" style="top:516px" tabindex="0">
+                <span class="tick"></span><span class="cnt">2</span>
+                <span class="pop"><b>温度调高能替代“把数据外的答案拉回来”吗？</b><span>2 个问题 · 1 个已答</span></span>
+              </div>
+              <div class="rail-mark note" style="top:702px" tabindex="0">
+                <span class="tick"></span><span class="cnt">3</span>
+                <span class="pop"><b>这里和 DPO 的 implicit reward 是同一件事。</b><span>边注 · 关联 · 第 2 章</span></span>
+              </div>
+              <div class="rail-mark mat" style="top:878px" tabindex="0">
+                <span class="tick"></span><span class="cnt">4</span>
+                <span class="pop"><b>CS336 L15 p.32–33</b><span>材料 · 已读</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a class="fab-note" href="?state=note"><svg class="ico ico-sm"><use href="icons.svg#i-pen"/></svg>记一条</a>
+
+        <!-- 边注抽屉 -->
+        <aside class="drawer" data-for="note" aria-label="本章边注">
+          <div class="drawer-head">
+            <div>
+              <div class="drawer-kicker">第 1 章 · 边注</div>
+              <div class="drawer-title">随读随写</div>
+            </div>
+            <a class="icon-btn" href="reader.html" aria-label="关闭边注"><svg class="ico"><use href="icons.svg#i-close"/></svg></a>
+          </div>
+          <div class="drawer-body">
+            <div class="composer">
+              <textarea placeholder="写一句……不用完整，先抓住它。" aria-label="写一条边注"></textarea>
+              <div class="composer-types">
+                <button class="type-btn is-on">想法</button>
+                <button class="type-btn">疑问</button>
+                <button class="type-btn">待查</button>
+                <button class="type-btn">引用</button>
+              </div>
+              <div class="composer-foot">
+                <span class="anchor-chip">§3.2.3 · 第 2 段</span>
+                <button class="btn btn-sm btn-primary">保存 ⌘⏎</button>
+              </div>
+            </div>
+            <div class="drawer-summary"><span class="dot" style="color:var(--gold)"></span>4 条边注 · 2 条已连到知识树</div>
+            <div class="note-card">
+              <div class="note-quote">“好的内容是面。SFT 数据是面里的几根线。”<b>贴着这几根线走</b></div>
+              <div class="note-text">“概率总和是 1”不是约束，是零和：给一个答案加质量，就得从别的答案那里扣。</div>
+              <div class="note-foot"><span class="tag">想法</span><span>·</span><span>昨天 22:08</span><span class="note-act"><button title="转为问题"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-question"/></svg></button><button title="链接概念"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-tree"/></svg></button></span></div>
+            </div>
+            <div class="note-card is-q">
+              <div class="note-quote">“推高 yᵢ，必然压低其他所有 y。”</div>
+              <div class="note-text">温度调高能不能替代“把数据外的答案拉回来”？还是只是把分布摊平？</div>
+              <div class="note-foot"><span class="tag q">疑问</span><span>·</span><span>昨天 21:52</span><span>·</span><span style="color:var(--accent-text)">已答</span></div>
+            </div>
+            <div class="note-card is-link">
+              <div class="note-quote">G-V gap · 人类判别强于生成。</div>
+              <div class="note-text">这里和 DPO 的 implicit reward 是同一件事的两面：都在绕开显式 RM。</div>
+              <div class="note-foot"><span class="tag link">关联</span><span>·</span><span>12 月 12 日</span><span>·</span><span>第 2 章</span></div>
+            </div>
+            <div class="note-card">
+              <div class="note-quote"><b>待查</b>：拒绝采样的天花板，是否等价于当前策略的支撑集？</div>
+              <div class="note-text">先记着，读到 §3.4 再回来补。</div>
+              <div class="note-foot"><span class="tag">待查</span><span>·</span><span>12 月 12 日</span></div>
+            </div>
+          </div>
+          <div class="drawer-foot">
+            <a class="btn" href="tree.html" style="width:100%"><svg class="ico ico-sm"><use href="icons.svg#i-tree"/></svg>在知识树里看这 4 条</a>
+          </div>
+        </aside>
+
+        <!-- 提问抽屉 -->
+        <aside class="drawer" data-for="ask" aria-label="提问">
+          <div class="drawer-head">
+            <div>
+              <div class="drawer-kicker">提问 · 第 1 章 §3.2</div>
+              <div class="drawer-title">带着上下文去问</div>
+            </div>
+            <a class="icon-btn" href="reader.html" aria-label="关闭提问"><svg class="ico"><use href="icons.svg#i-close"/></svg></a>
+          </div>
+          <div class="drawer-body">
+            <div class="context-box">
+              <div class="context-head"><span>将一起发送的上下文</span><button class="link-btn">预览</button></div>
+              <label class="ctx-row"><input type="checkbox" checked><span>选中的 18 个字</span><span class="meta">贴着这几根线走</span></label>
+              <label class="ctx-row"><input type="checkbox" checked><span>所在小节 · §3.2.3</span><span class="meta">1,240 字</span></label>
+              <label class="ctx-row"><input type="checkbox" checked><span>本章目标 + 前置</span><span class="meta">240 字</span></label>
+              <label class="ctx-row"><input type="checkbox"><span>2 条相关边注</span><span class="meta">可选</span></label>
+            </div>
+            <div class="ask-area">
+              <textarea aria-label="你的问题">为什么归一化会“主动”压低数据外的回答？那温度调高能不能解决？</textarea>
+              <div class="ask-tools">
+                <span class="chip chip-primary">第 1 章</span>
+                <span class="chip">本机会话</span>
+                <span class="hint">约 1.9k tokens</span>
+              </div>
+            </div>
+            <button class="btn btn-primary ask-send"><svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>发送到对话</button>
+            <div class="privacy">
+              <svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-lock"/></svg>
+              <span>只发送勾选的内容；会话和答案都留在本机。回答可以一键存成边注或知识节点。</span>
+            </div>
+            <div class="ask-recent">
+              <h4>这一章问过</h4>
+              <a href="#">“为什么说数据不是对好的采样，而是稀疏抽样？”<span>昨天 · 已回答 · 3 轮</span></a>
+              <a href="#">“G-V gap 和可验证奖励是什么关系？”<span>12 月 12 日 · 已回答 · 2 轮</span></a>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 材料抽屉 -->
+        <aside class="drawer" data-for="material" aria-label="材料">
+          <div class="drawer-head">
+            <div>
+              <div class="drawer-kicker">第 1 章 · 材料</div>
+              <div class="drawer-title">读到这里，去原文</div>
+            </div>
+            <a class="icon-btn" href="reader.html" aria-label="关闭材料"><svg class="ico"><use href="icons.svg#i-close"/></svg></a>
+          </div>
+          <div class="drawer-body">
+            <div class="mat-tabs"><span class="on">讲义</span><span>论文</span><span>视频</span></div>
+            <div class="mat-detail">
+              <div class="kind"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-file"/></svg>CS336 · Lecture 15</div>
+              <h3>Alignment / SFT / RLHF</h3>
+              <div class="src">Stanford CS336 · PDF p.32–33</div>
+              <div class="lbl">它支撑的论断</div>
+              <p>SFT 在拟合参考分布 p*；这个视角的局限，以及 G-V gap 的两个数字。</p>
+              <div class="lbl">读这一页要看的</div>
+              <p>新闻摘要那个例子：人写一条摘要 vs 人判断两条哪个更好，各自的耗时。</p>
+              <div class="lbl">读完应能说出</div>
+              <p>“人写得出来的好”是“人认得出来的好”的真子集。</p>
+              <a class="btn btn-primary" href="#"><svg class="ico ico-sm"><use href="icons.svg#i-external"/></svg>打开 PDF 第 32 页</a>
+            </div>
+            <div class="mat-more">
+              <h4>本章还会用到</h4>
+              <a href="#"><svg class="ico ico-sm"><use href="icons.svg#i-file"/></svg><span class="truncate">RLHF Book · L03</span><span class="pg">§2</span></a>
+              <a href="#"><svg class="ico ico-sm"><use href="icons.svg#i-play"/></svg><span class="truncate">CS336 视频 · L15</span><span class="pg">48:12</span></a>
+            </div>
+            <p class="privacy" style="margin-top:14px"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-lock"/></svg><span>PDF 仅在本机打开，不随仓库分发。课程视频只存链接。</span></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (() => {
+    const state = new URLSearchParams(location.search).get('state') || 'default';
+    document.documentElement.dataset.state = state;
+    if (state === 'edit') {
+      document.querySelectorAll('.editable-block').forEach(el => { el.contentEditable = 'true'; });
+    }
+    if (state === 'ask' || state === 'edit') {
+      setTimeout(() => {
+        const target = document.querySelector('.sel-wrap') || document.querySelector('.editable-block');
+        if (target) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }, 30);
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "screens": {
+    "home.html": { "original": { "kind": "web", "size": "1280x800" } },
+    "reader.html": { "original": { "kind": "web", "size": "1280x800" } },
+    "tree.html": { "original": { "kind": "web", "size": "1280x800" } },
+    "wiki.html": { "original": { "kind": "web", "size": "1280x800" } }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

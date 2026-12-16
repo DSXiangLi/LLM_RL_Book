@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ch01",
+    "title": "第 1 章 · 好是一个区域，而 SFT 只学到了一组点",
+    "file": "ch01.md",
+    "html": "ch01.html",
+    "hours": 6
+  },
+  {
+    "id": "ch02",
+    "title": "第 2 章 · RL 绕开这个问题的三条路子",
+    "file": "ch02.md",
+    "html": "ch02.html",
+    "hours": 4
+  }
+]

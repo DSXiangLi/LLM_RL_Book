@@ -1,0 +1,55 @@
+# 依赖与构建产物
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# AI 协作者的本地工作缓存，不入库
+.workbuddy/
+
+# 音视频：体积大，且不可再分发（版权归 Stanford，B 站版本为二次搬运+配音）
+# 获取方式见 docs/reference/00_课程视频/视频下载链接.md
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.flac
+*.srt
+*.vtt
+# yt-dlp 断点续传与归档文件（包含本地路径信息）
+*.part
+*.ytdl
+*.temp
+**/.archive.txt
+
+# 素材 PDF：版权状态见 docs/reference/版权与合规说明.md
+# 54 篇论文中仅 21 篇允许再分发，课程讲义多数无开源许可。
+# 当前仓库为私有（团队内部使用），PDF 入库便于查阅。
+# 若将来要转为公开仓库，取消下面两行的注释：
+# docs/reference/**/*.pdf
+
+# 设计稿源文件
+*.psd
+*.ai
+*.blend1

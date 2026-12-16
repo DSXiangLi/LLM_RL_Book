@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识树 · RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* ============================================================
+     知识树：从读过的段落里长出来的概念网络
+     左侧画布；右侧证据与提议
+     ============================================================ */
+  .tree-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .tree-tools {
+    height: 46px; flex: 0 0 46px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 20px; border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .seg { display: flex; align-items: center; gap: 2px; background: var(--surface-3); border-radius: var(--r-md); padding: 2px; }
+  .seg a { height: 26px; padding: 0 10px; display: flex; align-items: center; border-radius: var(--r-sm); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .seg a.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 500; }
+  .legend { display: flex; align-items: center; gap: 14px; margin-left: 6px; font-size: 10px; color: var(--muted); }
+  .lg { display: inline-flex; align-items: center; gap: 5px; }
+  .lg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .lg .c { background: var(--primary); }
+  .lg .p { background: var(--surface); border: 1.5px dashed var(--gold); }
+  .lg .w { background: var(--gold-soft); border: 1.5px solid var(--gold); }
+  .lg .g { background: var(--surface); border: 1.5px dashed var(--line-strong); }
+
+  .tree-body { flex: 1; min-height: 0; display: flex; }
+  .canvas-wrap { flex: 1; min-width: 0; position: relative; overflow: hidden; background-color: var(--surface-2); background-image: radial-gradient(circle, rgb(148 163 184 / .28) 1px, transparent 1px); background-size: 20px 20px; }
+
+  .ai-banner {
+    position: absolute; left: 24px; top: 20px; z-index: 5;
+    display: flex; align-items: center; gap: 9px;
+    max-width: 440px; padding: 9px 10px 9px 12px;
+    background: var(--ink); color: #fff; border-radius: var(--r-md);
+    box-shadow: var(--shadow-md);
+    font-size: 11px; line-height: 1.45;
+  }
+  .ai-banner .ico { color: #a9c1ff; }
+  .ai-banner b { font-weight: 600; }
+  .ai-banner .acts { display: flex; gap: 4px; margin-left: 6px; }
+  .ai-banner .acts a { height: 24px; padding: 0 8px; display: flex; align-items: center; border-radius: 4px; font-size: 10px; white-space: nowrap; }
+  .ai-banner .acts .go { background: #fff; color: var(--ink); }
+  .ai-banner .acts .skip { color: rgb(255 255 255 / .6); }
+  .ai-banner .acts .skip:hover { color: #fff; }
+
+  .canvas { position: absolute; width: 900px; height: 620px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .canvas svg.edges { position: absolute; inset: 0; width: 900px; height: 620px; }
+  .edges .e { fill: none; stroke: var(--line-strong); stroke-width: 1.15; }
+  .edges .e.main { stroke: color-mix(in srgb, var(--primary) 55%, var(--line-strong)); stroke-width: 1.5; }
+  .edges .e.prop { stroke: var(--gold); stroke-dasharray: 4 4; opacity: .7; }
+  .edges .e.weak { stroke: var(--line-strong); stroke-dasharray: 2 4; opacity: .7; }
+  .edges text { font-family: var(--font-mono); font-size: 10px; fill: var(--faint); letter-spacing: .02em; }
+
+  .cn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; padding: 0; color: var(--ink-2); }
+  .cn .dotwrap { width: var(--d, 26px); height: var(--d, 26px); border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgb(36 87 245 / .08); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .cn:hover .dotwrap { transform: scale(1.12); box-shadow: 0 0 0 6px rgb(36 87 245 / .10); }
+  .cn .dotwrap svg { width: 12px; height: 12px; opacity: .9; }
+  .cn .lbl { font-size: 10.5px; line-height: 1.25; white-space: nowrap; padding: 1px 4px; border-radius: 3px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); }
+  .cn.is-prop .dotwrap { background: var(--surface); border: 1.5px dashed var(--gold); color: var(--gold); box-shadow: none; }
+  .cn.is-prop .lbl { color: var(--gold); }
+  .cn.is-weak .dotwrap { background: var(--gold-soft); border: 1.5px solid var(--gold); color: var(--gold); box-shadow: none; }
+  .cn.is-gap .dotwrap { background: var(--surface); border: 1.5px dashed var(--line-strong); color: var(--muted); box-shadow: none; }
+  .cn.is-gap .lbl { color: var(--muted); }
+  .cn.is-selected .dotwrap { box-shadow: 0 0 0 5px rgb(36 87 245 / .16), 0 0 0 9px rgb(36 87 245 / .06); }
+  .cn.is-selected .lbl { background: var(--primary); color: #fff; font-weight: 500; }
+  .cn .badge { position: absolute; top: -3px; right: -2px; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); color: #fff; display: grid; place-items: center; font-size: 8px; border: 1.5px solid var(--surface-2); }
+
+  .canvas-foot {
+    position: absolute; left: 24px; bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 10px; color: var(--muted);
+  }
+  .canvas-foot .zoom, .canvas-foot .fit { height: 24px; min-width: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font-size: 10px; display: grid; place-items: center; }
+  .canvas-foot .zoom:hover, .canvas-foot .fit:hover { border-color: var(--line-strong); color: var(--ink); }
+
+  /* 右侧详情 */
+  .detail {
+    width: 336px; flex: 0 0 336px; border-left: 1px solid var(--line);
+    background: var(--surface); display: flex; flex-direction: column; min-height: 0;
+  }
+  .detail-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+  .detail-kicker { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--muted); margin-bottom: 5px; }
+  .detail-kicker .ch { color: var(--primary); }
+  .detail-title { font-size: 20px; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; }
+  .detail-status { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 10px; color: var(--muted); }
+  .detail-status .ok { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); }
+  .detail-body { flex: 1; overflow-y: auto; padding: 16px 20px 24px; }
+  .detail h4 { font-size: 10px; letter-spacing: .11em; color: var(--muted); font-weight: 600; margin: 16px 0 6px; text-transform: uppercase; }
+  .detail h4:first-child { margin-top: 0; }
+  .detail p { font-size: 12px; line-height: 1.72; color: var(--ink-2); }
+  .detail .formula { margin: 8px 0; padding: 9px; font-size: 13px; }
+  .ev { display: block; padding: 8px 0; border-top: 1px solid var(--line); }
+  .ev:first-of-type { border-top: 0; padding-top: 2px; }
+  .ev .ev-meta { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .ev .ev-meta .tag { color: var(--primary); }
+  .ev q { quotes: none; font-size: 11px; line-height: 1.6; color: var(--ink-2); display: block; }
+  .ev q::before { content: "“"; }
+  .ev q::after { content: "”"; }
+  .ev:hover q { color: var(--ink); }
+  .note-mini { display: flex; gap: 7px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+  .note-mini .bar { width: 2px; flex: 0 0 2px; border-radius: 1px; background: var(--gold); }
+  .note-mini b { color: var(--ink-2); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .rel-chip { height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: var(--r-full); background: var(--surface-2); font-size: 10px; color: var(--muted); display: inline-flex; align-items: center; }
+  .rel-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .detail-actions { display: flex; gap: 6px; margin-top: 14px; }
+  .detail-actions .btn { flex: 1; height: 30px; font-size: 10.5px; }
+
+  .proposal { margin-top: 18px; border: 1px dashed color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: var(--r-md); background: var(--gold-soft); padding: 10px 11px; }
+  .proposal .p-head { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--gold); font-weight: 600; margin-bottom: 5px; letter-spacing: .04em; }
+  .proposal p { font-size: 10.5px; line-height: 1.6; color: #6b4a0b; }
+  .proposal .p-act { display: flex; gap: 5px; margin-top: 8px; }
+  .proposal .p-act .btn { height: 24px; padding: 0 8px; font-size: 10px; }
+  .detail-foot { border-top: 1px solid var(--line); padding: 10px 20px; font-size: 10px; color: var(--muted); line-height: 1.5; display: flex; gap: 6px; align-items: flex-start; }
+
+  @media (max-width: 1100px) {
+    .detail { width: 300px; flex-basis: 300px; }
+    .ai-banner { max-width: 360px; }
+  }
+  @media (max-width: 900px) {
+    .detail { display: none; }
+    .legend { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="主导航">
+    <a class="logo" href="home.html" title="RL 学习工作台" aria-label="回到总览">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 12 12)"/><circle cx="19" cy="7" r="1.6" fill="currentColor"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a class="rail-btn" href="home.html" data-tip="总览" aria-label="总览"><svg class="ico ico-lg"><use href="icons.svg#i-home"/></svg></a>
+      <a class="rail-btn" href="reader.html" data-tip="阅读" aria-label="阅读"><svg class="ico ico-lg"><use href="icons.svg#i-read"/></svg></a>
+      <a class="rail-btn is-active" href="tree.html" data-tip="知识树" aria-label="知识树"><svg class="ico ico-lg"><use href="icons.svg#i-tree"/></svg></a>
+      <a class="rail-btn" href="wiki.html" data-tip="Wiki" aria-label="Wiki"><svg class="ico ico-lg"><use href="icons.svg#i-book"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=note" data-tip="笔记本" aria-label="笔记本"><svg class="ico ico-lg"><use href="icons.svg#i-note"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=material" data-tip="材料库" aria-label="材料库"><svg class="ico ico-lg"><use href="icons.svg#i-file"/></svg></a>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-btn" data-tip="设置" aria-label="设置"><svg class="ico ico-lg"><use href="icons.svg#i-settings"/></svg></button>
+      <div class="avatar" title="我">L</div>
+    </div>
+  </aside>
+
+  <main class="main tree-main">
+    <header class="topbar">
+      <a class="icon-btn" href="home.html" aria-label="返回总览"><svg class="ico"><use href="icons.svg#i-arrow-left"/></svg></a>
+      <div>
+        <div class="topbar-title">知识树</div>
+      </div>
+      <span class="topbar-sub">37 个概念 · 52 条关系 · 由已读的 22h 长出</span>
+      <div class="topbar-spacer"></div>
+      <label class="searchbar" style="width:220px">
+        <svg class="ico ico-sm"><use href="icons.svg#i-search"/></svg>
+        <input type="search" placeholder="搜一个概念…" aria-label="搜索概念">
+      </label>
+      <button class="icon-btn" title="刷新布局" aria-label="刷新布局"><svg class="ico"><use href="icons.svg#i-more"/></svg></button>
+      <a class="btn btn-primary" href="#"><svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>让 AI 整理</a>
+    </header>
+
+    <div class="tree-tools">
+      <div class="seg" role="tablist">
+        <a class="on" href="#">全部 <span class="mono" style="font-size:9px;margin-left:3px;color:var(--muted)">37</span></a>
+        <a href="#">已确认 <span class="mono" style="font-size:9px;margin-left:3px;color:var(--muted)">31</span></a>
+        <a href="#">待确认 <span class="mono" style="font-size:9px;margin-left:3px;color:var(--gold)">3</span></a>
+        <a href="#">缺口 <span class="mono" style="font-size:9px;margin-left:3px;color:var(--coral)">3</span></a>
+      </div>
+      <div class="legend">
+        <span class="lg"><i class="c"></i>已确认</span>
+        <span class="lg"><i class="p"></i>AI 提议</span>
+        <span class="lg"><i class="w"></i>证据不足</span>
+        <span class="lg"><i class="g"></i>缺口</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="faint" style="font-size:10px">布局：按章节</span>
+      <button class="icon-btn" title="更多" aria-label="更多"><svg class="ico"><use href="icons.svg#i-chevron"/></svg></button>
+    </div>
+
+    <div class="tree-body">
+      <div class="canvas-wrap">
+        <div class="ai-banner">
+          <svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>
+          <div><b>3 个新概念待确认。</b>来自你最近 3 天的阅读与 6 条边注。</div>
+          <div class="acts"><a class="go" href="#detail-proposal">查看</a><a class="skip" href="#">先不看</a></div>
+        </div>
+
+        <div class="canvas">
+          <svg class="edges" viewBox="0 0 900 620" aria-hidden="true">
+            <defs>
+              <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="#94a3b8"/></marker>
+              <marker id="arrp" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7z" fill="#a16207"/></marker>
+            </defs>
+            <path class="e" d="M150 134 C 205 152, 258 186, 300 212" marker-end="url(#arr)"/>
+            <path class="e" d="M139 228 C 143 198, 146 158, 148 134" marker-end="url(#arr)"/>
+            <path class="e" d="M134 338 C 140 298, 145 198, 147 134" marker-end="url(#arr)"/>
+            <path class="e" d="M252 348 C 220 298, 180 190, 158 134" marker-end="url(#arr)"/>
+            <path class="e" d="M260 374 C 260 410, 260 440, 260 456" marker-end="url(#arr)"/>
+            <path class="e" d="M322 216 C 360 208, 390 198, 416 192" marker-end="url(#arr)"/>
+            <path class="e" d="M430 204 C 430 240, 430 275, 430 301" marker-end="url(#arr)"/>
+            <path class="e" d="M442 312 C 480 308, 520 303, 546 300" marker-end="url(#arr)"/>
+            <path class="e" d="M442 186 C 480 174, 520 160, 546 153" marker-end="url(#arr)"/>
+            <path class="e main" d="M442 196 C 520 230, 620 290, 704 340" marker-end="url(#arr)"/>
+            <path class="e" d="M694 112 C 710 145, 722 180, 728 206" marker-end="url(#arr)"/>
+            <path class="e" d="M730 234 C 728 270, 724 310, 721 336" marker-end="url(#arr)"/>
+            <path class="e" d="M572 302 C 620 312, 670 330, 704 343" marker-end="url(#arr)"/>
+            <path class="e" d="M732 350 C 760 350, 790 350, 824 350" marker-end="url(#arr)"/>
+            <path class="e" d="M710 362 C 680 396, 648 425, 622 456" marker-end="url(#arr)"/>
+            <path class="e" d="M732 362 C 770 398, 810 438, 830 466" marker-end="url(#arr)"/>
+            <path class="e weak" d="M828 490 C 800 515, 760 540, 732 550" marker-end="url(#arrp)"/>
+            <text x="238" y="172">前提</text>
+            <text x="590" y="272">导致</text>
+            <text x="752" y="298">对比</text>
+          </svg>
+
+          <!-- 节点：坐标对应 900×620 画布 -->
+          <button class="cn is-selected" style="left:150px; top:120px; --d:36px" data-node="region">
+            <span class="dotwrap"><svg><use href="icons.svg#i-check"/></svg></span>
+            <span class="lbl">合格区域 𝒢(x)</span>
+          </button>
+          <button class="cn" style="left:135px; top:240px; --d:26px">
+            <span class="dotwrap"></span><span class="lbl">SFT 信号</span>
+          </button>
+          <button class="cn" style="left:128px; top:350px; --d:22px">
+            <span class="dotwrap"></span><span class="lbl">交叉熵</span>
+          </button>
+          <button class="cn" style="left:260px; top:360px; --d:22px">
+            <span class="dotwrap"></span><span class="lbl">归一化</span>
+          </button>
+          <button class="cn" style="left:260px; top:470px; --d:26px">
+            <span class="dotwrap"></span><span class="lbl">主动压低</span>
+          </button>
+          <button class="cn" style="left:310px; top:220px; --d:24px">
+            <span class="dotwrap"></span><span class="lbl">G-V gap</span>
+          </button>
+          <button class="cn" style="left:430px; top:190px; --d:44px">
+            <span class="dotwrap"><svg><use href="icons.svg#i-tree"/></svg></span>
+            <span class="lbl">策略梯度</span>
+          </button>
+          <button class="cn" style="left:430px; top:315px; --d:28px">
+            <span class="dotwrap"></span><span class="lbl">优势函数</span>
+          </button>
+          <button class="cn" style="left:560px; top:300px; --d:30px">
+            <span class="dotwrap"></span><span class="lbl">PPO clip</span>
+          </button>
+          <button class="cn" style="left:560px; top:150px; --d:24px">
+            <span class="dotwrap"></span><span class="lbl">KL 正则</span>
+          </button>
+          <button class="cn" style="left:690px; top:100px; --d:28px">
+            <span class="dotwrap"></span><span class="lbl">奖励模型</span>
+          </button>
+          <button class="cn is-prop" style="left:730px; top:220px; --d:26px">
+            <span class="dotwrap"><svg><use href="icons.svg#i-sparkle"/></svg></span>
+            <span class="badge">3</span>
+            <span class="lbl">可验证奖励</span>
+          </button>
+          <button class="cn" style="left:720px; top:350px; --d:34px">
+            <span class="dotwrap"><svg><use href="icons.svg#i-check"/></svg></span>
+            <span class="lbl">GRPO</span>
+          </button>
+          <button class="cn is-prop" style="left:840px; top:350px; --d:22px">
+            <span class="dotwrap"></span><span class="lbl">组内均值</span>
+          </button>
+          <button class="cn is-weak" style="left:610px; top:470px; --d:24px">
+            <span class="dotwrap"></span><span class="lbl">零方差组</span>
+          </button>
+          <button class="cn is-gap" style="left:840px; top:480px; --d:22px">
+            <span class="dotwrap"></span><span class="lbl">环境吞吐</span>
+          </button>
+          <button class="cn is-prop" style="left:720px; top:560px; --d:24px">
+            <span class="dotwrap"><svg><use href="icons.svg#i-sparkle"/></svg></span>
+            <span class="lbl">agentic RL</span>
+          </button>
+        </div>
+
+        <div class="canvas-foot">
+          <button class="zoom" aria-label="缩小">−</button>
+          <span class="mono">100%</span>
+          <button class="zoom" aria-label="放大">+</button>
+          <button class="fit">适应画布</button>
+          <span style="margin-left:6px">拖动空白处平移 · 点节点看证据</span>
+        </div>
+      </div>
+
+      <!-- 详情 -->
+      <aside class="detail" aria-label="概念详情">
+        <div class="detail-head">
+          <div class="detail-kicker"><span class="ch">第 1 章</span><span>·</span><span>CONCEPT 04</span></div>
+          <div class="detail-title">合格区域 𝒢(x)</div>
+          <div class="detail-status"><span class="ok"><svg class="ico" style="width:11px;height:11px"><use href="icons.svg#i-check"/></svg>已确认</span><span>·</span><span>3 处证据</span><span>·</span><span>1 条边注</span></div>
+        </div>
+        <div class="detail-body">
+          <h4>定义</h4>
+          <p>对给定 prompt，人类判为“合格”的所有回答构成的集合。它不是一个点，而是一个面。</p>
+          <div class="formula">𝒢(x) = { y ∈ 𝒴 : 人类认为 y 合格 }</div>
+
+          <div class="proposal" id="detail-proposal">
+            <div class="p-head"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-sparkle"/></svg>AI 提议 · 待确认</div>
+            <p>补充一句：“合格区域的边界是模糊的，判定者之间也不完全一致。”证据：§3.2 的 20 条同班答案。</p>
+            <div class="p-act">
+              <button class="btn btn-primary">接受</button>
+              <button class="btn">改一下</button>
+              <button class="btn btn-ghost">忽略</button>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="btn"><svg class="ico ico-sm"><use href="icons.svg#i-question"/></svg>我还没懂</button>
+            <button class="btn"><svg class="ico ico-sm"><use href="icons.svg#i-edit"/></svg>编辑定义</button>
+          </div>
+
+          <h4>证据 · 来自正文</h4>
+          <a class="ev" href="reader.html">
+            <span class="ev-meta"><span class="tag">§3.2.1</span><span>·</span><span>正文</span></span>
+            <q>把所有可能的回答看成一个巨大的集合 𝒴，其中人类认为合格的回答构成子集 𝒢(x)。</q>
+          </a>
+          <a class="ev" href="reader.html">
+            <span class="ev-meta"><span class="tag">§3.2.5</span><span>·</span><span>结论</span></span>
+            <q>数据集里的 yᵢ ∈ {人类写得出来的好} ⊊ {人类认得出来的好} = 𝒢(x)。</q>
+          </a>
+          <a class="ev" href="reader.html" style="color:var(--primary);font-size:10px">还有 1 处证据 · §3.2.2 的图 →</a>
+
+          <h4>边注</h4>
+          <div class="note-mini">
+            <span class="bar"></span>
+            <span><b>“概率总和是 1 不是约束，是零和。”</b><br>你昨天 22:08 的想法 · 已链接到本节点</span>
+          </div>
+
+          <div class="chips">
+            <a class="rel-chip" href="#">SFT 信号</a>
+            <a class="rel-chip" href="#">交叉熵</a>
+            <a class="rel-chip" href="#">主动压低</a>
+            <a class="rel-chip" href="#">G-V gap</a>
+            <a class="rel-chip" href="#">可验证奖励</a>
+          </div>
+
+        </div>
+        <div class="detail-foot">
+          <svg class="ico" style="width:12px;height:12px;flex:0 0 12px"><use href="icons.svg#i-lock"/></svg>
+          <span>每个节点都必须有正文出处；AI 只提议，确认后才写进树。</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

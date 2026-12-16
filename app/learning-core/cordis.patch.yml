@@ -1,0 +1,9 @@
+- insert:
+    - id: rl-learning-workbench
+      name: '@local/rl-learning-workbench'
+      config:
+        root: '~/.dsh/learning'
+        topic: 'LLM RL'
+        referenceDir: '/home/lixiang/Desktop/LLM_RL_Book-main/docs/reference'
+        pet:
+          everyPercent: 10

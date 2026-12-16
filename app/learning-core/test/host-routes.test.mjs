@@ -1,0 +1,113 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Readable } from 'node:stream'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { apply } from '../index.js'
+
+async function boot() {
+  const root = await mkdtemp(path.join(tmpdir(), 'host-'))
+  let route
+  const ctx = {
+    logger: { info() {} },
+    effect(fn) { return fn() },
+    webServer: {
+      register(next) { route = next; return () => {} },
+    },
+  }
+  const dispose = await apply(ctx, { root, topic: 'LLM RL' })
+  return { root, route, dispose }
+}
+
+function request(method, url, body) {
+  const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))])
+  req.method = method
+  req.url = url
+  return req
+}
+
+function response() {
+  return {
+    status: 0,
+    body: '',
+    writeHead(status) { this.status = status },
+    end(body) { this.body = body || '' },
+    json() { return JSON.parse(this.body) },
+  }
+}
+
+async function call(route, method, url, body) {
+  const res = response()
+  await route.handler(request(method, url, body), res)
+  return res
+}
+
+test('host routes: status, write, read, lint', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'GET', '/learning/api/status')
+    assert.equal(res.status, 200)
+    assert.equal(res.json().pages, 0)
+
+    const page = `# 策略梯度\n\n> 一句话。\n\n## 我的理解\n\n想法。\n\n## 来源\n\n- ch04.4.2.p1\n`
+    res = await call(route, 'POST', '/learning/api/wiki/page', {
+      slug: 'policy-gradient', content: page, reason: 'test', allowHumanEdit: true,
+    })
+    assert.equal(res.status, 200)
+    assert.equal(res.json().page.title, '策略梯度')
+
+    res = await call(route, 'GET', '/learning/api/wiki/page?slug=policy-gradient')
+    assert.equal(res.status, 200)
+    assert.match(res.json().page.content, /策略梯度/)
+
+    res = await call(route, 'POST', '/learning/api/wiki/lint', {})
+    assert.equal(res.status, 200)
+    assert.equal(Array.isArray(res.json().issues), true)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('host routes: review add, due and grade', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'POST', '/learning/api/review/add', {
+      items: [{
+        pageSlug: 'policy-gradient',
+        question: '为什么？',
+        expectedPoints: ['a', 'b'],
+        sourceBlockIds: ['ch04.4.2.p1'],
+      }],
+    })
+    assert.equal(res.status, 200)
+    const id = res.json().ids[0]
+
+    res = await call(route, 'POST', '/learning/api/review/grade', { itemId: id, grade: 5, answer: '说清了' })
+    assert.equal(res.status, 200)
+    assert.equal(res.json().item.intervalDays, 1)
+
+    res = await call(route, 'GET', '/learning/api/review/due?limit=3')
+    assert.equal(res.status, 200)
+    assert.equal(res.json().items.length, 0)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('host routes: bad body and not found', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'POST', '/learning/api/wiki/page', { slug: 'Bad Slug', content: 'x' })
+    assert.equal(res.status, 400)
+    assert.equal(res.json().ok, false)
+
+    res = await call(route, 'GET', '/learning/api/wiki/page?slug=missing')
+    assert.equal(res.status, 404)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})

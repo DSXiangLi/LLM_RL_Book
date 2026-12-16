@@ -1,0 +1,26 @@
+{
+  "S15": {
+    "title": "CS336 L15 · Alignment – SFT/RLHF",
+    "file": "00_课程讲义/Stanford/CS336_L15_Alignment_SFT_RLHF.pdf"
+  },
+  "S16": {
+    "title": "CS336 L16 · Alignment – RL / RLVR",
+    "file": "00_课程讲义/Stanford/CS336_L16_Alignment_RL_RLVR.pdf"
+  },
+  "R01": {
+    "title": "RLHF Book L01 · Overview",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L01_Overview.pdf"
+  },
+  "R03": {
+    "title": "RLHF Book L03 · RL Motivation & Math",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L03_RL_Motivation_Math.pdf"
+  },
+  "R05": {
+    "title": "RLHF Book L05 · Rise of Reasoning Models",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L05_Rise_of_Reasoning_Models.pdf"
+  },
+  "P09": {
+    "title": "CS224R L09 · RLHF / Preference Optimization",
+    "file": "00_课程讲义/Stanford/CS224R_09_RLHF_Preference_Optimization.pdf"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "title": "RL learning workbench",
+    "description": "File-first personal wiki and review scheduler for the RL course, inside a DSH main panel.",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "title": "Learning",
+    "wiki": "Wiki",
+    "review": "Review"
+  }
+}

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>总览 · RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<meta name="dsh-states" content="default:总览, review:今日回顾">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* ============================================================
+     总览：一本会自己长出索引的书
+     目录即地图；右栏是今天的工作台
+     ============================================================ */
+  .home-main { flex: 1; overflow-y: auto; }
+  .home-wrap {
+    max-width: 1280px; margin: 0 auto; padding: 28px 32px 48px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 312px;
+    column-gap: 36px; align-items: start;
+  }
+
+  /* ---------- 页头 ---------- */
+  .home-hero { grid-column: 1; display: flex; align-items: flex-end; gap: 32px; padding-bottom: 20px; }
+  .hero-kicker {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--primary); margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: var(--fs-xl); line-height: 1.22; font-weight: 650;
+    letter-spacing: -.025em; max-width: 520px;
+  }
+  .hero-sub { margin-top: 8px; color: var(--muted); font-size: var(--fs-sm); }
+  .hero-stats { margin-left: auto; display: flex; gap: 28px; padding-bottom: 2px; }
+  .stat-n { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+  .stat-l { font-size: var(--fs-2xs); color: var(--muted); margin-top: 4px; letter-spacing: .04em; }
+
+  /* ---------- 进度尺 ---------- */
+  .progress-rule { grid-column: 1; margin: 0 0 26px; }
+  .progress-track {
+    height: 3px; background: var(--line); border-radius: 2px; position: relative; overflow: visible;
+  }
+  .progress-fill { height: 100%; width: 28.2%; background: var(--primary); border-radius: 2px; position: relative; }
+  .progress-fill::after {
+    content: ""; position: absolute; right: -4px; top: -3px;
+    width: 9px; height: 9px; background: var(--primary); border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .progress-marks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: var(--muted); }
+  .progress-marks b { color: var(--ink-2); font-weight: 500; }
+
+  .home-grid { display: contents; }
+  .home-grid > section { grid-column: 1; }
+
+  /* ---------- 目录 ---------- */
+  .toc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .toc-head h2 { font-size: var(--fs-md); font-weight: 600; letter-spacing: -.01em; }
+  .toc-head .rule { flex: 1; height: 1px; background: var(--line); }
+  .toc-hint { font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+
+  .act { margin-top: 18px; }
+  .act:first-of-type { margin-top: 12px; }
+  .act-head { display: flex; align-items: center; gap: 8px; height: 22px; }
+  .act-roman {
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    width: 18px; letter-spacing: .02em;
+  }
+  .act-name { font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .12em; color: var(--ink-2); }
+  .act-desc { font-size: var(--fs-2xs); color: var(--muted); letter-spacing: .02em; }
+  .act-line { flex: 1; height: 1px; background: var(--line); margin-left: 6px; }
+  .act-hours { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+  .chapter-list { position: relative; }
+  .chapter-list::before {
+    content: ""; position: absolute; left: 13px; top: 10px; bottom: 10px;
+    width: 1px; background: var(--line);
+  }
+
+  .ch-row {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    min-height: 40px; padding: 5px 8px 5px 0;
+    border-radius: var(--r-sm);
+    transition: background var(--dur-fast);
+  }
+  .ch-row:hover { background: var(--surface); }
+  .ch-node {
+    width: 27px; height: 27px; flex: 0 0 27px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    position: relative; z-index: 2;
+    transition: .2s var(--ease);
+  }
+  .ch-row.is-done .ch-node { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .ch-row.is-current .ch-node { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .ch-row.is-current .ch-node::after {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--coral) 40%, transparent);
+  }
+  .ch-row.is-next .ch-node { border-color: var(--primary); color: var(--primary); background: var(--surface); }
+  .ch-row.is-locked .ch-node { border-style: dashed; border-color: var(--line); color: var(--muted); }
+  .ch-row.is-locked .ch-title { color: var(--muted); }
+
+  .ch-num { display: none; }
+  .ch-body { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .ch-title {
+    font-size: 14px; font-weight: 500; letter-spacing: -.005em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ch-tag {
+    flex: 0 0 auto; font-size: 10px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; line-height: 15px;
+  }
+  .ch-meta {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+    font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .ch-meta span { display: inline-flex; align-items: center; gap: 3px; }
+  .ch-state { flex: 0 0 62px; text-align: right; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ch-state .on { color: var(--coral); font-weight: 600; }
+  .ch-state .done { color: var(--accent-text); font-weight: 600; }
+  .ch-arrow { width: 14px; color: var(--muted); opacity: 0; transition: opacity var(--dur-fast), transform var(--dur-fast); }
+  .ch-row:hover .ch-arrow { opacity: 1; transform: translateX(2px); }
+
+  /* 当前章展开 */
+  .ch-current { position: relative; margin: 4px 0 6px 39px; padding: 12px 14px 13px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--coral); border-radius: 0 var(--r-md) var(--r-md) 0; box-shadow: var(--shadow-sm); }
+  .ch-current-top { display: flex; align-items: center; gap: 8px; font-size: var(--fs-2xs); color: var(--muted); }
+  .ch-current-quote {
+    margin: 7px 0 10px; font-size: 13px; line-height: 1.65; color: var(--ink-2);
+    padding-left: 10px; border-left: 1px solid var(--line-strong);
+  }
+  .ch-current-quote em { font-style: normal; background: linear-gradient(transparent 62%, var(--highlight) 62%); }
+  .ch-current-actions { display: flex; align-items: center; gap: 8px; }
+  .ch-current-actions .btn { height: 30px; font-size: 12px; }
+  .ch-current-progress { flex: 1; max-width: 140px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-left: 4px; }
+  .ch-current-progress i { display: block; height: 100%; width: 42%; background: var(--coral); border-radius: 2px; }
+
+  /* ---------- 右栏：今天 ---------- */
+  .desk { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 14px; align-self: start; }
+  .desk-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+  .desk-review { padding: 12px 14px; border-top: 2px solid var(--gold); }
+  .desk-review .dr-top { display: flex; align-items: center; gap: 6px; font-size: 9.5px; letter-spacing: .1em; color: var(--gold); font-weight: 600; }
+  .desk-review .dr-n { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--gold); }
+  .desk-review h3 { margin: 6px 0 3px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .desk-review p { font-size: 10.5px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; }
+  .desk-review .dr-acts { display: flex; align-items: center; gap: 8px; }
+  .desk-review .dr-acts .btn { height: 28px; font-size: 10.5px; }
+  .desk-review .dr-acts .later { display: inline-flex; align-items: center; min-height: 24px; padding: 0 2px; font-size: 10.5px; color: var(--muted); }
+  .desk-review .dr-acts .later:hover { color: var(--ink); }
+
+  .desk-continue { padding: 16px; border-top: 2px solid var(--coral); }
+  .desk-kicker { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .12em; color: var(--coral); font-weight: 600; margin-bottom: 8px; }
+  .desk-continue h3 { font-size: 16px; line-height: 1.42; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px; }
+  .desk-continue .sec { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+  .desk-progress { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .desk-progress .bar { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .desk-progress .bar i { display: block; height: 100%; width: 42%; background: var(--coral); border-radius: 2px; }
+  .desk-progress b { font-family: var(--font-mono); font-size: 10px; color: var(--coral); font-weight: 500; }
+  .desk-continue .btn { width: 100%; }
+  .desk-continue .last { margin-top: 9px; text-align: center; font-size: 10px; color: var(--muted); }
+
+  .desk-pending { padding: 14px 16px 6px; }
+  .desk-title { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: .04em; margin-bottom: 6px; }
+  .pending-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+  .pending-row:first-of-type { border-top: 0; }
+  .pending-row .ico { color: var(--muted); }
+  .pending-row .n { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .pending-row .go { color: var(--muted); }
+
+  .desk-notes { padding: 14px 16px 8px; }
+  .note-item { padding: 8px 0; border-top: 1px solid var(--line); }
+  .note-item:first-of-type { border-top: 0; }
+  .note-quote { font-size: 12px; line-height: 1.55; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note-quote b { font-weight: 500; background: linear-gradient(transparent 62%, var(--highlight) 62%); }
+  .note-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; color: var(--muted); }
+  .note-meta .ch { color: var(--primary); }
+
+  .desk-tree { padding: 14px 16px 16px; }
+  .tree-mini { width: 100%; height: 84px; display: block; margin: 2px 0 8px; }
+  .tree-mini .tn { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+  .tree-mini .tn.on { fill: var(--primary-soft); stroke: var(--primary); }
+  .tree-mini .te { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+  .tree-stat { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+  .tree-stat b { color: var(--ink); font-weight: 600; }
+
+  .home-foot { margin-top: 26px; display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--muted); }
+  .home-foot .spacer { flex: 1; }
+
+  /* 回顾弹层 */
+  .review-layer { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; }
+  html[data-state="review"] .review-layer { display: flex; }
+  .review-backdrop { position: absolute; inset: 0; background: rgb(15 23 42 / .34); backdrop-filter: blur(3px); }
+  .review-sheet { position: relative; width: 620px; max-width: calc(100vw - 32px); background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 24px 80px -24px rgb(15 23 42 / .45); overflow: hidden; }
+  .rv-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
+  .rv-kicker { font-size: 9.5px; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+  .rv-progress { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+  .rv-progress i { width: 22px; height: 3px; border-radius: 2px; background: var(--line); }
+  .rv-progress i.on { background: var(--gold); }
+  .rv-progress span { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); margin-left: 4px; }
+  .rv-body { padding: 18px 22px 20px; }
+  .rv-source { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin-bottom: 9px; }
+  .rv-source .ch { color: var(--primary); }
+  .rv-q { font-size: 20px; line-height: 1.55; font-weight: 600; letter-spacing: -.015em; margin-bottom: 10px; color: var(--ink); }
+  .rv-why { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; background: var(--gold-soft); border-radius: var(--r-sm); font-size: 10.5px; line-height: 1.55; color: #6b4a0b; margin-bottom: 12px; }
+  .rv-why .ico { margin-top: 1px; color: var(--gold); }
+  .rv-answer { width: 100%; min-height: 92px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); font-size: 12.5px; line-height: 1.65; color: var(--ink); resize: vertical; outline: 0; }
+  .rv-answer:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); background: var(--surface); }
+  .rv-answer::placeholder { color: var(--muted); }
+  .rv-actions { display: flex; align-items: center; gap: 7px; margin-top: 10px; }
+  .rv-actions .btn { height: 30px; font-size: 11px; }
+  .rv-actions .rv-send { margin-left: auto; }
+  .rv-foot { margin-top: 10px; font-size: 9.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+
+  @media (max-width: 980px) {
+    .home-wrap { grid-template-columns: 1fr; }
+    .home-hero, .progress-rule, .home-grid > section { grid-column: 1; }
+    .desk { grid-column: 1; grid-row: auto; margin-top: 24px; }
+  }
+  .desk-title a { display: inline-flex; align-items: center; min-height: 24px; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 左侧图标栏 -->
+  <aside class="rail" aria-label="主导航">
+    <div class="logo" title="RL 学习工作台">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 12 12)"/><circle cx="19" cy="7" r="1.6" fill="currentColor"/></svg>
+    </div>
+    <nav class="rail-nav">
+      <a class="rail-btn is-active" href="home.html" data-tip="总览" aria-label="总览">
+        <svg class="ico ico-lg"><use href="icons.svg#i-home"/></svg>
+      </a>
+      <a class="rail-btn" href="reader.html" data-tip="阅读" aria-label="阅读">
+        <svg class="ico ico-lg"><use href="icons.svg#i-read"/></svg>
+      </a>
+      <a class="rail-btn" href="tree.html" data-tip="知识树" aria-label="知识树">
+        <svg class="ico ico-lg"><use href="icons.svg#i-tree"/></svg>
+      </a>
+      <a class="rail-btn" href="reader.html?state=note" data-tip="笔记本" aria-label="笔记本">
+        <svg class="ico ico-lg"><use href="icons.svg#i-note"/></svg>
+      </a>
+      <a class="rail-btn" href="reader.html?state=material" data-tip="材料库" aria-label="材料库">
+        <svg class="ico ico-lg"><use href="icons.svg#i-book"/></svg>
+      </a>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-btn" data-tip="设置" aria-label="设置">
+        <svg class="ico ico-lg"><use href="icons.svg#i-settings"/></svg>
+      </button>
+      <div class="avatar" title="我">L</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="topbar-title">学习总览</span>
+      <span class="topbar-sub">第 12 周 · 周日</span>
+      <div class="topbar-spacer"></div>
+      <label class="searchbar">
+        <svg class="ico ico-sm"><use href="icons.svg#i-search"/></svg>
+        <input type="search" placeholder="搜索章节、概念、边注…" aria-label="搜索章节、概念、边注">
+        <span class="kbd">⌘ K</span>
+      </label>
+      <button class="icon-btn" aria-label="快速记录" title="快速记录">
+        <svg class="ico"><use href="icons.svg#i-pen"/></svg>
+      </button>
+      <a class="btn btn-primary" href="reader.html">
+        <svg class="ico ico-sm"><use href="icons.svg#i-read"/></svg>
+        继续阅读
+      </a>
+    </header>
+
+    <div class="home-main scroll">
+      <div class="home-wrap">
+        <section class="home-hero">
+          <div>
+            <div class="hero-kicker">LEARNING ATLAS / LLM RL</div>
+            <h1 class="hero-title">把强化学习，读成一张自己的地图。</h1>
+            <p class="hero-sub">12 章 · 78 小时 · 按知识依赖推进。每读一段，就在页边留下一点东西。</p>
+          </div>
+        </section>
+
+        <div class="progress-rule">
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <div class="progress-marks">
+            <span>已读 <b>22h</b> / 78h</span>
+            <span>第 3 章 · 42%</span>
+            <span>24 边注 · 37 概念 · 按依赖顺序</span>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <!-- 目录 / 路线 -->
+          <section aria-label="课程目录">
+            <div class="toc-head">
+              <h2>目录</h2>
+              <span class="toc-hint">按依赖排序</span>
+              <span class="rule"></span>
+              <span class="toc-hint">4 段 · 12 章</span>
+            </div>
+
+            <!-- Ⅰ 动机 -->
+            <div class="act">
+              <div class="act-head">
+                <span class="act-roman">Ⅰ</span>
+                <span class="act-name">动机</span>
+                <span class="act-desc">先想通为什么需要 RL</span>
+                <span class="act-line"></span>
+                <span class="act-hours">10h</span>
+              </div>
+              <div class="chapter-list">
+                <a class="ch-row is-done" href="reader.html?ch=1">
+                  <span class="ch-node"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-check"/></svg></span>
+                  <span class="ch-body">
+                    <span class="ch-title">好是一个区域，而 SFT 只学到了一组点</span>
+                    <span class="ch-tag">6h</span>
+                  </span>
+                  <span class="ch-meta">
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-note"/></svg>12</span>
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-tree"/></svg>9</span>
+                  </span>
+                  <span class="ch-state"><span class="done">已通</span></span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-done" href="reader.html?ch=2">
+                  <span class="ch-node"><svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-check"/></svg></span>
+                  <span class="ch-body">
+                    <span class="ch-title">RL 绕开这个问题的三条路子</span>
+                    <span class="ch-tag">4h</span>
+                  </span>
+                  <span class="ch-meta">
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-note"/></svg>7</span>
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-tree"/></svg>6</span>
+                  </span>
+                  <span class="ch-state"><span class="done">已通</span></span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ⅱ 机制 -->
+            <div class="act">
+              <div class="act-head">
+                <span class="act-roman">Ⅱ</span>
+                <span class="act-name">机制</span>
+                <span class="act-desc">从 MDP 到 GRPO，一块一块搭起来</span>
+                <span class="act-line"></span>
+                <span class="act-hours">48h</span>
+              </div>
+              <div class="chapter-list">
+                <div class="ch-row is-current">
+                  <span class="ch-node">03</span>
+                  <span class="ch-body">
+                    <span class="ch-title">把生成变成一个决策问题</span>
+                    <span class="ch-tag">6h</span>
+                  </span>
+                  <span class="ch-meta">
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-note"/></svg>4</span>
+                    <span><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-question"/></svg>2</span>
+                  </span>
+                  <span class="ch-state"><span class="on">在读 42%</span></span>
+                  <svg class="ico ico-sm ch-arrow" style="opacity:1"><use href="icons.svg#i-chevron"/></svg>
+                </div>
+                <div class="ch-current">
+                  <div class="ch-current-top">
+                    <span class="dot" style="color:var(--coral)"></span>
+                    <span>上次读到 §3.3 归一化导致主动压低</span>
+                    <span class="mono" style="margin-left:auto;color:var(--muted)">昨天 22:14</span>
+                  </div>
+                  <div class="ch-current-quote">“数据之外的回答不是没被监督，是被<em>主动压到 0</em>——因为概率总和只有 1。”</div>
+                  <div class="ch-current-actions">
+                    <a class="btn btn-primary" href="reader.html">继续阅读
+                      <svg class="ico ico-sm"><use href="icons.svg#i-arrow-right"/></svg>
+                    </a>
+                    <a class="btn" href="reader.html?state=note">本章边注 4</a>
+                    <a class="btn btn-ghost" href="reader.html?state=material">材料 3</a>
+                    <span class="ch-current-progress"><i></i></span>
+                  </div>
+                </div>
+
+                <a class="ch-row is-next" href="reader.html?ch=4">
+                  <span class="ch-node">04</span>
+                  <span class="ch-body">
+                    <span class="ch-title">策略梯度：看不见梯度怎么优化</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"><span class="faint">下一章</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row" href="reader.html?ch=5">
+                  <span class="ch-node">05</span>
+                  <span class="ch-body">
+                    <span class="ch-title">从方差到信任域：PPO 的五次修改</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-locked" href="reader.html?ch=6">
+                  <span class="ch-node">06</span>
+                  <span class="ch-body">
+                    <span class="ch-title">奖励从哪来：偏好、标量与它的偏差</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"><span>建议先读 04</span></span>
+                  <span class="ch-state">可跳读</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-locked" href="reader.html?ch=7">
+                  <span class="ch-node">07</span>
+                  <span class="ch-body">
+                    <span class="ch-title">可验证奖励：不训 RM 也能 RL</span>
+                    <span class="ch-tag">6h</span>
+                  </span>
+                  <span class="ch-meta"><span>需 06</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-locked" href="reader.html?ch=8">
+                  <span class="ch-node">08</span>
+                  <span class="ch-body">
+                    <span class="ch-title">GRPO 与它的修正族</span>
+                    <span class="ch-tag">10h</span>
+                  </span>
+                  <span class="ch-meta"><span>需 05 · 07</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ⅲ 诊断 -->
+            <div class="act">
+              <div class="act-head">
+                <span class="act-roman">Ⅲ</span>
+                <span class="act-name">诊断</span>
+                <span class="act-desc">看到崩掉的曲线，知道去哪找</span>
+                <span class="act-line"></span>
+                <span class="act-hours">16h</span>
+              </div>
+              <div class="chapter-list">
+                <a class="ch-row is-locked" href="reader.html?ch=9">
+                  <span class="ch-node">09</span>
+                  <span class="ch-body">
+                    <span class="ch-title">训练为什么会崩：三类失效与诊断</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"><span>需 08</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-locked" href="reader.html?ch=10">
+                  <span class="ch-node">10</span>
+                  <span class="ch-body">
+                    <span class="ch-title">一次 RL step 的系统账本</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"><span>需 08</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ⅳ 扩展 -->
+            <div class="act">
+              <div class="act-head">
+                <span class="act-roman">Ⅳ</span>
+                <span class="act-name">扩展</span>
+                <span class="act-desc">从单轮 RLVR 走到 agentic</span>
+                <span class="act-line"></span>
+                <span class="act-hours">12h</span>
+              </div>
+              <div class="chapter-list">
+                <a class="ch-row is-locked" href="reader.html?ch=11">
+                  <span class="ch-node">11</span>
+                  <span class="ch-body">
+                    <span class="ch-title">环境：从单轮到智能体</span>
+                    <span class="ch-tag">8h</span>
+                  </span>
+                  <span class="ch-meta"><span>需 07 · 09 · 10</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+                <a class="ch-row is-locked" href="reader.html?ch=12">
+                  <span class="ch-node">12</span>
+                  <span class="ch-body">
+                    <span class="ch-title">收束：RL 到底学到了什么</span>
+                    <span class="ch-tag">4h</span>
+                  </span>
+                  <span class="ch-meta"><span>需全部</span></span>
+                  <span class="ch-state">未开始</span>
+                  <svg class="ico ico-sm ch-arrow"><use href="icons.svg#i-chevron"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="home-foot">
+              <svg class="ico" style="width:13px;height:13px"><use href="icons.svg#i-tree"/></svg>
+              <span>目录不是任务的清单，是你已经走过和还没走的路。</span>
+              <span class="spacer"></span>
+              <span>上次同步 2 分钟前</span>
+            </div>
+          </section>
+
+          <!-- 右栏：今天 -->
+          <aside class="desk" aria-label="今天">
+            <section class="desk-card desk-review">
+              <div class="dr-top"><span class="dot"></span>今日回顾<span class="dr-n">3</span></div>
+              <h3>3 个问题，3 分钟</h3>
+              <p>昨天你在这条边注上标了「待查」；今天先把它拿出来。</p>
+              <div class="dr-acts">
+                <a class="btn" href="?state=review" style="border-color:color-mix(in srgb, var(--gold) 45%, var(--line)); color: var(--gold);">开始回顾</a>
+                <a class="later" href="reader.html">先读一会儿</a>
+              </div>
+            </section>
+
+            <section class="desk-card desk-continue">
+              <div class="desk-kicker"><span class="dot"></span> 接着读</div>
+              <h3>把生成变成一个决策问题</h3>
+              <div class="sec">第 3 章 · §3.3 归一化导致主动压低</div>
+              <div class="desk-progress">
+                <span class="bar"><i></i></span>
+                <b>42%</b>
+              </div>
+              <a class="btn btn-primary" href="reader.html">继续阅读
+                <svg class="ico ico-sm"><use href="icons.svg#i-arrow-right"/></svg>
+              </a>
+              <div class="last">预计再读 18 分钟 · 上次停在昨天 22:14</div>
+            </section>
+
+            <section class="desk-card desk-pending">
+              <div class="desk-title"><span>待消化</span><span style="font-weight:400;color:var(--muted)">18</span></div>
+              <a class="pending-row" href="reader.html?state=ask">
+                <svg class="ico ico-sm"><use href="icons.svg#i-question"/></svg>
+                <span>两个问题还没答</span>
+                <span class="n">2</span>
+                <svg class="ico ico-sm go"><use href="icons.svg#i-chevron"/></svg>
+              </a>
+              <a class="pending-row" href="tree.html">
+                <svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>
+                <span>知识树有 3 个提议</span>
+                <span class="n">3</span>
+                <svg class="ico ico-sm go"><use href="icons.svg#i-chevron"/></svg>
+              </a>
+              <a class="pending-row" href="wiki.html">
+                <svg class="ico ico-sm"><use href="icons.svg#i-book"/></svg>
+                <span>Wiki 有 12 页待整理</span>
+                <span class="n">12</span>
+                <svg class="ico ico-sm go"><use href="icons.svg#i-chevron"/></svg>
+              </a>
+              <a class="pending-row" href="reader.html?state=note">
+                <svg class="ico ico-sm"><use href="icons.svg#i-note"/></svg>
+                <span>一条边注还没归档</span>
+                <span class="n">1</span>
+                <svg class="ico ico-sm go"><use href="icons.svg#i-chevron"/></svg>
+              </a>
+            </section>
+
+            <section class="desk-card desk-notes">
+              <div class="desk-title"><span>最近边注</span><a href="reader.html?state=note" style="font-weight:400;color:var(--primary)">全部</a></div>
+              <a class="note-item" href="reader.html?state=note">
+                <div class="note-quote">“概率总和是 1”不是约束，是<b>零和</b>：给一个答案加质量，就得从别的答案那里扣。</div>
+                <div class="note-meta"><span class="ch">第 1 章</span><span>·</span><span>昨天 22:08</span><span>·</span><span>想法</span></div>
+              </a>
+              <a class="note-item" href="reader.html?state=note">
+                <div class="note-quote">温度调高能不能替代“把数据外的答案拉回来”？还是只是把分布摊平？</div>
+                <div class="note-meta"><span class="ch">第 1 章</span><span>·</span><span>昨天 21:52</span><span>·</span><span>疑问</span></div>
+              </a>
+              <a class="note-item" href="reader.html?state=note">
+                <div class="note-quote">这里和 DPO 的 implicit reward 是同一件事的两面：都在绕开显式 RM。</div>
+                <div class="note-meta"><span class="ch">第 2 章</span><span>·</span><span>12 月 12 日</span><span>·</span><span>关联</span></div>
+              </a>
+            </section>
+
+            <section class="desk-card desk-tree">
+              <div class="desk-title"><span>知识树</span><a href="tree.html" style="font-weight:400;color:var(--primary)">打开</a></div>
+              <svg class="tree-mini" viewBox="0 0 280 84" aria-label="知识树缩略图">
+                <path class="te" d="M40 42 92 24 148 38 204 20 242 42M92 24 112 62 148 38M148 38 178 66 204 20M204 20 236 64"/>
+                <circle class="tn on" cx="40" cy="42" r="6"/>
+                <circle class="tn on" cx="92" cy="24" r="5"/>
+                <circle class="tn on" cx="148" cy="38" r="7"/>
+                <circle class="tn on" cx="204" cy="20" r="5"/>
+                <circle class="tn" cx="242" cy="42" r="4"/>
+                <circle class="tn" cx="112" cy="62" r="4"/>
+                <circle class="tn" cx="178" cy="66" r="4"/>
+                <circle class="tn" cx="236" cy="64" r="4"/>
+              </svg>
+              <div class="tree-stat">
+                <span><b>37</b> 个概念 · <b>52</b> 条关系</span>
+                <span style="color:var(--accent-text)">本周 +7</span>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-layer" role="dialog" aria-modal="true" aria-label="今日回顾">
+      <div class="review-backdrop"></div>
+      <section class="review-sheet">
+        <div class="rv-head">
+          <span class="rv-kicker">今日回顾 · 第 1 题</span>
+          <div class="rv-progress"><i class="on"></i><i></i><i></i><span>1 / 3</span></div>
+          <a class="icon-btn" href="home.html" aria-label="关闭回顾"><svg class="ico"><use href="icons.svg#i-close"/></svg></a>
+        </div>
+        <div class="rv-body">
+          <div class="rv-source"><span class="ch">第 1 章 §3.3</span><span>·</span><span>来自你 12 月 12 日的边注</span><span>·</span><span>3 天未回顾</span></div>
+          <div class="rv-q">不看笔记，解释为什么 SFT 的损失到不了「合格区域」？</div>
+          <div class="rv-why"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-sparkle"/></svg><span>为什么问这个：你在这条边注上标了「待查」，而且它连着第 3 章的策略梯度。答完会更新这一页的「还没想通」。</span></div>
+          <textarea class="rv-answer" placeholder="用自己的话写……不用完整，先说出因果。"></textarea>
+          <div class="rv-actions">
+            <button class="btn">看提示</button>
+            <button class="btn">我不知道</button>
+            <button class="btn btn-primary rv-send">提交</button>
+          </div>
+          <div class="rv-foot"><svg class="ico" style="width:11px;height:11px"><use href="icons.svg#i-lock"/></svg><span>答案只用于安排下次复习；不给分，不公开。</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  (() => {
+    const state = new URLSearchParams(location.search).get('state') || 'default';
+    document.documentElement.dataset.state = state;
+  })();
+</script>
+</body>
+</html>

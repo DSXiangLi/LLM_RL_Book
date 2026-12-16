@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiki · 策略梯度 · RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  /* ============================================================
+     个人 Wiki：课程证据 + 我的话 + 学习轨迹
+     树是索引，Wiki 是文章；AI 只能提议
+     ============================================================ */
+  .wiki-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .wiki-tools {
+    height: 46px; flex: 0 0 46px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 22px; border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .crumb-wiki { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .crumb-wiki b { color: var(--ink); font-weight: 600; }
+  .crumb-wiki .sep { color: var(--muted); }
+  .wiki-body { flex: 1; min-height: 0; display: flex; }
+
+  /* 左：页面树 */
+  .wiki-nav {
+    width: 232px; flex: 0 0 232px; border-right: 1px solid var(--line);
+    background: var(--surface); display: flex; flex-direction: column; min-height: 0;
+  }
+  .space-head { padding: 15px 16px 10px; border-bottom: 1px solid var(--line); }
+  .space-kicker { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; color: var(--primary); margin-bottom: 4px; }
+  .space-name { font-size: 13px; font-weight: 600; }
+  .space-meta { font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .nav-search { margin: 10px 12px 6px; height: 30px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 8px; color: var(--muted); background: var(--surface-2); }
+  .nav-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 11px; color: var(--ink); }
+  .nav-search input::placeholder { color: var(--muted); }
+  .nav-list { flex: 1; overflow-y: auto; padding: 2px 8px 16px; }
+  .nav-group { margin-top: 12px; }
+  .nav-group-h { font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 600; padding: 0 8px 4px; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 3px 8px; border-radius: var(--r-sm); font-size: 11.5px; color: var(--ink-2); }
+  .nav-item:hover { background: var(--surface-3); }
+  .nav-item.on { background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; }
+  .nav-item .st { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; background: var(--primary); }
+  .nav-item .st.g { background: var(--gold); }
+  .nav-item .st.e { background: var(--surface); border: 1.2px dashed var(--line-strong); }
+  .nav-item .n { margin-left: auto; font-family: var(--font-mono); font-size: 9px; color: var(--muted); }
+  .nav-item.on .n { color: var(--primary); }
+  .nav-foot { border-top: 1px solid var(--line); padding: 10px 12px; }
+  .nav-foot a { display: flex; align-items: center; gap: 6px; min-height: 28px; font-size: 10.5px; color: var(--muted); }
+  .nav-foot a:hover { color: var(--ink); }
+  .nav-foot .badge { margin-left: auto; font-family: var(--font-mono); font-size: 9px; color: var(--gold); background: var(--gold-soft); border-radius: var(--r-full); padding: 1px 5px; }
+
+  /* 中：文章 */
+  .wiki-doc { flex: 1; min-width: 0; overflow-y: auto; padding: 24px 24px 56px; }
+  .wiki-paper {
+    max-width: 700px; margin: 0 auto; background: var(--paper);
+    border: 1px solid var(--paper-edge); border-radius: 2px;
+    box-shadow: 0 1px 0 rgb(15 23 42 / .03), 0 20px 50px -32px rgb(15 23 42 / .16);
+    padding: 34px 42px 40px;
+  }
+  .w-kicker { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .1em; color: var(--primary); }
+  .w-kicker .dot { color: var(--muted); }
+  .w-title { margin: 8px 0 6px; font-size: 32px; line-height: 1.3; font-weight: 650; letter-spacing: -.025em; }
+  .w-title-en { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .04em; margin-bottom: 10px; }
+  .w-status { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--muted); flex-wrap: wrap; }
+  .w-status .ok { display: inline-flex; align-items: center; gap: 3px; color: var(--accent-text); }
+  .w-status .sep { color: var(--muted); }
+
+  .patch-banner {
+    display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 9px;
+    margin: 18px 0 20px; padding: 11px 12px;
+    background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--line));
+    border-radius: var(--r-md);
+  }
+  .patch-ico { width: 26px; height: 26px; border-radius: var(--r-sm); background: var(--primary); color: #fff; display: grid; place-items: center; }
+  .patch-title { font-size: 11.5px; font-weight: 600; color: var(--primary-deep); line-height: 1.45; }
+  .patch-sub { font-size: 10px; color: #40538a; margin-top: 2px; line-height: 1.5; }
+  .patch-acts { display: flex; align-items: center; gap: 4px; }
+  .patch-acts .btn { height: 26px; font-size: 10px; padding: 0 8px; }
+  .patch-acts .accept { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .patch-acts .accept:hover { background: var(--primary-deep); }
+
+  .auto-line { display: flex; align-items: center; gap: 6px; margin: -8px 0 12px; font-size: 9.5px; color: var(--muted); }
+  .auto-line .ico { color: var(--accent-text); }
+  .auto-line a { display: inline-flex; align-items: center; min-height: 24px; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+  .w-lead { margin: 16px 0 22px; font-size: 16px; line-height: 1.85; color: var(--ink-2); }
+  .w-lead b { color: var(--ink); font-weight: 600; }
+  .wiki-paper h2 {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 28px 0 10px; font-size: 18px; font-weight: 650; letter-spacing: -.015em;
+  }
+  .wiki-paper h2 .n { font-family: var(--font-mono); font-size: 9.5px; color: var(--primary); }
+  .wiki-paper p { font-size: 14px; line-height: 1.85; color: var(--ink-2); margin-bottom: 12px; }
+  .wiki-paper p b { color: var(--ink); font-weight: 600; }
+  .cite {
+    display: inline-flex; align-items: center; height: 16px; padding: 0 4px; margin: 0 1px;
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--line));
+    border-radius: 3px; background: var(--primary-soft);
+    font-family: var(--font-mono); font-size: 8.5px; color: var(--primary-deep);
+    vertical-align: 2px; line-height: 1;
+  }
+  .cite:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .w-formula {
+    margin: 14px 0 18px; padding: 14px 16px; background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    font-family: "Times New Roman", "Songti SC", serif;
+    font-size: 16px; text-align: center; color: var(--ink); line-height: 1.8;
+  }
+  .w-list { margin: 0 0 14px 20px; }
+  .w-list li { font-size: 13.5px; line-height: 1.8; color: var(--ink-2); margin-bottom: 5px; }
+  .w-list li b { color: var(--ink); font-weight: 600; }
+
+  .my-understanding {
+    margin: 14px 0 18px; padding: 2px 0 2px 13px; border-left: 2px solid var(--gold);
+  }
+  .my-understanding .mu { margin: 0 0 10px; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+  .my-understanding .mu:last-child { margin-bottom: 0; }
+  .mu-meta { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+  .mu-meta .tag { color: var(--gold); font-weight: 600; }
+  .mu-add { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 10px; color: var(--gold); min-height: 24px; }
+
+  .rel-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+  .rel { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--r-full); background: var(--surface); font-size: 10.5px; color: var(--ink-2); }
+  .rel:hover { border-color: var(--primary); color: var(--primary); }
+  .rel .n { font-family: var(--font-mono); font-size: 8.5px; color: var(--muted); }
+
+  .open-q { margin: 12px 0 18px; padding: 12px 14px; background: var(--coral-soft); border-left: 2px solid var(--coral); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .open-q .oq-label { font-size: 9px; letter-spacing: .08em; color: var(--coral); font-weight: 600; margin-bottom: 3px; }
+  .open-q .oq-text { font-size: 12.5px; line-height: 1.65; color: #6d2a12; }
+  .open-q .oq-act { margin-top: 6px; display: flex; gap: 8px; font-size: 10px; }
+  .open-q .oq-act a { color: var(--coral); min-height: 24px; display: inline-flex; align-items: center; }
+
+  .timeline { display: flex; align-items: flex-start; gap: 0; margin: 12px 0 4px; }
+  .tl-step { flex: 1; position: relative; padding-top: 14px; }
+  .tl-step::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--line); }
+  .tl-step:first-child::before { left: 0; }
+  .tl-step .dotm { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line-strong); }
+  .tl-step.on .dotm { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .tl-date { font-family: var(--font-mono); font-size: 8.5px; color: var(--muted); }
+  .tl-text { font-size: 9.5px; color: var(--ink-2); line-height: 1.4; margin-top: 2px; padding-right: 6px; }
+  .w-foot { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-size: 9.5px; color: var(--muted); }
+
+  /* 右：证据 / 建议 / 版本 */
+  .wiki-side { width: 300px; flex: 0 0 300px; border-left: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .side-scroll { flex: 1; overflow-y: auto; padding: 16px 16px 24px; }
+  .side-h { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; letter-spacing: .1em; color: var(--muted); font-weight: 600; margin: 4px 0 7px; }
+  .side-h .n { font-family: var(--font-mono); color: var(--faint); font-weight: 400; letter-spacing: 0; }
+  .ev-card { display: block; padding: 7px 0; border-top: 1px solid var(--line); }
+  .ev-card:first-of-type { border-top: 0; }
+  .ev-card .ev-meta { display: flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; color: var(--muted); margin-bottom: 3px; }
+  .ev-card .ev-meta .tag { color: var(--primary); }
+  .ev-card q { display: block; font-size: 10.5px; line-height: 1.6; color: var(--ink-2); }
+  .ev-card q::before { content: "“"; }
+  .ev-card q::after { content: "”"; }
+  .ev-card:hover q { color: var(--ink); }
+
+  .lint { padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); margin-bottom: 7px; background: var(--surface-2); }
+  .lint .lt { font-size: 10.5px; font-weight: 600; color: var(--ink-2); line-height: 1.45; }
+  .lint .ls { font-size: 9.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+  .lint .la { display: flex; gap: 5px; margin-top: 6px; }
+  .lint .la button { height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font-size: 10px; color: var(--ink-2); }
+  .lint .la button:hover { border-color: var(--primary); color: var(--primary); }
+  .lint .la .yes { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .ver { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
+  .ver:first-of-type { border-top: 0; }
+  .ver .v { font-family: var(--font-mono); font-size: 9px; color: var(--ink-2); width: 22px; flex: 0 0 22px; }
+  .ver b { color: var(--ink-2); font-weight: 500; display: block; font-size: 10px; }
+  .ver span { font-size: 9px; }
+
+  .side-foot { border-top: 1px solid var(--line); padding: 9px 16px; font-size: 9.5px; color: var(--muted); display: flex; gap: 5px; align-items: flex-start; }
+
+  @media (max-width: 1100px) {
+    .wiki-side { width: 270px; flex-basis: 270px; }
+    .wiki-nav { width: 210px; flex-basis: 210px; }
+    .wiki-paper { padding: 28px 30px 34px; }
+  }
+  @media (max-width: 900px) {
+    .wiki-nav, .wiki-side { display: none; }
+    .wiki-doc { padding: 16px; }
+    .wiki-paper { padding: 24px 20px 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="主导航">
+    <a class="logo" href="home.html" title="RL 学习工作台" aria-label="回到总览">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="4.2" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 12 12)"/><circle cx="19" cy="7" r="1.6" fill="currentColor"/></svg>
+    </a>
+    <nav class="rail-nav">
+      <a class="rail-btn" href="home.html" data-tip="总览" aria-label="总览"><svg class="ico ico-lg"><use href="icons.svg#i-home"/></svg></a>
+      <a class="rail-btn" href="reader.html" data-tip="阅读" aria-label="阅读"><svg class="ico ico-lg"><use href="icons.svg#i-read"/></svg></a>
+      <a class="rail-btn" href="tree.html" data-tip="知识树" aria-label="知识树"><svg class="ico ico-lg"><use href="icons.svg#i-tree"/></svg></a>
+      <a class="rail-btn is-active" href="wiki.html" data-tip="Wiki" aria-label="Wiki"><svg class="ico ico-lg"><use href="icons.svg#i-book"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=note" data-tip="笔记本" aria-label="笔记本"><svg class="ico ico-lg"><use href="icons.svg#i-note"/></svg></a>
+      <a class="rail-btn" href="reader.html?state=material" data-tip="材料库" aria-label="材料库"><svg class="ico ico-lg"><use href="icons.svg#i-file"/></svg></a>
+    </nav>
+    <div class="rail-bottom">
+      <button class="rail-btn" data-tip="设置" aria-label="设置"><svg class="ico ico-lg"><use href="icons.svg#i-settings"/></svg></button>
+      <div class="avatar" title="我">L</div>
+    </div>
+  </aside>
+
+  <main class="main wiki-main">
+    <header class="topbar">
+      <a class="icon-btn" href="home.html" aria-label="返回总览"><svg class="ico"><use href="icons.svg#i-arrow-left"/></svg></a>
+      <div>
+        <div class="topbar-title">个人 Wiki</div>
+      </div>
+      <span class="topbar-sub">LLM 强化学习 · 37 页 · 12 个待整理</span>
+      <div class="topbar-spacer"></div>
+      <label class="searchbar" style="width:220px">
+        <svg class="ico ico-sm"><use href="icons.svg#i-search"/></svg>
+        <input type="search" placeholder="搜页面、段落、证据…" aria-label="搜索 Wiki">
+      </label>
+      <a class="btn" href="home.html?state=review"><svg class="ico ico-sm"><use href="icons.svg#i-clock"/></svg>回顾 <span class="mono" style="color:var(--coral);font-size:10px">3</span></a>
+      <a class="btn btn-primary" href="#"><svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>让 AI 整理</a>
+    </header>
+
+    <div class="wiki-tools">
+      <div class="crumb-wiki">
+        <span>Wiki</span><span class="sep">/</span><span>概念</span><span class="sep">/</span><b>策略梯度</b>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="chip chip-primary">已确认</span>
+      <span class="muted" style="font-size:10px">v3 · 今天 12:04</span>
+      <a class="btn btn-sm" href="reader.html">回到原文</a>
+      <button class="btn btn-sm"><svg class="ico ico-sm"><use href="icons.svg#i-edit"/></svg>编辑本页</button>
+      <button class="icon-btn" title="版本历史" aria-label="版本历史"><svg class="ico"><use href="icons.svg#i-clock"/></svg></button>
+    </div>
+
+    <div class="wiki-body">
+      <!-- 左：页面树 -->
+      <aside class="wiki-nav" aria-label="Wiki 页面">
+        <div class="space-head">
+          <div class="space-kicker">WIKI SPACE</div>
+          <div class="space-name">LLM 强化学习</div>
+          <div class="space-meta">37 页 · 4 条待合并 · 8 条缺证据</div>
+        </div>
+        <label class="nav-search">
+          <svg class="ico ico-sm"><use href="icons.svg#i-search"/></svg>
+          <input type="search" placeholder="在本空间搜索" aria-label="在本空间搜索">
+        </label>
+        <div class="nav-list">
+          <div class="nav-group">
+            <div class="nav-group-h">入口</div>
+            <a class="nav-item" href="#"><span class="st"></span><span>空间总览</span><span class="n">37</span></a>
+            <a class="nav-item" href="tree.html"><span class="st"></span><span>知识树索引</span><span class="n">52</span></a>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-h">概念</div>
+            <a class="nav-item on" href="#"><span class="st"></span><span>策略梯度</span><span class="n">4</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>优势函数</span><span class="n">3</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>PPO clip</span><span class="n">3</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>重要性采样</span><span class="n">2</span></a>
+            <a class="nav-item" href="#"><span class="st g"></span><span>可验证奖励</span><span class="n">1</span></a>
+            <a class="nav-item" href="#"><span class="st g"></span><span>组内均值</span><span class="n">1</span></a>
+            <a class="nav-item" href="#"><span class="st e"></span><span>环境吞吐</span><span class="n">0</span></a>
+          </div>
+          <div class="nav-group">
+            <div class="nav-group-h">章节</div>
+            <a class="nav-item" href="#"><span class="st"></span><span>第 1 章 · 好是区域</span><span class="n">9</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>第 2 章 · 三条路子</span><span class="n">6</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>第 3 章 · 决策问题</span><span class="n">5</span></a>
+            <a class="nav-item" href="#"><span class="st"></span><span>第 4 章 · 策略梯度</span><span class="n">7</span></a>
+          </div>
+        </div>
+        <div class="nav-foot">
+          <a href="#"><svg class="ico ico-sm"><use href="icons.svg#i-sparkle"/></svg>待整理</a>
+          <a href="#"><span class="badge">12</span></a>
+        </div>
+      </aside>
+
+      <!-- 中：文章 -->
+      <div class="wiki-doc scroll">
+        <article class="wiki-paper">
+          <div class="w-kicker">CONCEPT · 第 4–5 章 <span style="color:var(--muted)">·</span> 由 9 个正文块 + 4 条边注整理</div>
+          <h1 class="w-title">策略梯度</h1>
+          <div class="w-title-en">POLICY GRADIENT / REINFORCE</div>
+          <div class="w-status">
+            <span class="ok"><svg class="ico" style="width:11px;height:11px"><use href="icons.svg#i-check"/></svg>已确认</span>
+            <span class="sep">·</span><span>4 处证据</span><span class="sep">·</span><span>2 条边注</span><span class="sep">·</span><span>上次回顾 12 月 13 日</span>
+          </div>
+
+          <div class="patch-banner">
+            <div class="patch-ico"><svg class="ico" style="width:14px;height:14px"><use href="icons.svg#i-sparkle"/></svg></div>
+            <div>
+              <div class="patch-title">AI 想把你 12 月 12 日的边注并进「我的理解」</div>
+              <div class="patch-sub">依据：§4.2.1 的推导 + 你当天的边注「baseline 像一把尺子」。</div>
+            </div>
+            <div class="patch-acts">
+              <button class="btn">查看差异</button>
+              <button class="btn accept">接受</button>
+              <button class="btn btn-ghost">忽略</button>
+            </div>
+          </div>
+
+          <div class="auto-line"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-check"/></svg><span>今天自动整理：3 处证据、1 条学习轨迹</span><a href="#">查看并撤销</a></div>
+
+          <p class="w-lead">策略梯度把「<b>不可导的采样</b>」变成「<b>可导的 log 概率</b>」：用奖励或优势给 log 概率加权，从而估计目标函数的梯度。它不要求奖励可导，只要求能算出「这个动作在当前位置的概率」。</p>
+
+          <h2><span class="n">01</span>它解决什么问题</h2>
+          <p>监督学习有标签，可以直接反传；RL 只有奖励，而奖励是环境给的、不可导的。<span class="cite">§4.1</span> 如果直接对「采样」求导，梯度会断在采样这一步。策略梯度的做法是：把期望写成对策略的积分，再对 <span class="mono" style="font-size:11.5px">log πθ</span> 求导，让梯度重新连回参数。<span class="cite">§4.2</span></p>
+
+          <h2><span class="n">02</span>关键式子</h2>
+          <div class="w-formula">
+            ∇<sub>θ</sub> J(θ) = 𝔼<sub>τ∼π<sub>θ</sub></sub>[ Σ<sub>t</sub> ∇<sub>θ</sub> log π<sub>θ</sub>(a<sub>t</sub> | s<sub>t</sub>) · A<sub>t</sub> ]
+          </div>
+          <ul class="w-list">
+            <li><b>log 技巧</b>：∇π = π ∇log π，把「概率的梯度」变成「log 概率的梯度」。</li>
+            <li><b>采样与参数解耦</b>：期望里的梯度只作用在 log π 上，采样本身不用求导。</li>
+            <li><b>优势</b>：用 A 代替回报，减方差但不改期望；baseline 是同一个道理。</li>
+          </ul>
+
+          <h2><span class="n">03</span>我的理解</h2>
+          <div class="my-understanding">
+            <div class="mu">策略梯度不是对奖励求导，是对「产生这个动作的概率」求导。奖励只是权重，告诉这个方向该放大多少。
+              <div class="mu-meta"><span class="tag">我的边注</span><span>·</span><span>12 月 12 日</span><span>·</span><span>§4.2.1</span></div>
+            </div>
+            <div class="mu">baseline 像一把尺子：它不改变平均值，只改变每次测量的刻度。
+              <div class="mu-meta"><span class="tag">我的边注</span><span>·</span><span>12 月 13 日</span><span>·</span><span>§4.2.3</span></div>
+            </div>
+            <a class="mu-add" href="reader.html?state=note"><svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-plus"/></svg>从边注再挑一句</a>
+          </div>
+
+          <h2><span class="n">04</span>与其它概念</h2>
+          <div class="rel-chips">
+            <a class="rel" href="#">优势函数 <span class="n">前提</span></a>
+            <a class="rel" href="#">PPO clip <span class="n">修正</span></a>
+            <a class="rel" href="#">重要性采样 <span class="n">工具</span></a>
+            <a class="rel" href="#">REINFORCE <span class="n">特例</span></a>
+            <a class="rel" href="#">DPO <span class="n">对比</span></a>
+          </div>
+
+          <h2><span class="n">05</span>还没想通</h2>
+          <div class="open-q">
+            <div class="oq-label">来自你的边注 · 12 月 13 日</div>
+            <div class="oq-text">为什么 baseline 不改变期望，但能降方差？数学上要看到哪一步才知道它是无偏的？</div>
+            <div class="oq-act"><a href="reader.html?state=ask">去问这一条 →</a><a href="#">标记已解决</a></div>
+          </div>
+
+          <h2><span class="n">06</span>学习轨迹</h2>
+          <div class="timeline">
+            <div class="tl-step on"><span class="dotm"></span><div class="tl-date">12/10</div><div class="tl-text">首次阅读<br>§4.2</div></div>
+            <div class="tl-step on"><span class="dotm"></span><div class="tl-date">12/12</div><div class="tl-text">2 条边注<br>baseline / 方差</div></div>
+            <div class="tl-step on"><span class="dotm"></span><div class="tl-date">12/13</div><div class="tl-text">回顾 1 次<br>「说清了」</div></div>
+            <div class="tl-step"><span class="dotm"></span><div class="tl-date">今天</div><div class="tl-text">AI 提议<br>并入边注</div></div>
+          </div>
+
+          <div class="w-foot">
+            <svg class="ico" style="width:12px;height:12px"><use href="icons.svg#i-lock"/></svg>
+            <span>课程性断言都能点回正文；「我的理解」只来自你的边注，AI 不能覆盖。</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- 右：证据 / 建议 / 版本 -->
+      <aside class="wiki-side" aria-label="证据与整理建议">
+        <div class="side-scroll">
+          <div class="side-h"><span>证据</span><span class="n">4</span></div>
+          <a class="ev-card" href="reader.html">
+            <div class="ev-meta"><span class="tag">§4.2.1</span><span>·</span><span>正文</span></div>
+            <q>对 log 概率求导，把采样这一步的梯度接回参数。</q>
+          </a>
+          <a class="ev-card" href="reader.html">
+            <div class="ev-meta"><span class="tag">§4.2.3</span><span>·</span><span>正文</span></div>
+            <q>baseline 不改变期望，只降低方差；A = R − b。</q>
+          </a>
+          <a class="ev-card" href="reader.html">
+            <div class="ev-meta"><span class="tag">§4.4</span><span>·</span><span>推导</span></div>
+            <q>策略梯度定理：∇J = E[∇log π · A]。</q>
+          </a>
+          <a class="ev-card" href="reader.html">
+            <div class="ev-meta"><span class="tag">§5.2</span><span>·</span><span>对照</span></div>
+            <q>PPO 在策略梯度外套了一层 clip，限制步长。</q>
+          </a>
+
+          <div class="side-h" style="margin-top:16px"><span>整理建议</span><span class="n">2</span></div>
+          <div class="lint">
+            <div class="lt">合并重复页：PG → 策略梯度</div>
+            <div class="ls">两个页面共享 3 条证据，别名重叠。</div>
+            <div class="la"><button class="yes">合并</button><button>保留</button><button>忽略</button></div>
+          </div>
+          <div class="lint">
+            <div class="lt">补一节：与 DPO 的关系</div>
+            <div class="ls">你在第 2 章记过「都在绕开显式 RM」，但本页没有链接。</div>
+            <div class="la"><button class="yes">添加</button><button>忽略</button></div>
+          </div>
+
+          <div class="side-h" style="margin-top:16px"><span>版本</span><span class="n">v3</span></div>
+          <div class="ver"><span class="v">v3</span><div><b>今天 12:04 · AI 提议待确认</b><span>并入 2 条边注到「我的理解」</span></div></div>
+          <div class="ver"><span class="v">v2</span><div><b>12 月 13 日 · 你编辑</b><span>补了「还没想通」一节</span></div></div>
+          <div class="ver"><span class="v">v1</span><div><b>12 月 10 日 · 首次生成</b><span>来自 §4.2 的 3 个块</span></div></div>
+        </div>
+        <div class="side-foot">
+          <svg class="ico" style="width:12px;height:12px;flex:0 0 12px"><use href="icons.svg#i-lock"/></svg>
+          <span>AI 只提建议；接受后才写进页面，旧版本可回滚。</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>
