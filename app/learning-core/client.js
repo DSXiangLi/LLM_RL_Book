@@ -15,6 +15,47 @@ window.__ModuleLoader__.load({
       { id: 'love', label: '冒出了爱心' },
     ]
 
+    const LAST_CHAPTER_KEY = 'rlw:last-chapter'
+    const READ_POS_PREFIX = 'rlw:read-pos:'
+
+    function readStored(key) {
+      try { return window.localStorage.getItem(key) } catch { return null }
+    }
+
+    function writeStored(key, value) {
+      try { window.localStorage.setItem(key, value) } catch { /* localStorage 不可用时静默退回 */ }
+    }
+
+    function getLastChapterId() {
+      return readStored(LAST_CHAPTER_KEY) || ''
+    }
+
+    function rememberChapter(chapterId) {
+      if (chapterId) writeStored(LAST_CHAPTER_KEY, chapterId)
+    }
+
+    function readSavedPosition(chapterId) {
+      if (!chapterId) return null
+      try {
+        const raw = readStored(`${READ_POS_PREFIX}${chapterId}`)
+        if (!raw) return null
+        const parsed = JSON.parse(raw)
+        const top = Number(parsed?.top)
+        const percent = Number(parsed?.percent)
+        if (!Number.isFinite(top) || !Number.isFinite(percent)) return null
+        return { top: Math.max(0, top), percent: Math.max(0, Math.min(100, percent)) }
+      } catch { return null }
+    }
+
+    function savePosition(chapterId, top, percent) {
+      if (!chapterId) return
+      writeStored(`${READ_POS_PREFIX}${chapterId}`, JSON.stringify({
+        top: Math.max(0, Number(top) || 0),
+        percent: Math.max(0, Math.min(100, Number(percent) || 0)),
+        at: Date.now(),
+      }))
+    }
+
     const ICON_SHAPES = {
       book: [
         ['path', { d: 'M5 4h9l4 4v12H5z', strokeLinejoin: 'round' }],
@@ -308,6 +349,8 @@ window.__ModuleLoader__.load({
       const [referenceSheet, setReferenceSheet] = React.useState(null)
       const [readerProgress, setReaderProgress] = React.useState(0)
       const [blockMenu, setBlockMenu] = React.useState(null)
+      const [lastChapterId, setLastChapterId] = React.useState(() => getLastChapterId())
+      const pendingScrollRef = React.useRef(null)
       const readProgressRef = React.useRef({ chapterId: '', percent: 0, lastMilestone: 0 })
       const petBusyRef = React.useRef(false)
       const petQuestionPendingRef = React.useRef(false)
@@ -387,8 +430,14 @@ window.__ModuleLoader__.load({
         if (switched) {
           const scroller = articleRef.current?.closest('.rlw-main')
           if (scroller) scroller.scrollTop = 0
-          readProgressRef.current = { chapterId: id, percent: 0, lastMilestone: 0 }
-          setReaderProgress(0)
+          const saved = readSavedPosition(id)
+          readProgressRef.current = {
+            chapterId: id,
+            percent: saved?.percent || 0,
+            lastMilestone: saved?.percent || 0,
+          }
+          setReaderProgress(Math.round(saved?.percent || 0))
+          pendingScrollRef.current = { chapterId: id, top: saved?.top || 0 }
           setPetAutoQuestion(null)
           petQueuedQuestionRef.current = null
           petRequestSeqRef.current += 1
@@ -411,6 +460,8 @@ window.__ModuleLoader__.load({
             editedAt: data.editedAt || null,
           })
           setChapterNotes(data.notes || [])
+          rememberChapter(id)
+          setLastChapterId(id)
           setChapters((prev) => prev.map((item) => item.id === id ? { ...item, notes: (data.notes || []).length } : item))
           setChapterEditing(false)
           editDirtyRef.current = false
@@ -655,7 +706,7 @@ window.__ModuleLoader__.load({
       }
 
       function continueReading() {
-        const next = chapters.find((item) => !item.read) || chapters.find((item) => item.id === chapterId) || chapters[0]
+        const next = nextChapter
         if (!next) return
         if (!canLeaveEdit(next.id)) return
         setChapterId(next.id)
@@ -1080,11 +1131,22 @@ window.__ModuleLoader__.load({
       }, [mode, chapter?.id, chapterNotes, htmlNonce, chapterEditing, panelWidth])
 
       React.useEffect(() => {
+        if (mode !== 'reader' || !chapter) return
+        const pending = pendingScrollRef.current
+        if (!pending || pending.chapterId !== chapter.id) return
+        const scroller = articleRef.current?.closest('.rlw-main')
+        if (!scroller) return
+        pendingScrollRef.current = null
+        scroller.scrollTop = Math.max(0, Math.min(pending.top, Math.max(0, scroller.scrollHeight - scroller.clientHeight)))
+      }, [mode, chapter?.id])
+
+      React.useEffect(() => {
         if (mode !== 'reader' || !chapter || !articleRef.current) return
         const root = articleRef.current
         const scroller = root.closest('.rlw-main')
         if (!scroller) return
         let frame = 0
+        let lastSavedAt = 0
         const read = () => {
           if (currentChapterIdRef.current !== chapter.id) return
           const max = scroller.scrollHeight - scroller.clientHeight
@@ -1096,6 +1158,11 @@ window.__ModuleLoader__.load({
             readProgressRef.current = { chapterId: chapter.id, percent, lastMilestone: 0 }
           } else {
             state.percent = percent
+          }
+          const now = Date.now()
+          if (now - lastSavedAt >= 400) {
+            lastSavedAt = now
+            savePosition(chapter.id, scroller.scrollTop, percent)
           }
         }
         const schedule = () => {
@@ -1113,6 +1180,7 @@ window.__ModuleLoader__.load({
           scroller.removeEventListener('scroll', schedule)
           observer.disconnect()
           window.removeEventListener('resize', schedule)
+          savePosition(chapter.id, scroller.scrollTop, readProgressRef.current.percent || 0)
         }
       }, [mode, chapter?.id, htmlNonce])
 
@@ -1475,7 +1543,10 @@ window.__ModuleLoader__.load({
       const coinsLit = chapterCoins.reduce((sum, item) => sum + item.lights.filter(Boolean).length, 0)
       const currentChapterMeta = chapters.find((item) => item.id === chapter?.id)
       const chapterRead = Boolean(currentChapterMeta?.read)
-      const nextChapter = chapters.find((item) => !item.read) || chapters.find((item) => item.id === chapterId) || chapters[0] || null
+      const rememberedChapter = chapters.find((item) => item.id === lastChapterId) || null
+      const nextChapter = (rememberedChapter && !rememberedChapter.read)
+        ? rememberedChapter
+        : chapters.find((item) => !item.read) || rememberedChapter || chapters.find((item) => item.id === chapterId) || chapters[0] || null
       const ticketChapter = nextChapter
       const ticketIndex = ticketChapter ? chapters.findIndex((item) => item.id === ticketChapter.id) : -1
       const mapCompact = panelWidth > 0 && panelWidth < 940
