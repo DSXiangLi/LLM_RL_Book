@@ -305,6 +305,8 @@ window.__ModuleLoader__.load({
       const [petSaving, setPetSaving] = React.useState(false)
       const [petAnim, setPetAnim] = React.useState('')
       const [petAnimNonce, setPetAnimNonce] = React.useState(0)
+      const [petQuip, setPetQuip] = React.useState('')
+      const [petQuipNonce, setPetQuipNonce] = React.useState(0)
       const petAnimRef = React.useRef(-1)
       const rootRef = React.useRef(null)
       const articleRef = React.useRef(null)
@@ -500,6 +502,7 @@ window.__ModuleLoader__.load({
           setChapters((prev) => prev.map((item) => item.id === chapter.id ? { ...item, read: true } : item))
           setJustFinishedChapter(chapter.id)
           setNotice('这一章，收下了。')
+          petReact('love', '这一章，收下啦。')
           await refresh()
         } catch (e) {
           setError(e.message)
@@ -528,6 +531,7 @@ window.__ModuleLoader__.load({
           setNoteBody('')
           setNoteSection('')
           setNotice('边注已保存')
+          petReact('wiggle', '又长出一条边注。')
           await openChapter(chapter.id)
           await refresh()
         } catch (e) {
@@ -549,6 +553,7 @@ window.__ModuleLoader__.load({
           })
           setIngestResult(`已整理：${data.pages.length} 页 Wiki，${data.reviewIds.length} 张回顾卡`)
           setNotice(`本章已整理：${data.pages.length} 页 / ${data.reviewIds.length} 张卡`)
+          petReact('spin', '整理好了，我把它们收进 Wiki。')
           await refresh()
           setMode('wiki')
           if (data.pages && data.pages[0]) setSlug(data.pages[0])
@@ -651,6 +656,7 @@ window.__ModuleLoader__.load({
           })
           setSelection(null)
           setNotice('边注已收进页边')
+          petReact('jump', '这一句，我替你收好了。')
           await openChapter(chapter.id)
           await refresh()
         } catch (e) {
@@ -699,6 +705,7 @@ window.__ModuleLoader__.load({
           })
           setSelection(null)
           setNotice('问答已存为页边注')
+          petReact('pop', '问答也收进页边了。')
           await openChapter(chapter.id)
           await refresh()
         } catch (e) {
@@ -814,6 +821,17 @@ window.__ModuleLoader__.load({
         if (!petBubble) setPetBubble(true)
       }
 
+      function petReact(action, line) {
+        if (action) {
+          setPetAnim(action)
+          setPetAnimNonce((n) => n + 1)
+        }
+        if (line) {
+          setPetQuip(line)
+          setPetQuipNonce((n) => n + 1)
+        }
+      }
+
       function nextPetQuestion() {
         setPetAutoQuestion(null)
         setPetIdx((index) => (index + 1) % Math.max(1, petQuestions.length))
@@ -876,8 +894,7 @@ window.__ModuleLoader__.load({
           setPetAutoQuestion(null)
           setPetBubble(false)
           setNotice('这句话已经收进边注')
-          setPetAnim('love')
-          setPetAnimNonce((n) => n + 1)
+          petReact('love', '这句话，我记住了。')
           setPetIdx((index) => (index + 1) % Math.max(1, petQuestions.length))
           if (mode === 'reader' && chapterId === target.id) await openChapter(target.id)
           await refresh()
@@ -1330,6 +1347,12 @@ window.__ModuleLoader__.load({
         const timer = setTimeout(() => setPetAnim(''), 900)
         return () => clearTimeout(timer)
       }, [petAnim, petAnimNonce])
+
+      React.useEffect(() => {
+        if (!petQuip) return
+        const timer = setTimeout(() => setPetQuip(''), 3000)
+        return () => clearTimeout(timer)
+      }, [petQuip, petQuipNonce])
 
       React.useEffect(() => {
         if (!notice) return
@@ -2232,6 +2255,8 @@ window.__ModuleLoader__.load({
           saving: petSaving,
           anim: petAnim,
           nonce: petAnimNonce,
+          quip: petQuip,
+          quipNonce: petQuipNonce,
           animLabel: petAnimMeta ? petAnimMeta.label : '',
           onTap: petTap,
           onClose: closePet,
@@ -2493,6 +2518,7 @@ window.__ModuleLoader__.load({
       const question = props.question
       return h('div', { className: `rlw-pet ${open ? 'is-open' : ''}`, 'data-anim': props.anim || '' },
         h('span', { className: 'rlw-sr', role: 'status', 'aria-live': 'polite' }, props.animLabel ? `小梯${props.animLabel}` : ''),
+        !open && props.quip ? h('div', { className: 'rlw-pet-quip', key: props.quipNonce, 'aria-hidden': true }, props.quip) : null,
         h('span', { className: 'rlw-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, open && question?.text ? `小梯问：${question.text}` : ''),
         open ? h('section', { className: 'rlw-pet-bubble', role: 'dialog', 'aria-label': '小梯的提问' },
           h('button', { type: 'button', className: 'rlw-pet-close', onClick: props.onClose, 'aria-label': '关掉这个问题' }, h(Icon, { name: 'close', size: 14 })),
@@ -3118,6 +3144,7 @@ window.__ModuleLoader__.load({
         /* companion */
         .rlw-pet { position:absolute; right:22px; bottom:18px; z-index:55; display:flex; flex-direction:column; align-items:flex-end; pointer-events:none; }
         .rlw-pet > * { pointer-events:auto; }
+        .rlw-pet-quip { max-width:210px; margin-bottom:8px; padding:8px 10px; border:1.5px solid var(--ink); border-radius:14px 14px 4px 14px; background:var(--surface); color:var(--ink); font-size:10.5px; line-height:1.55; box-shadow:0 3px 0 rgba(30,44,35,.16); transform-origin:bottom right; pointer-events:none; animation:rlw-pet-quip-in .22s ease-out both; }
         .rlw-pet-button { position:relative; width:96px; height:100px; padding:0; border:0; background:none; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer; }
         .rlw-pet-figure { display:block; width:78px; height:78px; transform-origin:50% 92%; filter:drop-shadow(0 5px 0 rgba(30,44,35,.16)); animation:rlw-pet-idle 3.4s ease-in-out infinite; }
         .rlw-pet-figure.rlw-pet-jump { animation:rlw-pet-jump .68s cubic-bezier(.34,1.56,.64,1) both; }
@@ -3204,6 +3231,7 @@ window.__ModuleLoader__.load({
         @keyframes rlw-toast-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
         @keyframes rlw-bubble-in { from { opacity:0; transform:translateY(8px) scale(.94); } to { opacity:1; transform:translateY(0) scale(1); } }
         @keyframes rlw-modal-in { from { opacity:0; transform:translateY(8px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes rlw-pet-quip-in { from { opacity:0; transform:translateY(6px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
         @keyframes rlw-burst { 0% { opacity:0; transform:translate(0,0) scale(.4); } 25% { opacity:1; } 100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(1); } }
         @keyframes rlw-pet-idle { 0%, 100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-3px) rotate(-1deg); } }
         @keyframes rlw-pet-jump { 0% { transform:translateY(0) scale(1); } 20% { transform:translateY(-18px) scale(.98,1.03); } 45% { transform:translateY(-27px) scale(1.03,.97); } 68% { transform:translateY(-8px) scale(1.01,.99); } 84% { transform:translateY(2px) scale(.98,1.02); } 100% { transform:translateY(0) scale(1); } }
