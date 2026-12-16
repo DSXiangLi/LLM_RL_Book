@@ -23,6 +23,8 @@ test('chapters are bundled and readable', async () => {
     assert.equal(list.chapters.length >= 2, true)
     const chapter = await service.readChapter('ch01')
     assert.match(chapter.chapter.title, /第 1 章/)
+    assert.equal(chapter.chapter.sections > 0, true)
+    assert.equal(list.chapters.find((item) => item.id === 'ch01').sections > 0, true)
     assert.match(chapter.markdown, /SFT/)
     assert.match(chapter.html, /<math/)
     const opened = await service.listChapters()

@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url'
 import { WikiStore } from './wiki-store.mjs'
 import { ReviewStore, validateItem } from './review-store.mjs'
 
+function countSections(html) {
+  return (String(html || '').match(/<h2[\s>]/gi) || []).length
+}
+
 export class LearningService {
   /**
    * @param {{root?:string, topic?:string, now?:() => Date}} [options]
@@ -157,15 +161,20 @@ export class LearningService {
   async listChapters() {
     await this.init()
     const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
-    return {
-      ok: true,
-      chapters: index.map((chapter) => ({
+    const chapters = []
+    for (const chapter of index) {
+      const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
+      let html = ''
+      try { html = await readFile(path.join(this.contentDir, htmlFile), 'utf8') } catch { /* 没有 HTML 时保留 0 节 */ }
+      chapters.push({
         ...chapter,
+        sections: countSections(html),
         notes: this.review.listNotes(chapter.id).length,
         edited: Boolean(this.review.getChapterEdit(chapter.id)),
         read: Boolean(this.review.getChapterRead(chapter.id)),
-      })),
+      })
     }
+    return { ok: true, chapters }
   }
 
   async readChapter(id) {
@@ -180,7 +189,7 @@ export class LearningService {
     const edit = this.review.getChapterEdit(id)
     return {
       ok: true,
-      chapter,
+      chapter: { ...chapter, sections: countSections(html) },
       markdown,
       html: edit ? edit.html : html,
       canonicalHtml: html,
