@@ -350,6 +350,7 @@ window.__ModuleLoader__.load({
       const [readerProgress, setReaderProgress] = React.useState(0)
       const [blockMenu, setBlockMenu] = React.useState(null)
       const [lastChapterId, setLastChapterId] = React.useState(() => getLastChapterId())
+      const [justFinishedChapter, setJustFinishedChapter] = React.useState('')
       const pendingScrollRef = React.useRef(null)
       const readProgressRef = React.useRef({ chapterId: '', percent: 0, lastMilestone: 0 })
       const petBusyRef = React.useRef(false)
@@ -497,6 +498,7 @@ window.__ModuleLoader__.load({
             body: JSON.stringify({ chapterId: chapter.id }),
           })
           setChapters((prev) => prev.map((item) => item.id === chapter.id ? { ...item, read: true } : item))
+          setJustFinishedChapter(chapter.id)
           setNotice('这一章，收下了。')
           await refresh()
         } catch (e) {
@@ -1335,6 +1337,12 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [notice])
 
+      React.useEffect(() => {
+        if (!justFinishedChapter) return
+        const timer = setTimeout(() => setJustFinishedChapter(''), 1800)
+        return () => clearTimeout(timer)
+      }, [justFinishedChapter])
+
       async function save() {
         if (!page) return
         setLoading(true)
@@ -1543,6 +1551,11 @@ window.__ModuleLoader__.load({
       const coinsLit = chapterCoins.reduce((sum, item) => sum + item.lights.filter(Boolean).length, 0)
       const currentChapterMeta = chapters.find((item) => item.id === chapter?.id)
       const chapterRead = Boolean(currentChapterMeta?.read)
+      const chapterPageCount = chapter ? (pagesByChapter[chapter.id] || 0) : 0
+      const chapterOrder = chapter ? chapters.findIndex((item) => item.id === chapter.id) : -1
+      const nextChapterForEnd = chapter
+        ? (chapters.slice(chapterOrder + 1).find((item) => !item.read) || chapters.find((item) => !item.read) || null)
+        : null
       const rememberedChapter = chapters.find((item) => item.id === lastChapterId) || null
       const nextChapter = (rememberedChapter && !rememberedChapter.read)
         ? rememberedChapter
@@ -2053,22 +2066,46 @@ window.__ModuleLoader__.load({
                         : chapterNotes.map(renderNoteCard),
                     ),
                     !chapterEditing ? h('section', {
-                      className: `rlw-finish${chapterRead ? ' is-done' : ''}`,
+                      className: `rlw-finish${chapterRead ? ' is-done' : ''}${justFinishedChapter === chapter.id ? ' is-fresh' : ''}`,
                       'aria-label': '章节收尾',
                     },
+                      h('div', { className: `rlw-finish-stamp${chapterRead ? ' is-stamped' : ''}`, 'aria-hidden': true },
+                        h(CoinIcon, { lit: chapterRead, size: 34 }),
+                        h('span', null, chapterRead ? '已收下' : '待盖章'),
+                      ),
                       h('div', { className: 'rlw-finish-copy' },
                         h('span', { className: 'rlw-kicker' }, chapterRead ? '本章已收下' : '章节收尾'),
                         h('h2', null, chapterRead ? '这一章，收下了。' : '读到这里，把这一章收下。'),
-                        h('p', null, chapterRead ? '金币已经落在你的地图上。' : '读完再点一下；金币只认走到这里的人。'),
+                        h('p', null, chapterRead
+                          ? `你留下了 ${chapterNotes.length} 条边注${chapterPageCount ? `、${chapterPageCount} 页 Wiki` : ''}。`
+                          : '读完再点一下；金币只认走到这里的人。'),
+                        chapterRead
+                          ? h('div', { className: 'rlw-finish-actions' },
+                              nextChapterForEnd
+                                ? h('button', {
+                                    type: 'button',
+                                    className: 'rlw-btn primary',
+                                    onClick: () => pickChapter(nextChapterForEnd.id),
+                                  }, h(Icon, { name: 'arrow', size: 15 }), `下一站：${chapterShortTitle(nextChapterForEnd.title)}`)
+                                : h('button', {
+                                    type: 'button',
+                                    className: 'rlw-btn primary',
+                                    onClick: () => setMode('tree'),
+                                  }, h(Icon, { name: 'tree', size: 15 }), '整条路线走完了，看看知识树'),
+                              chapterPageCount
+                                ? h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('wiki') }, '打开 Wiki')
+                                : h('button', { type: 'button', className: 'rlw-btn', onClick: ingestChapter, disabled: ingesting }, ingesting ? 'AI 整理中…' : '整理本章'),
+                            )
+                          : h('div', { className: 'rlw-finish-actions' },
+                              h('button', {
+                                type: 'button',
+                                className: 'rlw-btn primary',
+                                onClick: finishChapter,
+                                disabled: loading,
+                              }, '读完了，收下这一章'),
+                              h('span', { className: 'rlw-finish-note' }, '一小节一小节来，也算数。'),
+                            ),
                       ),
-                      chapterRead
-                        ? h('span', { className: 'rlw-finish-badge' }, h(Icon, { name: 'check', size: 15 }), '已收下')
-                        : h('button', {
-                            type: 'button',
-                            className: 'rlw-btn primary',
-                            onClick: finishChapter,
-                            disabled: loading,
-                          }, '读完了，收下这一章'),
                     ) : null,
                   ),
                   h('aside', { className: 'rlw-margin', ref: marginRef, 'aria-label': '页边批注' },
@@ -2918,13 +2955,18 @@ window.__ModuleLoader__.load({
         .rlw-note-delete { width:22px; height:22px; display:grid; place-items:center; padding:0; border:0; border-radius:7px; background:none; color:#9c8b72; cursor:pointer; }
         .rlw-note-delete:hover { background:var(--peach-soft); color:#9c3f2d; }
         .rlw-note-card.is-pulse { animation:rlw-note-pulse .5s ease-out; }
-        .rlw-finish { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:28px 0 8px; padding:18px 20px; border:1.5px solid var(--ink); border-radius:20px; background:#fff8e4; box-shadow:0 4px 0 rgba(30,44,35,.16); }
+        .rlw-finish { display:flex; align-items:flex-start; gap:16px; margin:28px 0 8px; padding:18px 20px; border:1.5px solid var(--ink); border-radius:20px; background:#fff8e4; box-shadow:0 4px 0 rgba(30,44,35,.16); }
         .rlw-finish.is-done { background:var(--green-soft); border-color:#7eb58c; box-shadow:0 4px 0 rgba(30,44,35,.12); }
-        .rlw-finish-copy { min-width:0; }
+        .rlw-finish-stamp { width:66px; height:66px; flex:0 0 66px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:1.5px dashed #c6a356; border-radius:50%; color:#87651f; font-size:9px; font-weight:600; letter-spacing:.04em; transform:rotate(-4deg); background:rgba(255,253,247,.55); }
+        .rlw-finish-stamp.is-stamped { border-style:solid; border-color:#9fbf80; color:var(--green-deep); background:#fffdf7; }
+        .rlw-finish-copy { flex:1; min-width:0; }
         .rlw-finish-copy .rlw-kicker { margin-bottom:3px; }
         .rlw-finish h2 { margin:0 0 4px; font-family:var(--serif); font-size:19px; line-height:1.4; }
         .rlw-finish p { margin:0; font-size:11.5px; line-height:1.65; color:var(--muted); }
-        .rlw-finish-badge { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; padding:7px 11px; border:1px solid #9fc4a7; border-radius:999px; background:rgba(255,253,247,.72); color:var(--green-deep); font-size:11px; font-weight:600; }
+        .rlw-finish-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+        .rlw-finish-actions .rlw-btn.primary { max-width:100%; height:auto; min-height:32px; padding-top:6px; padding-bottom:6px; white-space:normal; text-align:left; line-height:1.4; }
+        .rlw-finish-note { font-size:10.5px; color:var(--muted); }
+        .rlw-finish.is-fresh .rlw-finish-stamp { animation:rlw-stamp-in .58s cubic-bezier(.34,1.56,.64,1) both; }
         .rlw-inline-notes { display:none; margin-top:38px; padding-top:24px; border-top:1px solid var(--line); }
         .rlw-inline-notes h2 { margin:0 0 12px; font-family:var(--serif); font-size:19px; }
         .rlw-inline-notes .rlw-note-card { position:relative; left:0; right:0; top:auto; margin-bottom:12px; }
@@ -3102,6 +3144,7 @@ window.__ModuleLoader__.load({
 
         @keyframes rlw-spin { to { transform:rotate(360deg); } }
         @keyframes rlw-hop { 0% { transform:translateY(0) scale(1); } 35% { transform:translateY(-16px) scale(1.03,.97); } 60% { transform:translateY(-5px) scale(.98,1.02); } 80% { transform:translateY(-2px) scale(1); } 100% { transform:translateY(0) scale(1); } }
+        @keyframes rlw-stamp-in { 0% { transform:scale(.45) rotate(-16deg); opacity:.2; } 65% { transform:scale(1.14) rotate(4deg); opacity:1; } 100% { transform:scale(1) rotate(-4deg); opacity:1; } }
         @keyframes rlw-coin-pop { 0% { transform:scale(.3) rotate(-18deg); opacity:0; } 65% { transform:scale(1.22) rotate(4deg); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
         @keyframes rlw-note-pulse { 0% { box-shadow:0 0 0 0 rgba(28,139,88,.35); } 100% { box-shadow:0 0 0 12px rgba(28,139,88,0); } }
         @keyframes rlw-pop-in { from { opacity:0; } to { opacity:1; } }
