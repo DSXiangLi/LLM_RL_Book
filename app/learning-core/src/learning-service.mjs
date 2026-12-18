@@ -3,6 +3,7 @@
  * No HTTP / no DSH imports so it stays unit-testable.
  */
 import path from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { WikiStore } from './wiki-store.mjs'
@@ -27,6 +28,7 @@ export class LearningService {
     })
     this.petEveryPercent = normalizePetStep(options.petEveryPercent)
     this.petContextPath = path.join(this.root, 'pet-context.md')
+    this.petQuizzes = new Map()
     this.#ready = false
   }
 
@@ -40,6 +42,13 @@ export class LearningService {
       await writeFile(this.petContextPath, PET_CONTEXT_DEFAULT, { encoding: 'utf8', flag: 'wx' })
     } catch (error) {
       if (error?.code !== 'EEXIST') throw error
+      // 旧版默认稿只会问开放题；用户没改过时，升级成新的出题说明。
+      try {
+        const existing = await readFile(this.petContextPath, 'utf8')
+        if (normalizePetContextText(existing) === normalizePetContextText(LEGACY_PET_CONTEXT_DEFAULT)) {
+          await writeFile(this.petContextPath, PET_CONTEXT_DEFAULT, 'utf8')
+        }
+      } catch { /* 读不到就保持原样，下次再试 */ }
     }
     this.#ready = true
     return this
@@ -86,12 +95,21 @@ export class LearningService {
   }
 
   /**
-   * 用「已读上文」生成一个问题。llm(prompt, system) 由 Host 注入，服务本身可单测。
+   * 兼容旧调用：出题并顺带返回题干。新流程请用 petQuiz。
    */
   async petQuestion(input, llm) {
+    const result = await this.petQuiz(input, llm)
+    return { ...result, question: result.quiz.question }
+  }
+
+  /**
+   * 用「已读上文」出一道单选或判断题。答案与解析先留在服务端，判卷时才返回。
+   * llm(prompt, system) 由 Host 注入，服务本身可单测。
+   */
+  async petQuiz(input, llm) {
     await this.init()
     if (typeof llm !== 'function') {
-      const error = new Error('当前 Host 没有可用的 LLM；小梯暂时不能提问')
+      const error = new Error('当前 Host 没有可用的 LLM；小梯暂时不能出题')
       error.code = 'llm-unavailable'
       throw error
     }
@@ -100,23 +118,120 @@ export class LearningService {
     const chapter = await this.readChapter(chapterId)
     const percent = clampPercent(input?.percent)
     const readText = String(input?.readText || '').trim().slice(-PET_READ_LIMIT)
-    if (!readText) throw new Error('还没有可用的已读上文')
+    const contextText = readText || String(chapter.markdown || '').trim().slice(0, PET_READ_LIMIT)
+    if (!contextText) throw new Error('还没有可用的阅读内容')
     const context = (await this.petContext()).slice(0, 12_000)
-    const prompt = buildPetQuestionPrompt({
+    const prompt = buildPetQuizPrompt({
       chapterId,
       chapterTitle: chapter.chapter.title,
       percent,
-      readText,
+      readText: contextText,
     })
-    const raw = await llm(prompt, context)
-    const question = cleanPetQuestion(raw)
-    if (!question) throw new Error('模型没有给出问题')
-    return {
-      ok: true,
-      question,
+    let quiz
+    try {
+      quiz = parsePetQuiz(await llm(prompt, context))
+    } catch (firstError) {
+      const retryPrompt = `${prompt}
+
+上一次输出无法使用（${firstError.message || firstError}）。请严格按上面的 JSON 格式重新出一道题，只输出 JSON。`
+      quiz = parsePetQuiz(await llm(retryPrompt, context))
+    }
+    const id = randomUUID()
+    const record = {
+      id,
+      ...quiz,
       progress: percent,
       chapterId,
       chapterTitle: chapter.chapter.title,
+      createdAt: Date.now(),
+    }
+    this.petQuizzes.set(id, record)
+    this.prunePetQuizzes()
+    return {
+      ok: true,
+      quiz: publicPetQuiz(record),
+      progress: percent,
+      chapterId,
+      chapterTitle: chapter.chapter.title,
+    }
+  }
+
+  /**
+   * 判一道选择题。判卷只回一句短评；答错才附上正确答案与解析。
+   */
+  async petJudge(input) {
+    this.prunePetQuizzes()
+    const quizId = String(input?.quizId || '').trim()
+    if (!quizId) throw new Error('缺少 quizId')
+    const record = this.petQuizzes.get(quizId)
+    if (!record) {
+      const error = new Error('这道题已经过期了，让小梯再出一道')
+      error.code = 'quiz-not-found'
+      error.status = 404
+      throw error
+    }
+    const picked = normalizePetPick(record, input?.answer)
+    if (!picked) {
+      const error = new Error('请选择一个选项')
+      error.status = 400
+      throw error
+    }
+    if (picked === record.answer) {
+      return { ok: true, correct: true, verdict: '对了。', picked }
+    }
+    const answerText = optionText(record, record.answer)
+    return {
+      ok: true,
+      correct: false,
+      verdict: '还差一点。',
+      picked,
+      answer: record.answer,
+      answerText,
+      answerLabel: record.type === 'tf' ? answerText : `${record.answer}. ${answerText}`,
+      explanation: record.explanation,
+    }
+  }
+
+  /**
+   * 反向交互：用户提问，交给 Host 注入的 LLM 推理后回答。
+   */
+  async petAsk(input, llm) {
+    await this.init()
+    if (typeof llm !== 'function') {
+      const error = new Error('当前 Host 没有可用的 LLM；小梯暂时不能回答')
+      error.code = 'llm-unavailable'
+      throw error
+    }
+    const chapterId = String(input?.chapterId || '').trim()
+    if (!chapterId) throw new Error('缺少章节')
+    const question = String(input?.question || '').trim().slice(0, 1200)
+    if (!question) throw new Error('想问什么？')
+    const chapter = await this.readChapter(chapterId)
+    const percent = clampPercent(input?.percent)
+    const readText = String(input?.readText || '').trim().slice(-PET_ASK_READ_LIMIT)
+    const contextText = readText || String(chapter.markdown || '').trim().slice(0, PET_ASK_READ_LIMIT)
+    if (!contextText) throw new Error('还没有可用的阅读内容')
+    const history = normalizePetHistory(input?.history)
+    const prompt = buildPetAskPrompt({
+      chapterId,
+      chapterTitle: chapter.chapter.title,
+      percent,
+      readText: contextText,
+      history,
+      question,
+    })
+    const answer = cleanPetAnswer(await llm(prompt, PET_ASK_SYSTEM))
+    if (!answer) throw new Error('小梯这次没有说话')
+    return { ok: true, answer, chapterId, chapterTitle: chapter.chapter.title }
+  }
+
+  prunePetQuizzes(now = Date.now()) {
+    for (const [id, record] of this.petQuizzes) {
+      if (now - record.createdAt > PET_QUIZ_TTL_MS) this.petQuizzes.delete(id)
+    }
+    while (this.petQuizzes.size > PET_QUIZ_MAX) {
+      const first = this.petQuizzes.keys().next().value
+      this.petQuizzes.delete(first)
     }
   }
 
@@ -373,6 +488,7 @@ export class LearningService {
   }
 
   close() {
+    this.petQuizzes.clear()
     try { this.review.close() } catch { /* already closed */ }
   }
 }
@@ -386,12 +502,26 @@ function sanitizeEditedHtml(html) {
 }
 
 const PET_READ_LIMIT = 3200
+const PET_ASK_READ_LIMIT = 4800
+const PET_QUIZ_TTL_MS = 45 * 60 * 1000
+const PET_QUIZ_MAX = 80
 
 /**
  * 写入 ~/.dsh/learning/pet-context.md 的默认稿。
- * 它只是一个初始值：Host 每次提问都重新读文件，用户可以直接改这个文件。
+ * 它只是一个初始值：Host 每次出题都重新读文件，用户可以直接改这个文件。
  */
-const PET_CONTEXT_DEFAULT = `你是「小梯」，陪用户学 LLM 强化学习的一只橘色小动物。你的任务只有一个：根据用户刚刚读完的上文，提一个短小、具体、能让他停一下想一想的问题。
+const PET_CONTEXT_DEFAULT = `你是「小梯」，陪用户学 LLM 强化学习的一只橘色小动物。你会根据用户刚读过的内容，出一道单选题或判断题，考他有没有真正理解原理、能不能把原理用到一个新情形里。
+
+出题规则：
+- 只使用「已读上文」里的内容，不提前问后文，不引入外部知识。
+- 考原理、成立条件、反例和迁移应用：优先问「为什么这样做」「换一个条件会怎样」「两种做法的关键差别」「哪种情形会失效」，不出只靠背数字或抄公式的题。
+- 单选题 3–4 个选项，只有一个正确；干扰项要像样，但能被原文和原理排除。判断题要针对一个常见误解。
+- 不考页码、人名、精确数字、缩写拼写这类细节。
+- 用中文；公式用 Unicode，不用 LaTeX。
+- 按用户消息里的 JSON 格式输出，只输出题目，不要解释。`
+
+/** v1 的默认稿只会问开放题；没被用户改过时自动升级。 */
+const LEGACY_PET_CONTEXT_DEFAULT = `你是「小梯」，陪用户学 LLM 强化学习的一只橘色小动物。你的任务只有一个：根据用户刚刚读完的上文，提一个短小、具体、能让他停一下想一想的问题。
 
 规则：
 - 只使用「已读上文」里的内容，不提前问后文，不引入外部知识。
@@ -400,6 +530,10 @@ const PET_CONTEXT_DEFAULT = `你是「小梯」，陪用户学 LLM 强化学习�
 - 用中文，只输出问题本身，不超过 45 个字，不要加「问题：」前缀，不要解释。
 - 如果上文没有足够信息，问：「到这儿为止，你觉得最反直觉的一点是什么？」
 `
+
+function normalizePetContextText(value) {
+  return String(value || '').replace(/\r\n/g, '\n').trim()
+}
 
 function normalizePetStep(value) {
   const step = Number(value)
@@ -413,7 +547,7 @@ function clampPercent(value) {
   return Math.min(100, Math.max(0, Math.round(percent)))
 }
 
-function buildPetQuestionPrompt({ chapterId, chapterTitle, percent, readText }) {
+function buildPetQuizPrompt({ chapterId, chapterTitle, percent, readText }) {
   return `章节：${chapterId} · ${chapterTitle}
 用户阅读进度：${percent}%
 
@@ -422,23 +556,208 @@ function buildPetQuestionPrompt({ chapterId, chapterTitle, percent, readText }) 
 ${readText}
 """
 
-请只根据这段已读上文，向用户提一个问题。只输出问题本身。`
+请根据这段已读内容，出一道能检验「是否真正理解原理、能否用到新情形」的题：
+- 只出 1 题；类型二选一："single"（单选，3–4 个选项）或 "truefalse"（判断，对/错）。
+- 只考这段已读内容：不提前问后文，不引入外部知识。
+- 优先考原理、成立条件、反例、迁移应用；不要考页码、人名、精确数字、缩写这类记忆细节，也不要出「以上都对」。
+- 单选题只有一个正确选项，干扰项要像样但要能被原文和原理排除。
+- 题干要短、清楚；判断题针对一个常见误解。
+- 用中文；公式用 Unicode，不用 LaTeX。
+- 解析 1–2 句，说明正确选项为什么对，以及最常见的误解。
+
+只输出一个 JSON 对象，不要 Markdown，不要解释：
+{
+  "type": "single",
+  "question": "题干",
+  "options": ["选项一", "选项二", "选项三", "选项四"],
+  "answer": "B",
+  "explanation": "为什么 B 对，以及最容易错在哪里。"
 }
 
-/** 模型偶尔会加前缀、引号或 Markdown；这里只留下一个短问题。 */
-function cleanPetQuestion(raw) {
-  let text = String(raw || '').replace(/\r/g, '').trim()
-  text = text.replace(/^```[a-zA-Z]*\s*/, '').replace(/```$/, '').trim()
-  const firstLine = text.split('\n').map((line) => line.trim()).find(Boolean) || ''
-  text = firstLine
-    .replace(/^[-*•]\s+/, '')
-    .replace(/^(?:\d+[.、)]\s*)?/, '')
+判断题格式：
+{"type":"truefalse","question":"题干","answer":"对","explanation":"为什么对或错。"}`
+}
+
+const PET_ASK_SYSTEM = `你是「小梯」，陪用户学 LLM 强化学习的一只橘色小动物，也是严谨的学习伙伴。回答要有推理依据，直接、简洁、不绕弯。只基于给出的上下文和公认的 RL 原理说话；不确定或不在这章里的要明确说明。中文回答，不用 Markdown 标题或粗体，公式用 Unicode。`
+
+function buildPetAskPrompt({ chapterTitle, percent, readText, history, question }) {
+  const historyText = history.length
+    ? history.map((item) => `${item.role === 'user' ? '用户' : '小梯'}：${item.text}`).join('\n')
+    : '（还没有聊过）'
+  return `章节：${chapterTitle}
+用户阅读进度：${percent}%
+
+用户刚刚读到的上文（按阅读顺序，最后一段是当前位置）：
+"""
+${readText}
+"""
+
+之前的对话：
+${historyText}
+
+用户现在问：${question}
+
+请认真推理后回答：
+1. 先用 2–4 句直接回答问题；
+2. 如果答案依赖原文，补一句「依据：」并指出上文哪里支持；
+3. 如果上文没有直接讲到，先说「这段没直接讲」，再按 RL 原理给出简短推理，明确标出这是推理，不要编造原文；
+4. 如果用户的问题里有错误前提，先温和指出；
+5. 中文，600 字以内，纯文本，不要 Markdown 标题或粗体，公式用 Unicode；不要反问用户。`
+}
+
+function normalizePetHistory(value) {
+  if (!Array.isArray(value)) return []
+  const out = []
+  for (const item of value.slice(-8)) {
+    const text = String(item?.text || item?.content || '').trim().slice(0, 600)
+    if (!text) continue
+    out.push({ role: item?.role === 'user' ? 'user' : 'pet', text })
+  }
+  return out.slice(-6)
+}
+
+function cleanPetText(value, limit) {
+  return String(value || '')
+    .replace(/\r/g, '')
+    .replace(/\s+/g, ' ')
     .replace(/\*\*|__|`/g, '')
-    .replace(/^(?:(?:小梯|问题|提问|问)\s*[：:]\s*)+/, '')
-    .replace(/^["'“”‘’「」《》]+|["'“”‘’「」《》]+$/g, '')
     .trim()
+    .slice(0, limit)
+}
+
+function cleanPetAnswer(raw) {
+  let text = String(raw || '').replace(/\r\n/g, '\n').trim()
+  text = text.replace(/^```[a-zA-Z]*\s*/, '').replace(/```$/, '').trim()
+  text = text.replace(/^(?:小梯|回答|答)\s*[：:]\s*/, '')
   if (!text) return ''
-  return text.slice(0, 120)
+  return text.slice(0, 2000)
+}
+
+function stripCodeFence(raw) {
+  return String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
+}
+
+function cleanPetOption(value) {
+  const raw = value && typeof value === 'object'
+    ? (value.text ?? value.label ?? value.content ?? '')
+    : value
+  return cleanPetText(raw, 120)
+    .replace(/^[A-Da-d][.、:：)）]\s*/, '')
+    .replace(/^[（(][A-Da-d][)）]\s*/, '')
+}
+
+function normalizeTruthAnswer(value) {
+  if (typeof value === 'boolean') return value ? 'T' : 'F'
+  if (typeof value === 'number') return value === 1 ? 'T' : value === 0 ? 'F' : ''
+  const text = String(value ?? '').trim().toLowerCase().replace(/[。.!！\s]/g, '')
+  if (['t', 'true', '对', '正确', '是', 'yes', 'y', '1'].includes(text)) return 'T'
+  if (['f', 'false', '错', '错误', '不对', '不是', '否', 'no', 'n', '0'].includes(text)) return 'F'
+  return ''
+}
+
+function normalizeChoiceAnswer(value, options) {
+  if (typeof value === 'number' && Number.isInteger(value)) {
+    if (value === 0) return options[0]?.key || ''
+    const index = value - 1
+    if (index >= 0 && index < options.length) return options[index].key
+    return ''
+  }
+  const raw = String(value ?? '').trim()
+  if (!raw) return ''
+  const upper = raw.toUpperCase()
+  if (options.some((option) => option.key === upper)) return upper
+  const normalized = raw.replace(/\s+/g, '')
+  const byText = options.find((option) => option.text.replace(/\s+/g, '') === normalized)
+  if (byText) return byText.key
+  const digit = /^([1-9])$/.exec(raw)
+  if (digit) {
+    const index = Number(digit[1]) - 1
+    if (index >= 0 && index < options.length) return options[index].key
+  }
+  const embedded = /(?:选项?|^|[^A-Za-z])\s*([A-Da-d])(?:\s*[.、:：)）]|$)/.exec(raw)
+  if (embedded) {
+    const key = embedded[1].toUpperCase()
+    if (options.some((option) => option.key === key)) return key
+  }
+  return ''
+}
+
+function normalizePetPick(record, value) {
+  if (record.type === 'tf') return normalizeTruthAnswer(value)
+  const raw = String(value ?? '').trim()
+  if (!raw) return ''
+  const upper = raw.toUpperCase()
+  if (record.options.some((option) => option.key === upper)) return upper
+  const byText = record.options.find((option) => option.text === raw)
+  return byText ? byText.key : ''
+}
+
+function optionText(record, key) {
+  return record.options.find((option) => option.key === key)?.text || ''
+}
+
+function parsePetQuiz(raw) {
+  const text = stripCodeFence(raw)
+  let data = null
+  try { data = JSON.parse(text) } catch { /* 再从文本里找 JSON 对象 */ }
+  if (!data) {
+    for (const object of extractJsonObjects(text)) {
+      try { data = JSON.parse(object); break } catch { /* 试下一个 */ }
+    }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('模型没有返回题目 JSON')
+
+  const question = cleanPetText(data.question ?? data.prompt ?? data.stem ?? '', 220)
+  if (!question) throw new Error('题目缺少题干')
+
+  const rawType = String(data.type ?? '').trim().toLowerCase()
+  const rawOptions = Array.isArray(data.options)
+    ? data.options
+    : Array.isArray(data.choices)
+      ? data.choices
+      : []
+  let type = 'single'
+  if (/true|false|tf|judge|boolean|判断|对错/.test(rawType)) type = 'tf'
+  else if (/single|choice|单选/.test(rawType)) type = 'single'
+  else if (!rawType && /判断|对错|是否正确/.test(question) && rawOptions.length === 2) type = 'tf'
+
+  let options
+  let answer
+  if (type === 'tf') {
+    options = [
+      { key: 'T', text: '对' },
+      { key: 'F', text: '错' },
+    ]
+    answer = normalizeTruthAnswer(data.answer ?? data.correct ?? data.correctAnswer ?? data.answerKey)
+  } else {
+    const texts = rawOptions.map(cleanPetOption).filter(Boolean)
+    if (texts.length < 2) throw new Error('单选题需要 2 个以上选项')
+    if (new Set(texts).size !== texts.length) throw new Error('单选题选项重复')
+    options = texts.slice(0, 4).map((value, index) => ({ key: 'ABCD'[index], text: value }))
+    answer = normalizeChoiceAnswer(data.answer ?? data.correct ?? data.correctAnswer ?? data.answerKey ?? data.answerIndex, options)
+  }
+  if (!answer) throw new Error('题目缺少正确选项')
+
+  const explanation = cleanPetText(
+    data.explanation ?? data.rationale ?? data.why ?? data.solution ?? data.reason ?? '',
+    500,
+  )
+  if (!explanation) throw new Error('题目缺少解析')
+
+  return { type, question, options, answer, explanation }
+}
+
+function publicPetQuiz(record) {
+  return {
+    id: record.id,
+    kind: 'quiz',
+    type: record.type,
+    question: record.question,
+    options: record.options.map((option) => ({ key: option.key, text: option.text })),
+    progress: record.progress,
+    chapterId: record.chapterId,
+    chapterTitle: record.chapterTitle,
+  }
 }
 
 const INGEST_SYSTEM = `你是 RL 学习工作台的知识编辑。只输出 JSON，不要解释。课程文本是唯一事实来源；不确定就省略，不要编造。`

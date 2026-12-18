@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>论文原文</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/learning/api/paper/viewer.css">
+</head>
+<body>
+  <header class="pv-bar" aria-label="论文阅读工具条">
+    <button id="prev" type="button" class="pv-step" aria-label="上一页" title="上一页">‹</button>
+    <label class="pv-page-label">第
+      <input id="pageInput" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="页码">
+      / <span id="pageCount">…</span> 页
+    </label>
+    <button id="next" type="button" class="pv-step" aria-label="下一页" title="下一页">›</button>
+    <span id="status" class="pv-status" role="status" aria-live="polite"></span>
+  </header>
+  <main id="scroller">
+    <div id="stage">
+      <div id="page" class="pv-page">
+        <canvas id="canvas" aria-label="论文页面"></canvas>
+        <div id="textLayer" class="textLayer"></div>
+      </div>
+      <p id="empty" class="pv-empty" hidden></p>
+    </div>
+  </main>
+  <script type="module" src="/learning/api/paper/viewer.js"></script>
+</body>
+</html>

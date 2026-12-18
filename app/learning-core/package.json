@@ -20,6 +20,7 @@
     "src",
     "content",
     "bin",
+    "viewer",
     "locale",
     "docs",
     "icon.svg",
@@ -27,7 +28,8 @@
   ],
   "scripts": {
     "test": "node --test",
-    "content:build": "node bin/build-content.mjs"
+    "content:build": "node bin/build-content.mjs",
+    "papers:index": "node bin/build-paper-index.mjs"
   },
   "engines": {
     "node": ">=22.5",

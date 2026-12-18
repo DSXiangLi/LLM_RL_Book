@@ -9,6 +9,8 @@ import os from 'node:os'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { createReadStream } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { LearningService } from './src/learning-service.mjs'
 import { WikiError } from './src/wiki-store.mjs'
 import { ReviewError } from './src/review-store.mjs'
@@ -18,6 +20,14 @@ export const inject = ['webServer', 'llm']
 
 const API_PREFIX = '/learning/api'
 const MAX_BODY = 2 * 1024 * 1024
+const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url))
+const PUBLISHED_FILES = new Map([
+  ['/paper/view', ['viewer/paper-viewer.html', 'text/html; charset=utf-8']],
+  ['/paper/viewer.css', ['viewer/paper-viewer.css', 'text/css; charset=utf-8']],
+  ['/paper/viewer.js', ['viewer/paper-viewer.js', 'text/javascript; charset=utf-8']],
+  ['/paper/pdfjs/pdf.min.mjs', ['viewer/pdfjs/pdf.min.mjs', 'text/javascript; charset=utf-8']],
+  ['/paper/pdfjs/pdf.worker.min.mjs', ['viewer/pdfjs/pdf.worker.min.mjs', 'text/javascript; charset=utf-8']],
+])
 
 export function apply(ctx, config = {}) {
   return ctx.effect(async () => {
@@ -50,6 +60,17 @@ async function handle(service, llmConfig, ctx, req, res) {
     const route = url.pathname.slice(API_PREFIX.length) || '/'
     const method = (req.method || 'GET').toUpperCase()
 
+    if (method === 'GET' && PUBLISHED_FILES.has(route)) {
+      const [relative, contentType] = PUBLISHED_FILES.get(route)
+      const body = await readFile(path.join(PLUGIN_ROOT, relative))
+      res.writeHead(200, {
+        'content-type': contentType,
+        'cache-control': 'private, no-cache',
+        'x-content-type-options': 'nosniff',
+      })
+      res.end(body)
+      return
+    }
     if (method === 'GET' && route === '/status') return json(res, 200, await service.status())
     if (method === 'GET' && route === '/tree') return json(res, 200, await service.getTree())
     if (method === 'GET' && route === '/material') {
@@ -119,12 +140,56 @@ async function handle(service, llmConfig, ctx, req, res) {
           readText: typeof body.readText === 'string' ? body.readText : '',
         },
         (prompt, system) => runLlm(ctx, llmConfig, prompt, system, {
-          label: '小梯提问',
-          maxTokens: 220,
+          label: '小梯出题',
+          maxTokens: 900,
           temperature: 0.6,
         }),
       )
       return json(res, 200, question)
+    }
+    if (method === 'POST' && route === '/pet/quiz') {
+      const body = await readJson(req)
+      const percent = Number(body.percent)
+      if (!Number.isFinite(percent)) throw httpError(400, 'percent 必须是数字')
+      const quiz = await service.petQuiz(
+        {
+          chapterId: required(body.chapterId, 'chapterId'),
+          percent,
+          readText: typeof body.readText === 'string' ? body.readText : '',
+        },
+        (prompt, system) => runLlm(ctx, llmConfig, prompt, system, {
+          label: '小梯出题',
+          maxTokens: 900,
+          temperature: 0.6,
+        }),
+      )
+      return json(res, 200, quiz)
+    }
+    if (method === 'POST' && route === '/pet/judge') {
+      const body = await readJson(req)
+      return json(res, 200, await service.petJudge({
+        quizId: required(body.quizId, 'quizId'),
+        answer: body.answer,
+      }))
+    }
+    if (method === 'POST' && route === '/pet/ask') {
+      const body = await readJson(req)
+      const percent = Number(body.percent)
+      const answer = await service.petAsk(
+        {
+          chapterId: required(body.chapterId, 'chapterId'),
+          percent: Number.isFinite(percent) ? percent : 0,
+          readText: typeof body.readText === 'string' ? body.readText : '',
+          question: required(body.question, 'question'),
+          history: Array.isArray(body.history) ? body.history : [],
+        },
+        (prompt, system) => runLlm(ctx, llmConfig, prompt, system, {
+          label: '小梯回答',
+          maxTokens: 1400,
+          temperature: 0.3,
+        }),
+      )
+      return json(res, 200, answer)
     }
     if (method === 'POST' && route === '/chapter/read') {
       const body = await readJson(req)

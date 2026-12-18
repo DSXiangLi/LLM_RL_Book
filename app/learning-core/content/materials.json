@@ -1,26 +1,1087 @@
 {
   "S15": {
     "title": "CS336 L15 · Alignment – SFT/RLHF",
-    "file": "00_课程讲义/Stanford/CS336_L15_Alignment_SFT_RLHF.pdf"
+    "file": "00_课程讲义/Stanford/CS336_L15_Alignment_SFT_RLHF.pdf",
+    "kind": "lecture"
   },
   "S16": {
     "title": "CS336 L16 · Alignment – RL / RLVR",
-    "file": "00_课程讲义/Stanford/CS336_L16_Alignment_RL_RLVR.pdf"
+    "file": "00_课程讲义/Stanford/CS336_L16_Alignment_RL_RLVR.pdf",
+    "kind": "lecture"
+  },
+  "R00": {
+    "title": "RLHF Book L00 · ML Foundations",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L00_ML_Foundations.pdf",
+    "kind": "lecture"
   },
   "R01": {
     "title": "RLHF Book L01 · Overview",
-    "file": "00_课程讲义/RLHF-Book/RLHFBook_L01_Overview.pdf"
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L01_Overview.pdf",
+    "kind": "lecture"
+  },
+  "R02": {
+    "title": "RLHF Book L02 · IFT / Reward Model / Rejection",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L02_IFT_RewardModel_Rejection.pdf",
+    "kind": "lecture"
   },
   "R03": {
     "title": "RLHF Book L03 · RL Motivation & Math",
-    "file": "00_课程讲义/RLHF-Book/RLHFBook_L03_RL_Motivation_Math.pdf"
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L03_RL_Motivation_Math.pdf",
+    "kind": "lecture"
+  },
+  "R04": {
+    "title": "RLHF Book L04 · RL Implementation",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L04_RL_Implementation.pdf",
+    "kind": "lecture"
   },
   "R05": {
     "title": "RLHF Book L05 · Rise of Reasoning Models",
-    "file": "00_课程讲义/RLHF-Book/RLHFBook_L05_Rise_of_Reasoning_Models.pdf"
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L05_Rise_of_Reasoning_Models.pdf",
+    "kind": "lecture"
+  },
+  "R06": {
+    "title": "RLHF Book L06 · DPO",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L06_DPO.pdf",
+    "kind": "lecture"
+  },
+  "R07": {
+    "title": "RLHF Book L07 · Synthetic Data",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L07_Synthetic_Data.pdf",
+    "kind": "lecture"
+  },
+  "R08": {
+    "title": "RLHF Book L08 · Preferences and Data",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L08_Preferences_and_Data.pdf",
+    "kind": "lecture"
+  },
+  "R09": {
+    "title": "RLHF Book L09 · Overoptimization",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L09_Overoptimization.pdf",
+    "kind": "lecture"
+  },
+  "R10": {
+    "title": "RLHF Book L10 · Regularization",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L10_Regularization.pdf",
+    "kind": "lecture"
+  },
+  "R11": {
+    "title": "RLHF Book L11 · Tool Use / Agents",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L11_Tool_Use_Agents.pdf",
+    "kind": "lecture"
+  },
+  "R12": {
+    "title": "RLHF Book L12 · Evaluation",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L12_Evaluation.pdf",
+    "kind": "lecture"
+  },
+  "R13": {
+    "title": "RLHF Book L13 · Character Training",
+    "file": "00_课程讲义/RLHF-Book/RLHFBook_L13_Character_Training.pdf",
+    "kind": "lecture"
+  },
+  "P01": {
+    "title": "CS224R L01 · Intro + MDPs",
+    "file": "00_课程讲义/Stanford/CS224R_01_Intro_MDPs.pdf",
+    "kind": "lecture"
+  },
+  "P02": {
+    "title": "CS224R L02 · Imitation Learning",
+    "file": "00_课程讲义/Stanford/CS224R_02_Imitation_Learning.pdf",
+    "kind": "lecture"
+  },
+  "P03": {
+    "title": "CS224R L03 · Policy Gradients",
+    "file": "00_课程讲义/Stanford/CS224R_03_Policy_Gradients.pdf",
+    "kind": "lecture"
+  },
+  "P04": {
+    "title": "CS224R L04 · Actor-Critic",
+    "file": "00_课程讲义/Stanford/CS224R_04_Actor_Critic.pdf",
+    "kind": "lecture"
+  },
+  "P08": {
+    "title": "CS224R L08 · Reward Learning",
+    "file": "00_课程讲义/Stanford/CS224R_08_Reward_Learning.pdf",
+    "kind": "lecture"
   },
   "P09": {
     "title": "CS224R L09 · RLHF / Preference Optimization",
-    "file": "00_课程讲义/Stanford/CS224R_09_RLHF_Preference_Optimization.pdf"
+    "file": "00_课程讲义/Stanford/CS224R_09_RLHF_Preference_Optimization.pdf",
+    "kind": "lecture"
+  },
+  "P10": {
+    "title": "CS224R L10 · RL for LLMs: Reasoning",
+    "file": "00_课程讲义/Stanford/CS224R_10_RL_for_LLMs_Reasoning.pdf",
+    "kind": "lecture"
+  },
+  "B02": {
+    "title": "CS285 L02 · Behavioral Cloning",
+    "file": "00_课程讲义/Berkeley/CS285_L02_Behavioral_Cloning.pdf",
+    "kind": "lecture"
+  },
+  "B05": {
+    "title": "CS285 L05 · Policy Gradients",
+    "file": "00_课程讲义/Berkeley/CS285_L05_Policy_Gradients.pdf",
+    "kind": "lecture"
+  },
+  "B06": {
+    "title": "CS285 L06 · Actor Critic",
+    "file": "00_课程讲义/Berkeley/CS285_L06_Actor_Critic.pdf",
+    "kind": "lecture"
+  },
+  "B09": {
+    "title": "CS285 L09 · Advanced Policy Gradients 1",
+    "file": "00_课程讲义/Berkeley/CS285_L09_Advanced_Policy_Gradients_1.pdf",
+    "kind": "lecture"
+  },
+  "B10": {
+    "title": "CS285 L10 · Advanced Policy Gradients 2",
+    "file": "00_课程讲义/Berkeley/CS285_L10_Advanced_Policy_Gradients_2.pdf",
+    "kind": "lecture"
+  },
+  "B14": {
+    "title": "CS285 L14 · LLM RL",
+    "file": "00_课程讲义/Berkeley/CS285_L14_LLM_RL.pdf",
+    "kind": "lecture"
+  },
+  "M5": {
+    "title": "MIT 6.S191 L05 · Deep Reinforcement Learning",
+    "file": "00_课程讲义/MIT/MIT_6.S191_L05_Deep_Reinforcement_Learning.pdf",
+    "kind": "lecture"
+  },
+  "1705.08439": {
+    "title": "Thinking Fast and Slow with Deep Learning and Tree Search",
+    "file": "05_推荐阅读论文/1705.08439.pdf",
+    "kind": "paper",
+    "year": 2017,
+    "authors": [
+      "Anthony, Thomas",
+      "Tian, Zheng",
+      "Barber, David"
+    ],
+    "source": "https://arxiv.org/abs/1705.08439"
+  },
+  "2204.01171": {
+    "title": "Why Exposure Bias Matters: An Imitation Learning Perspective of Error Accumulation in Language Generation",
+    "file": "05_推荐阅读论文/2204.01171.pdf",
+    "kind": "paper",
+    "year": 2022,
+    "authors": [
+      "Arora, Kushal",
+      "Asri, Layla El",
+      "Bahuleyan, Hareesh",
+      "Cheung, Jackie Chi Kit"
+    ],
+    "source": "https://arxiv.org/abs/2204.01171"
+  },
+  "2401.01879": {
+    "title": "Theoretical guarantees on the best-of-n alignment policy",
+    "file": "05_推荐阅读论文/2401.01879.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Beirami, Ahmad",
+      "Agarwal, Alekh",
+      "Berant, Jonathan",
+      "D'Amour, Alexander",
+      "Eisenstein, Jacob",
+      "Nagpal, Chirag",
+      "Suresh, Ananda Theertha"
+    ],
+    "source": "https://arxiv.org/abs/2401.01879"
+  },
+  "1506.03099": {
+    "title": "Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks",
+    "file": "05_推荐阅读论文/1506.03099.pdf",
+    "kind": "paper",
+    "year": 2015,
+    "authors": [
+      "Bengio, Samy",
+      "Vinyals, Oriol",
+      "Jaitly, Navdeep",
+      "Shazeer, Noam"
+    ],
+    "source": "https://arxiv.org/abs/1506.03099"
+  },
+  "1706.03741": {
+    "title": "Deep reinforcement learning from human preferences",
+    "file": "05_推荐阅读论文/1706.03741.pdf",
+    "kind": "paper",
+    "year": 2017,
+    "authors": [
+      "Christiano, Paul",
+      "Leike, Jan",
+      "Brown, Tom B.",
+      "Martic, Miljan",
+      "Legg, Shane",
+      "Amodei, Dario"
+    ],
+    "source": "https://arxiv.org/abs/1706.03741"
+  },
+  "2110.14168": {
+    "title": "Training Verifiers to Solve Math Word Problems",
+    "file": "05_推荐阅读论文/2110.14168.pdf",
+    "kind": "paper",
+    "year": 2021,
+    "authors": [
+      "Cobbe, Karl",
+      "Kosaraju, Vineet",
+      "Bavarian, Mohammad",
+      "Chen, Mark",
+      "Jun, Heewoo",
+      "Kaiser, Lukasz",
+      "Plappert, Matthias",
+      "Tworek, Jerry",
+      "Hilton, Jacob",
+      "Nakano, Reiichiro",
+      "Hesse, Christopher",
+      "Schulman, John"
+    ],
+    "source": "https://arxiv.org/abs/2110.14168"
+  },
+  "2501.12948": {
+    "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+    "file": "05_推荐阅读论文/2501.12948.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "DeepSeek-AI",
+      "Guo, Daya",
+      "Yang, Dejian",
+      "Zhang, Haowei",
+      "Song, Junxiao",
+      "Wang, Peiyi",
+      "Zhu, Qihao",
+      "Xu, Runxin",
+      "Zhang, Ruoyu",
+      "Ma, Shirong",
+      "Bi, Xiao",
+      "Zhang, Xiaokang",
+      "Yu, Xingkai",
+      "Wu, Yu",
+      "Wu, Z. F.",
+      "Gou, Zhibin",
+      "Shao, Zhihong",
+      "Li, Zhuoshu",
+      "Gao, Ziyi",
+      "Liu, Aixin",
+      "Xue, Bing",
+      "Wang, Bingxuan",
+      "Wu, Bochao",
+      "Feng, Bei",
+      "Lu, Chengda",
+      "Zhao, Chenggang",
+      "Deng, Chengqi",
+      "Zhang, Chenyu",
+      "Ruan, Chong",
+      "Dai, Damai",
+      "Chen, Deli",
+      "Ji, Dongjie",
+      "Li, Erhang",
+      "Lin, Fangyun",
+      "Dai, Fucong",
+      "Luo, Fuli",
+      "Hao, Guangbo",
+      "Chen, Guanting",
+      "Li, Guowei",
+      "Zhang, H.",
+      "Bao, Han",
+      "Xu, Hanwei",
+      "Wang, Haocheng",
+      "Ding, Honghui",
+      "Xin, Huajian",
+      "Gao, Huazuo",
+      "Qu, Hui",
+      "Li, Hui",
+      "Guo, Jianzhong",
+      "Li, Jiashi",
+      "Wang, Jiawei",
+      "Chen, Jingchang",
+      "Yuan, Jingyang",
+      "Qiu, Junjie",
+      "Li, Junlong",
+      "Cai, J. L.",
+      "Ni, Jiaqi",
+      "Liang, Jian",
+      "Chen, Jin",
+      "Dong, Kai",
+      "Hu, Kai",
+      "Gao, Kaige",
+      "Guan, Kang",
+      "Huang, Kexin",
+      "Yu, Kuai",
+      "Wang, Lean",
+      "Zhang, Lecong",
+      "Zhao, Liang",
+      "Wang, Litong",
+      "Zhang, Liyue",
+      "Xu, Lei",
+      "Xia, Leyi",
+      "Zhang, Mingchuan",
+      "Zhang, Minghua",
+      "Tang, Minghui",
+      "Li, Meng",
+      "Wang, Miaojun",
+      "Li, Mingming",
+      "Tian, Ning",
+      "Huang, Panpan",
+      "Zhang, Peng",
+      "Wang, Qiancheng",
+      "Chen, Qinyu",
+      "Du, Qiushi",
+      "Ge, Ruiqi",
+      "Zhang, Ruisong",
+      "Pan, Ruizhe",
+      "Wang, Runji",
+      "Chen, R. J.",
+      "Jin, R. L.",
+      "Chen, Ruyi",
+      "Lu, Shanghao",
+      "Zhou, Shangyan",
+      "Chen, Shanhuang",
+      "Ye, Shengfeng",
+      "Wang, Shiyu",
+      "Yu, Shuiping",
+      "Zhou, Shunfeng",
+      "Pan, Shuting",
+      "Li, S. S.",
+      "Zhou, Shuang",
+      "Wu, Shaoqing",
+      "Ye, Shengfeng",
+      "Yun, Tao",
+      "Pei, Tian",
+      "Sun, Tianyu",
+      "Wang, T.",
+      "Zeng, Wangding",
+      "Zhao, Wanjia",
+      "Liu, Wen",
+      "Liang, Wenfeng",
+      "Gao, Wenjun",
+      "Yu, Wenqin",
+      "Zhang, Wentao",
+      "Xiao, W. L.",
+      "An, Wei",
+      "Liu, Xiaodong",
+      "Wang, Xiaohan",
+      "Chen, Xiaokang",
+      "Nie, Xiaotao",
+      "Cheng, Xin",
+      "Liu, Xin",
+      "Xie, Xin",
+      "Liu, Xingchao",
+      "Yang, Xinyu",
+      "Li, Xinyuan",
+      "Su, Xuecheng",
+      "Lin, Xuheng",
+      "Li, X. Q.",
+      "Jin, Xiangyue",
+      "Shen, Xiaojin",
+      "Chen, Xiaosha",
+      "Sun, Xiaowen",
+      "Wang, Xiaoxiang",
+      "Song, Xinnan",
+      "Zhou, Xinyi",
+      "Wang, Xianzu",
+      "Shan, Xinxia",
+      "Li, Y. K.",
+      "Wang, Y. Q.",
+      "Wei, Y. X.",
+      "Zhang, Yang",
+      "Xu, Yanhong",
+      "Li, Yao",
+      "Zhao, Yao",
+      "Sun, Yaofeng",
+      "Wang, Yaohui",
+      "Yu, Yi",
+      "Zhang, Yichao",
+      "Shi, Yifan",
+      "Xiong, Yiliang",
+      "He, Ying",
+      "Piao, Yishi",
+      "Wang, Yisong",
+      "Tan, Yixuan",
+      "Ma, Yiyang",
+      "Liu, Yiyuan",
+      "Guo, Yongqiang",
+      "Ou, Yuan",
+      "Wang, Yuduan",
+      "Gong, Yue",
+      "Zou, Yuheng",
+      "He, Yujia",
+      "Xiong, Yunfan",
+      "Luo, Yuxiang",
+      "You, Yuxiang",
+      "Liu, Yuxuan",
+      "Zhou, Yuyang",
+      "Zhu, Y. X.",
+      "Xu, Yanhong",
+      "Huang, Yanping",
+      "Li, Yaohui",
+      "Zheng, Yi",
+      "Zhu, Yuchen",
+      "Ma, Yunxian",
+      "Tang, Ying",
+      "Zha, Yukun",
+      "Yan, Yuting",
+      "Ren, Z. Z.",
+      "Ren, Zehui",
+      "Sha, Zhangli",
+      "Fu, Zhe",
+      "Xu, Zhean",
+      "Xie, Zhenda",
+      "Zhang, Zhengyan",
+      "Hao, Zhewen",
+      "Ma, Zhicheng",
+      "Yan, Zhigang",
+      "Wu, Zhiyu",
+      "Gu, Zihui",
+      "Zhu, Zijia",
+      "Liu, Zijun",
+      "Li, Zilin",
+      "Xie, Ziwei",
+      "Song, Ziyang",
+      "Pan, Zizheng",
+      "Huang, Zhen",
+      "Xu, Zhipeng",
+      "Zhang, Zhongyu",
+      "Zhang, Zhen"
+    ],
+    "source": "https://arxiv.org/abs/2501.12948"
+  },
+  "2304.06767": {
+    "title": "RAFT: Reward rAnked FineTuning for Generative Foundation Model Alignment",
+    "file": "05_推荐阅读论文/2304.06767.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Dong, Hanze",
+      "Xiong, Wei",
+      "Goyal, Deepanshu",
+      "Zhang, Yihan",
+      "Chow, Winnie",
+      "Pan, Rui",
+      "Diao, Shizhe",
+      "Zhang, Jipeng",
+      "Shum, Kashun",
+      "Zhang, Tong"
+    ],
+    "source": "https://arxiv.org/abs/2304.06767"
+  },
+  "2210.10760": {
+    "title": "Scaling Laws for Reward Model Overoptimization",
+    "file": "05_推荐阅读论文/2210.10760.pdf",
+    "kind": "paper",
+    "year": 2022,
+    "authors": [
+      "Gao, Leo",
+      "Schulman, John",
+      "Hilton, Jacob"
+    ],
+    "source": "https://arxiv.org/abs/2210.10760"
+  },
+  "2405.05904": {
+    "title": "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?",
+    "file": "05_推荐阅读论文/2405.05904.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Gekhman, Zorik",
+      "Yona, Gal",
+      "Aharoni, Roee",
+      "Eyal, Matan",
+      "Feder, Amir",
+      "Reichart, Roi",
+      "Herzig, Jonathan"
+    ],
+    "source": "https://arxiv.org/abs/2405.05904"
+  },
+  "1806.07572": {
+    "title": "Neural Tangent Kernel: Convergence and Generalization in Neural Networks",
+    "file": "05_推荐阅读论文/1806.07572.pdf",
+    "kind": "paper",
+    "year": 2018,
+    "authors": [
+      "Jacot, Arthur",
+      "Gabriel, Franck",
+      "Hongler, Clément"
+    ],
+    "source": "https://arxiv.org/abs/1806.07572"
+  },
+  "2310.06452": {
+    "title": "Understanding the Effects of RLHF on LLM Generalisation and Diversity",
+    "file": "05_推荐阅读论文/2310.06452.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Kirk, Robert",
+      "Mediratta, Ishita",
+      "Nalmpantis, Christoforos",
+      "Luketina, Jelena",
+      "Hambro, Eric",
+      "Grefenstette, Edward",
+      "Raileanu, Roberta"
+    ],
+    "source": "https://arxiv.org/abs/2310.06452"
+  },
+  "2411.15124": {
+    "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+    "file": "05_推荐阅读论文/2411.15124.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Lambert, Nathan",
+      "Morrison, Jacob",
+      "Pyatkin, Valentina",
+      "Huang, Shengyi",
+      "Ivison, Hamish",
+      "Brahman, Faeze",
+      "Miranda, Lester James V.",
+      "Liu, Alisa",
+      "Dziri, Nouha",
+      "Lyu, Shane",
+      "Gu, Yuling",
+      "Malik, Saumya",
+      "Graf, Victoria",
+      "Hwang, Jena D.",
+      "Yang, Jiangjiang",
+      "Bras, Ronan Le",
+      "Tafjord, Oyvind",
+      "Wilhelm, Chris",
+      "Soldaini, Luca",
+      "Smith, Noah A.",
+      "Wang, Yizhong",
+      "Dasigi, Pradeep",
+      "Hajishirzi, Hannaneh"
+    ],
+    "source": "https://arxiv.org/abs/2411.15124"
+  },
+  "1805.00909": {
+    "title": "Reinforcement Learning and Control as Probabilistic Inference: Tutorial and Review",
+    "file": "05_推荐阅读论文/1805.00909.pdf",
+    "kind": "paper",
+    "year": 2018,
+    "authors": [
+      "Levine, Sergey"
+    ],
+    "source": "https://arxiv.org/abs/1805.00909"
+  },
+  "2305.20050": {
+    "title": "Let's Verify Step by Step",
+    "file": "05_推荐阅读论文/2305.20050.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Lightman, Hunter",
+      "Kosaraju, Vineet",
+      "Burda, Yura",
+      "Edwards, Harri",
+      "Baker, Bowen",
+      "Lee, Teddy",
+      "Leike, Jan",
+      "Schulman, John",
+      "Sutskever, Ilya",
+      "Cobbe, Karl"
+    ],
+    "source": "https://arxiv.org/abs/2305.20050"
+  },
+  "2505.24864": {
+    "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
+    "file": "05_推荐阅读论文/2505.24864.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Liu, Mingjie",
+      "Diao, Shizhe",
+      "Lu, Ximing",
+      "Hu, Jian",
+      "Dong, Xin",
+      "Choi, Yejin",
+      "Kautz, Jan",
+      "Dong, Yi"
+    ],
+    "source": "https://arxiv.org/abs/2505.24864"
+  },
+  "2503.20783": {
+    "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+    "file": "05_推荐阅读论文/2503.20783.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Liu, Zichen",
+      "Chen, Changyu",
+      "Li, Wenjun",
+      "Qi, Penghui",
+      "Pang, Tianyu",
+      "Du, Chao",
+      "Lee, Wee Sun",
+      "Lin, Min"
+    ],
+    "source": "https://arxiv.org/abs/2503.20783"
+  },
+  "2210.05643": {
+    "title": "A Kernel-Based View of Language Model Fine-Tuning",
+    "file": "05_推荐阅读论文/2210.05643.pdf",
+    "kind": "paper",
+    "year": 2022,
+    "authors": [
+      "Malladi, Sadhika",
+      "Wettig, Alexander",
+      "Yu, Dingli",
+      "Chen, Danqi",
+      "Arora, Sanjeev"
+    ],
+    "source": "https://arxiv.org/abs/2210.05643"
+  },
+  "mitchell-1980": {
+    "title": "The Need for Biases in Learning Generalizations",
+    "file": "05_推荐阅读论文/mitchell-1980.pdf",
+    "kind": "paper",
+    "year": 1980,
+    "authors": [
+      "Mitchell, Tom M."
+    ],
+    "source": "https://www.cs.cmu.edu/afs/cs/Web/People/tom/pubs/NeedForBias_1980.pdf"
+  },
+  "2112.09332": {
+    "title": "WebGPT: Browser-assisted question-answering with human feedback",
+    "file": "05_推荐阅读论文/2112.09332.pdf",
+    "kind": "paper",
+    "year": 2021,
+    "authors": [
+      "Nakano, Reiichiro",
+      "Hilton, Jacob",
+      "Balaji, Suchir",
+      "Wu, Jeff",
+      "Ouyang, Long",
+      "Kim, Christina",
+      "Hesse, Christopher",
+      "Jain, Shantanu",
+      "Kosaraju, Vineet",
+      "Saunders, William",
+      "Jiang, Xu",
+      "Cobbe, Karl",
+      "Eloundou, Tyna",
+      "Krueger, Gretchen",
+      "Button, Kevin",
+      "Knight, Matthew",
+      "Chess, Benjamin",
+      "Schulman, John"
+    ],
+    "source": "https://arxiv.org/abs/2112.09332"
+  },
+  "2203.02155": {
+    "title": "Training language models to follow instructions with human feedback",
+    "file": "05_推荐阅读论文/2203.02155.pdf",
+    "kind": "paper",
+    "year": 2022,
+    "authors": [
+      "Ouyang, Long",
+      "Wu, Jeff",
+      "Jiang, Xu",
+      "Almeida, Diogo",
+      "Wainwright, Carroll L.",
+      "Mishkin, Pamela",
+      "Zhang, Chong",
+      "Agarwal, Sandhini",
+      "Slama, Katarina",
+      "Ray, Alex",
+      "Schulman, John",
+      "Hilton, Jacob",
+      "Kelton, Fraser",
+      "Miller, Luke",
+      "Simens, Maddie",
+      "Askell, Amanda",
+      "Welinder, Peter",
+      "Christiano, Paul",
+      "Leike, Jan",
+      "Lowe, Ryan"
+    ],
+    "source": "https://arxiv.org/abs/2203.02155"
+  },
+  "peters-schaal-2007": {
+    "title": "Reinforcement Learning by Reward-Weighted Regression for Operational Space Control",
+    "file": "05_推荐阅读论文/peters-schaal-2007.pdf",
+    "kind": "paper",
+    "year": 2007,
+    "authors": [
+      "Peters, Jan",
+      "Schaal, Stefan"
+    ],
+    "source": "https://doi.org/10.1145/1273496.1273590"
+  },
+  "2305.18290": {
+    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "file": "05_推荐阅读论文/2305.18290.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Rafailov, Rafael",
+      "Sharma, Archit",
+      "Mitchell, Eric",
+      "Ermon, Stefano",
+      "Manning, Christopher D.",
+      "Finn, Chelsea"
+    ],
+    "source": "https://arxiv.org/abs/2305.18290"
+  },
+  "1806.08734": {
+    "title": "On the Spectral Bias of Neural Networks",
+    "file": "05_推荐阅读论文/1806.08734.pdf",
+    "kind": "paper",
+    "year": 2018,
+    "authors": [
+      "Rahaman, Nasim",
+      "Baratin, Aristide",
+      "Arpit, Devansh",
+      "Draxler, Felix",
+      "Lin, Min",
+      "Hamprecht, Fred A.",
+      "Bengio, Yoshua",
+      "Courville, Aaron"
+    ],
+    "source": "https://arxiv.org/abs/1806.08734"
+  },
+  "1511.06732": {
+    "title": "Sequence Level Training with Recurrent Neural Networks",
+    "file": "05_推荐阅读论文/1511.06732.pdf",
+    "kind": "paper",
+    "year": 2015,
+    "authors": [
+      "Ranzato, Marc'Aurelio",
+      "Chopra, Sumit",
+      "Auli, Michael",
+      "Zaremba, Wojciech"
+    ],
+    "source": "https://arxiv.org/abs/1511.06732"
+  },
+  "1011.0686": {
+    "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+    "file": "05_推荐阅读论文/1011.0686.pdf",
+    "kind": "paper",
+    "year": 2010,
+    "authors": [
+      "Ross, Stephane",
+      "Gordon, Geoffrey J.",
+      "Bagnell, J. Andrew"
+    ],
+    "source": "https://arxiv.org/abs/1011.0686"
+  },
+  "ross-bagnell-2010": {
+    "title": "Efficient Reductions for Imitation Learning",
+    "file": "05_推荐阅读论文/ross-bagnell-2010.pdf",
+    "kind": "paper",
+    "year": 2010,
+    "authors": [
+      "Ross, Stéphane",
+      "Bagnell, J. Andrew"
+    ],
+    "source": "https://proceedings.mlr.press/v9/ross10a.html"
+  },
+  "2402.03300": {
+    "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+    "file": "05_推荐阅读论文/2402.03300.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Shao, Zhihong",
+      "Wang, Peiyi",
+      "Zhu, Qihao",
+      "Xu, Runxin",
+      "Song, Junxiao",
+      "Bi, Xiao",
+      "Zhang, Haowei",
+      "Zhang, Mingchuan",
+      "Li, Y. K.",
+      "Wu, Y.",
+      "Guo, Daya"
+    ],
+    "source": "https://arxiv.org/abs/2402.03300"
+  },
+  "2312.06585": {
+    "title": "Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models",
+    "file": "05_推荐阅读论文/2312.06585.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Singh, Avi",
+      "Co-Reyes, John D.",
+      "Agarwal, Rishabh",
+      "Anand, Ankesh",
+      "Patil, Piyush",
+      "Garcia, Xavier",
+      "Liu, Peter J.",
+      "Harrison, James",
+      "Lee, Jaehoon",
+      "Xu, Kelvin",
+      "Parisi, Aaron",
+      "Kumar, Abhishek",
+      "Alemi, Alex",
+      "Rizkowsky, Alex",
+      "Nova, Azade",
+      "Adlam, Ben",
+      "Bohnet, Bernd",
+      "Elsayed, Gamaleldin",
+      "Sedghi, Hanie",
+      "Mordatch, Igor",
+      "Simpson, Isabelle",
+      "Gur, Izzeddin",
+      "Snoek, Jasper",
+      "Pennington, Jeffrey",
+      "Hron, Jiri",
+      "Kenealy, Kathleen",
+      "Swersky, Kevin",
+      "Mahajan, Kshiteej",
+      "Culp, Laura",
+      "Xiao, Lechao",
+      "Bileschi, Maxwell L.",
+      "Constant, Noah",
+      "Novak, Roman",
+      "Liu, Rosanne",
+      "Warkentin, Tris",
+      "Qian, Yundi",
+      "Bansal, Yamini",
+      "Dyer, Ethan",
+      "Neyshabur, Behnam",
+      "Sohl-Dickstein, Jascha",
+      "Fiedel, Noah"
+    ],
+    "source": "https://arxiv.org/abs/2312.06585"
+  },
+  "2009.01325": {
+    "title": "Learning to summarize from human feedback",
+    "file": "05_推荐阅读论文/2009.01325.pdf",
+    "kind": "paper",
+    "year": 2020,
+    "authors": [
+      "Stiennon, Nisan",
+      "Ouyang, Long",
+      "Wu, Jeff",
+      "Ziegler, Daniel M.",
+      "Lowe, Ryan",
+      "Voss, Chelsea",
+      "Radford, Alec",
+      "Amodei, Dario",
+      "Christiano, Paul"
+    ],
+    "source": "https://arxiv.org/abs/2009.01325"
+  },
+  "sutton-1999": {
+    "title": "Policy Gradient Methods for Reinforcement Learning with Function Approximation",
+    "file": "05_推荐阅读论文/sutton-1999.pdf",
+    "kind": "paper",
+    "year": 1999,
+    "authors": [
+      "Sutton, Richard S.",
+      "McAllester, David",
+      "Singh, Satinder",
+      "Mansour, Yishay"
+    ],
+    "source": "https://papers.nips.cc/paper_files/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html"
+  },
+  "2404.14367": {
+    "title": "Preference Fine-Tuning of LLMs Should Leverage Suboptimal, On-Policy Data",
+    "file": "05_推荐阅读论文/2404.14367.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Tajwar, Fahim",
+      "Singh, Anikait",
+      "Sharma, Archit",
+      "Rafailov, Rafael",
+      "Schneider, Jeff",
+      "Xie, Tengyang",
+      "Ermon, Stefano",
+      "Finn, Chelsea",
+      "Kumar, Aviral"
+    ],
+    "source": "https://arxiv.org/abs/2404.14367"
+  },
+  "williams-1992": {
+    "title": "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning",
+    "file": "05_推荐阅读论文/williams-1992.pdf",
+    "kind": "paper",
+    "year": 1992,
+    "authors": [
+      "Williams, Ronald J."
+    ],
+    "source": "https://doi.org/10.1007/BF00992696"
+  },
+  "2504.11343": {
+    "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
+    "file": "05_推荐阅读论文/2504.11343.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Xiong, Wei",
+      "Yao, Jiarui",
+      "Xu, Yuhui",
+      "Pang, Bo",
+      "Wang, Lei",
+      "Sahoo, Doyen",
+      "Li, Junnan",
+      "Jiang, Nan",
+      "Zhang, Tong",
+      "Xiong, Caiming",
+      "Dong, Hanze"
+    ],
+    "source": "https://arxiv.org/abs/2504.11343"
+  },
+  "2503.14476": {
+    "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+    "file": "05_推荐阅读论文/2503.14476.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Yu, Qiying",
+      "Zhang, Zheng",
+      "Zhu, Ruofei",
+      "Yuan, Yufeng",
+      "Zuo, Xiaochen",
+      "Yue, Yu",
+      "Dai, Weinan",
+      "Fan, Tiantian",
+      "Liu, Gaohong",
+      "Liu, Lingjun",
+      "Liu, Xin",
+      "Lin, Haibin",
+      "Lin, Zhiqi",
+      "Ma, Bole",
+      "Sheng, Guangming",
+      "Tong, Yuxuan",
+      "Zhang, Chi",
+      "Zhang, Mofan",
+      "Zhang, Wang",
+      "Zhu, Hang",
+      "Zhu, Jinhua",
+      "Chen, Jiaze",
+      "Chen, Jiangjie",
+      "Wang, Chengyi",
+      "Yu, Hongli",
+      "Song, Yuxuan",
+      "Wei, Xiangpeng",
+      "Zhou, Hao",
+      "Liu, Jingjing",
+      "Ma, Wei-Ying",
+      "Zhang, Ya-Qin",
+      "Yan, Lin",
+      "Qiao, Mu",
+      "Wu, Yonghui",
+      "Wang, Mingxuan"
+    ],
+    "source": "https://arxiv.org/abs/2503.14476"
+  },
+  "2504.13837": {
+    "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+    "file": "05_推荐阅读论文/2504.13837.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Yue, Yang",
+      "Chen, Zhiqi",
+      "Lu, Rui",
+      "Zhao, Andrew",
+      "Wang, Zhaokai",
+      "Yue, Yang",
+      "Song, Shiji",
+      "Huang, Gao"
+    ],
+    "source": "https://arxiv.org/abs/2504.13837"
+  },
+  "2203.14465": {
+    "title": "STaR: Bootstrapping Reasoning With Reasoning",
+    "file": "05_推荐阅读论文/2203.14465.pdf",
+    "kind": "paper",
+    "year": 2022,
+    "authors": [
+      "Zelikman, Eric",
+      "Wu, Yuhuai",
+      "Mu, Jesse",
+      "Goodman, Noah D."
+    ],
+    "source": "https://arxiv.org/abs/2203.14465"
+  },
+  "2406.11741": {
+    "title": "Transcendence: Generative Models Can Outperform The Experts That Train Them",
+    "file": "05_推荐阅读论文/2406.11741.pdf",
+    "kind": "paper",
+    "year": 2024,
+    "authors": [
+      "Zhang, Edwin",
+      "Zhu, Vincent",
+      "Saphra, Naomi",
+      "Kleiman, Anat",
+      "Edelman, Benjamin L.",
+      "Tambe, Milind",
+      "Kakade, Sham M.",
+      "Malach, Eran"
+    ],
+    "source": "https://arxiv.org/abs/2406.11741"
+  },
+  "2305.11206": {
+    "title": "LIMA: Less Is More for Alignment",
+    "file": "05_推荐阅读论文/2305.11206.pdf",
+    "kind": "paper",
+    "year": 2023,
+    "authors": [
+      "Zhou, Chunting",
+      "Liu, Pengfei",
+      "Xu, Puxin",
+      "Iyer, Srini",
+      "Sun, Jiao",
+      "Mao, Yuning",
+      "Ma, Xuezhe",
+      "Efrat, Avia",
+      "Yu, Ping",
+      "Yu, Lili",
+      "Zhang, Susan",
+      "Ghosh, Gargi",
+      "Lewis, Mike",
+      "Zettlemoyer, Luke",
+      "Levy, Omer"
+    ],
+    "source": "https://arxiv.org/abs/2305.11206"
+  },
+  "2506.01347": {
+    "title": "The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning",
+    "file": "05_推荐阅读论文/2506.01347.pdf",
+    "kind": "paper",
+    "year": 2025,
+    "authors": [
+      "Zhu, Xinyu",
+      "Xia, Mengzhou",
+      "Wei, Zhepei",
+      "Chen, Wei-Lin",
+      "Chen, Danqi",
+      "Meng, Yu"
+    ],
+    "source": "https://arxiv.org/abs/2506.01347"
+  },
+  "1909.08593": {
+    "title": "Fine-Tuning Language Models from Human Preferences",
+    "file": "05_推荐阅读论文/1909.08593.pdf",
+    "kind": "paper",
+    "year": 2019,
+    "authors": [
+      "Ziegler, Daniel M.",
+      "Stiennon, Nisan",
+      "Wu, Jeffrey",
+      "Brown, Tom B.",
+      "Radford, Alec",
+      "Amodei, Dario",
+      "Christiano, Paul",
+      "Irving, Geoffrey"
+    ],
+    "source": "https://arxiv.org/abs/1909.08593"
+  },
+  "dayan-hinton-1997": {
+    "title": "Using Expectation-Maximization for Reinforcement Learning",
+    "file": "05_推荐阅读论文/dayan-hinton-1997.pdf",
+    "kind": "paper",
+    "year": 1997,
+    "authors": [
+      "Dayan, Peter",
+      "Hinton, Geoffrey E."
+    ],
+    "source": "https://doi.org/10.1162/neco.1997.9.2.271"
   }
 }

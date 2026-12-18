@@ -74,6 +74,7 @@
 
 ### 3.2 素材只读
 - `docs/reference/**` 下的 PDF、视频、笔记**不得修改、不得重命名**。
+- 建议阅读的论文在 `docs/reference/05_推荐阅读论文/` 有一份本地汇总副本（`INDEX.md` / `index.json`）；它是 01–04 里推荐论文的镜像，不替代原始目录。
 - 需要引用时用相对路径 + 页码（如 `../reference/00_课程讲义/Stanford/CS336_L16_RLVR.pdf#page=18`）。
 - 这些素材的再分发受 `版权与合规说明.md` 约束，**不要把 PDF/视频提交到公开仓库**。
 
@@ -97,7 +98,7 @@
 
 ```bash
 # 当前已落地：V1 全链路（阅读 / 边注 / ingest / Wiki / 回顾）
-cd app/learning-core && npm test   # 29 tests
+cd app/learning-core && npm test   # 40 tests
 
 # 手动验收
 node app/learning-core/bin/learning-wiki.mjs init --root /tmp/wiki --topic "LLM RL"
@@ -150,9 +151,17 @@ pnpm test
 | V1 端到端测试结果 / 已知限制 | `docs/design/09-V1-端到端测试报告.md` |
 | 课程地图 / 页边批注 / 伙伴小梯 | `docs/design/10-学习界面重构-课程地图与页边批注.md` |
 | 块级增删 / 推荐阅读 / 小梯按进度提问 | `docs/design/11-阅读页优化-块编辑-推荐阅读-小梯进度提问.md` |
+| 小梯双向问答 / 出题判卷 / 交互动效 | `docs/design/12-小梯双向交互与出题动效.md` |
+| 深空远征舱：工作台外壳、总览与左侧迷宫 | `docs/design/14-深空远征舱-科幻游戏化界面.md` |
+| 章节阅读页：纸面编辑台 / 内容呈现规范（第 3 章起照此写） | `docs/design/16-章节阅读页-DesignArena编辑台规范.md` |
+| 重点段落挂候选阅读（论文 / 讲义 / GitHub，带位置） | `docs/design/17-正文素材关联-候选阅读.md` |
+| 边注句尾小标签 / 回顾只提问不记答案 | `docs/design/18-边注句尾标签与自测式回顾.md` |
+| 迷宫漫游：左侧可玩的休息模式 | `docs/design/15-迷宫漫游-左侧休息模式.md` |
+| 墨径：迷宫阅览室（历史尝试，已被取代） | `docs/design/13-墨径-迷宫阅览室视觉系统.md` |
 | 视觉原型 | `design/rl-workbench/` |
 | V1 核心代码 | `app/learning-core/README.md` |
 | 学什么、按什么顺序 | `docs/reference/INDEX.md` |
+| 推荐阅读论文的本地副本与索引 | `docs/reference/05_推荐阅读论文/INDEX.md` |
 | 某一讲在哪、缺不缺 | `docs/reference/00_课程讲义/README.md` |
 | 哪个论文该读、为什么 | `docs/reference/02_论文选型.md` |
 | 哪份文件能不能给出去 | `docs/reference/不可分发清单.md` |

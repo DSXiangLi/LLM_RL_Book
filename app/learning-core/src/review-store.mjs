@@ -240,7 +240,7 @@ export class ReviewStore {
     }))
   }
 
-  /** 最近留下的边注，用于首页「我的行囊」。 */
+  /** 最近留下的边注，用于首页「留下的痕迹」。 */
   recentNotes(limit = 3) {
     const safeLimit = Math.max(1, Math.min(20, Math.round(Number(limit) || 3)))
     return this.db.prepare(`

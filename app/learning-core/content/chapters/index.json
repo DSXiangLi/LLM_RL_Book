@@ -1,14 +1,14 @@
 [
   {
     "id": "ch01",
-    "title": "第 1 章 · 好是一个区域，而 SFT 只学到了一组点",
+    "title": "第 1 章 · SFT 到底学到了什么：点、归纳偏置与四个失效",
     "file": "ch01.md",
     "html": "ch01.html",
-    "hours": 6
+    "hours": 4
   },
   {
     "id": "ch02",
-    "title": "第 2 章 · RL 绕开这个问题的三条路子",
+    "title": "第 2 章 · 从示范到评价：RL 换了什么，又没换什么",
     "file": "ch02.md",
     "html": "ch02.html",
     "hours": 4

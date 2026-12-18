@@ -31,7 +31,8 @@ function response() {
   return {
     status: 0,
     body: '',
-    writeHead(status) { this.status = status },
+    headers: {},
+    writeHead(status, headers = {}) { this.status = status; this.headers = headers },
     end(body) { this.body = body || '' },
     json() { return JSON.parse(this.body) },
   }
@@ -64,6 +65,36 @@ test('host routes: status, write, read, lint', async () => {
     res = await call(route, 'POST', '/learning/api/wiki/lint', {})
     assert.equal(res.status, 200)
     assert.equal(Array.isArray(res.json().issues), true)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('host routes: local paper viewer shell and pdf.js assets are served', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'GET', '/learning/api/paper/view?id=2305.11206&page=2&hl=abc')
+    assert.equal(res.status, 200)
+    assert.match(res.headers['content-type'], /text\/html/)
+    assert.match(String(res.body), /paper\/viewer\.js/)
+
+    res = await call(route, 'GET', '/learning/api/paper/viewer.js')
+    assert.equal(res.status, 200)
+    assert.match(res.headers['content-type'], /javascript/)
+    assert.match(String(res.body), /highlightTextLayer/)
+
+    res = await call(route, 'GET', '/learning/api/paper/viewer.css')
+    assert.equal(res.status, 200)
+    assert.match(res.headers['content-type'], /text\/css/)
+
+    res = await call(route, 'GET', '/learning/api/paper/pdfjs/pdf.min.mjs')
+    assert.equal(res.status, 200)
+    assert.match(res.headers['content-type'], /javascript/)
+    assert.ok(res.body.length > 100000, 'pdf.js bundle should be served in full')
+
+    res = await call(route, 'GET', '/learning/api/paper/nope.js')
+    assert.equal(res.status, 404)
   } finally {
     dispose()
     await rm(root, { recursive: true, force: true })

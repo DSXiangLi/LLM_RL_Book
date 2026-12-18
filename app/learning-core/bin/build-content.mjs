@@ -62,13 +62,58 @@ function escapeAttribute(value) {
   return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 }
 
+const MATERIAL_LOC_PATTERN = String.raw`(?:\s*(?:p\.|pp\.)\s*\d+(?:\s*[–-]\s*\d+)?)(?:\s*[，,、]\s*p\.\s*\d+(?:\s*[–-]\s*\d+)?)*`
+
+function annotateMaterialPages(html) {
+  const pattern = new RegExp(
+    `(<a class="rlw-material" data-material="([^"]+)"[^>]*>[\\s\\S]*?<\\/a>)(<\\/code>)?(${MATERIAL_LOC_PATTERN})`,
+    'g',
+  )
+  return html.replace(pattern, (whole, anchor, _code, closeCode, loc) => {
+    if (/data-page=/.test(anchor)) return whole
+    const page = /\d+/.exec(loc)?.[0] || ''
+    if (!page) return whole
+    const openEnd = anchor.indexOf('>')
+    if (openEnd < 0) return whole
+    const tagged = `${anchor.slice(0, openEnd)} data-page="${page}" data-loc="${escapeAttribute(loc.trim())}"${anchor.slice(openEnd)}`
+    return tagged + (closeCode || '') + loc
+  })
+}
+
+/**
+ * 只替换正文文本里的讲义代号，不碰标签属性和已有链接；
+ * 紧跟其后的 `p.33` / `pp.31–34` 会一并收进 data-page，阅读页打开具体页。
+ */
 function addMaterialLinks(html, materials, codes) {
   if (!codes.length) return html
-  const pattern = new RegExp(`\\b(${codes.map((code) => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g')
-  return html.replace(pattern, (code) => {
-    const meta = materials[code]
-    return `<a class="rlw-material" data-material="${code}" title="${escapeAttribute(meta.title)}">${code}</a>`
-  })
+  const sorted = [...codes].sort((a, b) => b.length - a.length)
+  const pattern = new RegExp(`\\b(${sorted.map((code) => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g')
+  const token = /(<[^>]+>)|([^<]+)/g
+  let out = ''
+  let anchorDepth = 0
+  let match
+  while ((match = token.exec(html)) !== null) {
+    if (match[1]) {
+      const tag = match[1]
+      if (/^<\/a\b/i.test(tag)) anchorDepth = Math.max(0, anchorDepth - 1)
+      else if (/^<a\b/i.test(tag)) anchorDepth += 1
+      out += tag
+      continue
+    }
+    const text = match[2]
+    if (anchorDepth > 0) {
+      out += text
+      continue
+    }
+    out += text.replace(pattern, (code) => {
+      const meta = materials[code]
+      if (!meta) return code
+      const title = escapeAttribute(meta.title)
+      const kind = escapeAttribute(meta.kind || 'lecture')
+      return `<a class="rlw-material" data-material="${code}" title="${title}" data-kind="${kind}">${code}</a>`
+    })
+  }
+  return annotateMaterialPages(out)
 }
 
 async function main() {
@@ -80,7 +125,10 @@ async function main() {
   if (!files.length) throw new Error(`没有找到章节：${sourceDir}`)
   await mkdir(outDir, { recursive: true })
   const materials = JSON.parse(await readFile(path.join(outDir, '../materials.json'), 'utf8'))
-  const codes = Object.keys(materials)
+  // 论文素材也登记在 materials.json，但只让讲义代号（S15 / R03 / P09…）在正文里自动成链。
+  const codes = Object.entries(materials)
+    .filter(([, meta]) => meta.kind === 'lecture' && meta.autoLink !== false)
+    .map(([code]) => code)
   const index = []
   for (const file of files) {
     const id = `ch${file.slice(0, 2)}`

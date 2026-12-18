@@ -16,6 +16,10 @@ V1 轻量核心：文件版 Wiki 存储 + 复习调度。无 DSH / 无第三方�
   - SM-2 三档评分（0 / 3 / 5）
   - 暂停、统计
 
+## 论文页内阅读器
+
+`viewer/` 是阅读页抽屉里打开本地论文的自带阅读器：按 `data-page` 跳页，按 `data-highlight` 在 PDF 文本层高亮原文。它使用随插件分发的 PDF.js（Apache-2.0，许可证见 `viewer/pdfjs/LICENSE`），不需要联网；接口见 `docs/design/17-正文素材关联-候选阅读.md` §2.7。
+
 ## 测试
 
 ```bash
