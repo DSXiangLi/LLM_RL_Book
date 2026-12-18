@@ -13,9 +13,9 @@ async function readChapter(id) {
 
 test('chapter reading HTML keeps existing note anchors stable', async () => {
   const html = await readChapter('ch01')
-  // 旧边注在 ch01.b043 / b007 / b048 上；新增素材块不能挤动这些 block_id。
-  assert.match(html, /data-block-id="ch01\.b043".{0,240}核的/)
-  assert.match(html, /data-block-id="ch01\.b007".{0,160}SFT 的损失只在数据点上取值/)
+  // 旧边注在 ch01.b043 / b007 / b048 上；这轮正文重写后 block_id 保持不变（对应文字已更新）。
+  assert.match(html, /data-block-id="ch01\.b043".{0,240}核对/)
+  assert.match(html, /data-block-id="ch01\.b007".{0,160}SFT 的损失到底在约束什么/)
   assert.match(html, /data-block-id="ch01\.b048".{0,200}预期现象|data-block-id="ch01\.b048".{0,200}σ/)
 })
 
