@@ -20,7 +20,7 @@ const MIN_EASE = 1.3
 const MAX_EASE = 3.0
 
 /**
- * @typedef {{question:string,expectedPoints:string[],sourceBlockIds:string[],pageSlug:string,reason?:string,type?:string,dueAt?:number}} NewItem
+ * @typedef {{question:string,expectedPoints:string[],sourceBlockIds:string[],pageSlug?:string,targetKind?:string,targetId?:string,treeQuestionId?:string,reason?:string,type?:string,dueAt?:number}} NewItem
  */
 
 export class ReviewStore {
@@ -82,6 +82,15 @@ export class ReviewStore {
         updated_at INTEGER NOT NULL
       );
     `)
+    // 知识树：新复习卡绑定到概念 / 边；旧卡的 page_slug 继续可用。
+    const columns = new Set(this.db.prepare('PRAGMA table_info(review_item)').all().map((row) => row.name))
+    for (const [name, type] of [['target_kind', 'TEXT'], ['target_id', 'TEXT'], ['tree_question_id', 'TEXT']]) {
+      if (!columns.has(name)) this.db.exec(`ALTER TABLE review_item ADD COLUMN ${name} ${type}`)
+    }
+    this.db.exec(`
+      CREATE INDEX IF NOT EXISTS review_item_target ON review_item(target_kind, target_id);
+      CREATE INDEX IF NOT EXISTS review_item_tree_question ON review_item(tree_question_id);
+    `)
   }
 
   /**
@@ -96,8 +105,8 @@ export class ReviewStore {
     const insert = this.db.prepare(`
       INSERT INTO review_item
         (id, page_slug, question, expected_points_json, source_block_ids_json,
-         reason, type, due_at, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         reason, type, due_at, created_at, target_kind, target_id, tree_question_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     const now = this.now()
     this.db.exec('BEGIN')
@@ -108,7 +117,7 @@ export class ReviewStore {
         const dueAt = Number.isFinite(item.dueAt) ? item.dueAt : now + DAY
         insert.run(
           id,
-          item.pageSlug,
+          item.pageSlug || '',
           item.question.trim(),
           JSON.stringify(item.expectedPoints.map((p) => String(p).trim()).filter(Boolean)),
           JSON.stringify(item.sourceBlockIds.map((b) => String(b).trim()).filter(Boolean)),
@@ -116,6 +125,9 @@ export class ReviewStore {
           item.type || 'recall',
           dueAt,
           now,
+          item.targetKind || null,
+          item.targetId || null,
+          item.treeQuestionId || null,
         )
         ids.push(id)
       }
@@ -255,6 +267,21 @@ export class ReviewStore {
     }))
   }
 
+  /** 所有章节的边注，供知识树检查卡按来源块列“相关边注”。 */
+  allNotes(limit = 1000) {
+    const safeLimit = Math.max(1, Math.min(5000, Math.round(Number(limit) || 1000)))
+    return this.db.prepare(`
+      SELECT * FROM note ORDER BY created_at DESC, id DESC LIMIT ?
+    `).all(safeLimit).map((row) => ({
+      id: row.id,
+      chapterId: row.chapter_id,
+      sectionId: row.section_id,
+      quote: row.quote,
+      body: row.body,
+      createdAt: row.created_at,
+    }))
+  }
+
   /** @param {string} chapterId */
   getChapterEdit(chapterId) {
     const row = this.db.prepare('SELECT * FROM chapter_edit WHERE chapter_id = ?').get(chapterId)
@@ -289,6 +316,64 @@ export class ReviewStore {
     return this.db.prepare('SELECT * FROM chapter_read WHERE chapter_id = ?').get(chapterId) || null
   }
 
+  /** 把一张已存在的复习卡改挂到另一个树目标（概念合并时用）。 */
+  retarget(itemId, targetKind, targetId) {
+    const result = this.db.prepare('UPDATE review_item SET target_kind = ?, target_id = ? WHERE id = ?')
+      .run(targetKind || null, targetId || null, itemId)
+    if (result.changes === 0) throw new ReviewError('not-found', `问题卡不存在：${itemId}`)
+    return this.getItem(itemId)
+  }
+
+  /**
+   * 按知识树目标汇总掌握状态（不写回 tree.json）。
+   * 规则（设计 §5.3）：最近一次 grade < 3，或该目标累计 ≥ 2 次 lapse → 薄弱；
+   * 连续两次答好则回到稳定。
+   */
+  targetMastery() {
+    const items = this.db.prepare(`
+      SELECT * FROM review_item
+      WHERE target_kind IS NOT NULL AND target_id IS NOT NULL AND state != 'suspended'
+      ORDER BY created_at ASC
+    `).all()
+    const groups = new Map()
+    for (const row of items) {
+      const key = `${row.target_kind}|${row.target_id}`
+      if (!groups.has(key)) {
+        groups.set(key, { targetKind: row.target_kind, targetId: row.target_id, attempts: [], itemIds: [] })
+      }
+      const group = groups.get(key)
+      group.itemIds.push(row.id)
+      const attempts = this.db.prepare(`
+        SELECT grade, created_at FROM review_attempt WHERE item_id = ? ORDER BY created_at DESC, rowid DESC
+      `).all(row.id)
+      for (const attempt of attempts) group.attempts.push({ grade: attempt.grade, createdAt: attempt.created_at })
+    }
+    const out = []
+    for (const group of groups.values()) {
+      group.attempts.sort((a, b) => b.createdAt - a.createdAt)
+      const lastTwo = group.attempts.slice(0, 2)
+      const lapses = group.attempts.filter((attempt) => attempt.grade < 3).length
+      const lastGrade = group.attempts[0]?.grade ?? null
+      const stableAgain = lastTwo.length === 2 && lastTwo.every((attempt) => attempt.grade >= 3)
+      const weak = !stableAgain && (lastGrade !== null && lastGrade < 3 || lapses >= 2)
+      out.push({
+        targetKind: group.targetKind,
+        targetId: group.targetId,
+        weak,
+        lastGrade,
+        lapses,
+        attempts: group.attempts.length,
+        lastAttemptAt: group.attempts[0]?.createdAt ?? null,
+        itemIds: group.itemIds,
+      })
+    }
+    return out
+  }
+
+  weakTargets() {
+    return this.targetMastery().filter((entry) => entry.weak)
+  }
+
   stats() {
     const total = this.db.prepare('SELECT COUNT(*) AS n FROM review_item').get().n
     const due = this.db.prepare('SELECT COUNT(*) AS n FROM review_item WHERE state != \'suspended\' AND due_at <= ?').get(this.now()).n
@@ -311,8 +396,16 @@ export function openReviewStore(file, options = {}) {
  */
 export function validateItem(item) {
   if (!item || typeof item !== 'object') throw new ReviewError('invalid-item', '问题卡必须是对象')
-  if (!item.pageSlug || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(item.pageSlug)) {
-    throw new ReviewError('invalid-page', 'pageSlug 不合法')
+  const hasTarget = Boolean(item.targetKind && item.targetId)
+  if (hasTarget) {
+    if (!['concept', 'paper', 'edge'].includes(item.targetKind)) {
+      throw new ReviewError('invalid-target', 'targetKind 必须是 concept / paper / edge')
+    }
+    if (typeof item.targetId !== 'string' || !item.targetId.trim()) {
+      throw new ReviewError('invalid-target', 'targetId 不能为空')
+    }
+  } else if (!item.pageSlug || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(item.pageSlug)) {
+    throw new ReviewError('invalid-page', 'pageSlug 不合法（或提供 targetKind / targetId）')
   }
   if (!item.question || !String(item.question).trim()) {
     throw new ReviewError('invalid-question', '问题不能为空')
@@ -329,6 +422,9 @@ function rowToItem(row) {
   return {
     id: row.id,
     pageSlug: row.page_slug,
+    targetKind: row.target_kind || null,
+    targetId: row.target_id || null,
+    treeQuestionId: row.tree_question_id || null,
     question: row.question,
     expectedPoints: JSON.parse(row.expected_points_json),
     sourceBlockIds: JSON.parse(row.source_block_ids_json),

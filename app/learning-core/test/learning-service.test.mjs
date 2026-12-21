@@ -16,31 +16,21 @@ async function makeService() {
   return { root, service }
 }
 
-const PAGE = `# 政策梯度
-
-> 一句话：演示页。
-
-## 我的理解
-
-我的想法。
-
-## 来源
-
-- ch04.4.2.p1
-`
-
-test('service exposes status, pages and writes', async () => {
+test('service exposes tree status and no longer exposes Wiki', async () => {
   const { root, service } = await makeService()
   try {
     const status = await service.status()
     assert.equal(status.ok, true)
-    assert.equal(status.pages, 0)
-    const written = await service.writePage('policy-gradient', PAGE, { reason: 'test' })
-    assert.equal(written.page.title, '政策梯度')
-    const list = await service.listPages()
-    assert.equal(list.pages.length, 1)
-    const index = await service.readIndex()
-    assert.match(index.markdown, /政策梯度/)
+    assert.equal(status.concepts, 0)
+    assert.equal(status.papers, 0)
+    assert.equal(status.edges, 0)
+    assert.equal(status.pages, undefined)
+    assert.equal(typeof service.writePage, 'undefined')
+    const tree = await service.getTree()
+    assert.deepEqual(tree.tree.nodes, [])
+    assert.equal(tree.stats.pending, 0)
+    assert.equal(tree.chapters.length >= 2, true)
+    assert.equal(tree.chapters.find((item) => item.id === 'ch01').hasBlocks, true)
   } finally {
     service.close()
     await rm(root, { recursive: true, force: true })

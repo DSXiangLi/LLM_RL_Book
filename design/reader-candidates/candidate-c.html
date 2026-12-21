@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>候选 C · 实验桌 — RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="host.css">
+<style>
+/* ============================================================
+   C · 实验桌
+   浅灰桌面上的白色圆角纸卡，蓝色主操作，橙色小梯。
+   路线变成一条横向的“今日路线”，阅读和批注分栏，更接近
+   日常使用的工具，而不是科幻舱。
+   ============================================================ */
+.c {
+  --c-bg: #f5f6f8;
+  --c-surface: #ffffff;
+  --c-ink: #10141f;
+  --c-body: #3c4352;
+  --c-muted: #646c7a;
+  --c-faint: #646c7a;
+  --c-line: #e7eaf0;
+  --c-line-strong: #d6dae2;
+  --c-blue: #2a62f2;
+  --c-blue-deep: #1f51dc;
+  --c-blue-soft: #edf3ff;
+  --c-blue-line: #d7e4ff;
+  --c-orange: #ff7a45;
+  --c-orange-soft: #fff1e8;
+  --c-green: #157a55;
+  --c-red: #e5484d;
+  --c-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --c-mono: "DejaVu Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --c-ease: cubic-bezier(.22, 1, .36, 1);
+  --c-spring: cubic-bezier(.34, 1.42, .64, 1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--c-ink);
+  background: var(--c-bg);
+  font-family: var(--c-sans);
+  font-size: 14px;
+}
+.c *, .c *::before, .c *::after { box-sizing: border-box; }
+.c :focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+
+/* top bar */
+.c-top {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex: 0 0 58px;
+  height: 58px;
+  padding: 0 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--c-line);
+}
+.c-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.c-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--c-blue);
+  color: #fff;
+  box-shadow: 0 5px 12px -5px rgba(47, 107, 255, .65);
+}
+.c-logo .icon { width: 17px; height: 17px; }
+.c-brand b { font-size: 13px; font-weight: 650; letter-spacing: .01em; white-space: nowrap; }
+.c-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #f2f4f7; }
+.c-tab {
+  height: 29px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #656d7c;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.c-tab:hover { color: var(--c-ink); }
+.c-tab.is-active { color: var(--c-ink); background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(16, 24, 40, .1); }
+.c-top-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.c-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #4f5766;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.c-top-btn:hover { background: #f3f5f8; color: var(--c-ink); }
+.c-top-btn .icon { width: 16px; height: 16px; }
+.c-iconbtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #5d6574;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.c-iconbtn:hover { background: #f3f5f8; color: var(--c-ink); }
+.c-iconbtn .icon { width: 17px; height: 17px; }
+.c-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--c-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.c-review:hover { border-color: #cfd5df; background: #fafbfc; }
+.c-review .icon { width: 15px; height: 15px; color: var(--c-blue); }
+.c-review-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--c-blue-soft);
+  color: var(--c-blue);
+  font-family: var(--c-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* body */
+.c-body { position: relative; flex: 1; min-height: 0; }
+.c-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; scroll-padding-top: 18px; scrollbar-width: thin; }
+.c-scroll::-webkit-scrollbar { width: 10px; }
+.c-scroll::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 8px; background: rgba(16, 24, 40, .2); background-clip: padding-box; }
+.c-wrap { max-width: 1120px; margin: 0 auto; padding: 18px 22px 92px; }
+
+/* route ribbon */
+.c-route {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 18px;
+  box-shadow: 0 14px 32px -28px rgba(16, 24, 40, .35);
+}
+.c-route-head { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 0 8px 0 4px; }
+.c-route-kicker { color: var(--c-blue); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; }
+.c-route-head b { color: var(--c-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.c-route-list { display: flex; align-items: stretch; gap: 7px; min-width: 0; flex: 1; }
+.c-chapter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.c-chapter:hover { border-color: #cbd4e2; transform: translateY(-1px); }
+.c-chapter.is-active { border-color: var(--c-blue-line); background: var(--c-blue-soft); }
+.c-chapter-num {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: none;
+  border-radius: 9px;
+  background: #eef1f6;
+  color: #5d6574;
+  font-family: var(--c-mono);
+  font-size: 9.5px;
+  transition: background .16s ease, color .16s ease;
+}
+.c-chapter.is-active .c-chapter-num { background: var(--c-blue); color: #fff; }
+.c-chapter-copy { min-width: 0; }
+.c-chapter-copy b { display: block; overflow: hidden; color: var(--c-ink); font-size: 12px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.c-chapter-copy small { display: block; overflow: hidden; margin-top: 1px; color: var(--c-muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+.c-route-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 33px;
+  padding: 0 9px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: #fff;
+  color: #4f5766;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.c-route-map:hover { border-color: #cbd4e2; color: var(--c-ink); background: #fafbfc; }
+.c-route-map .icon { width: 14px; height: 14px; }
+
+/* layout */
+.c-grid { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 17px; align-items: start; }
+.c-article {
+  min-width: 0;
+  padding: 26px 30px 38px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 18px;
+  box-shadow: 0 16px 36px -30px rgba(16, 24, 40, .36);
+}
+.c-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 17px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.c-back:hover { color: var(--c-ink); }
+.c-back .icon { width: 14px; height: 14px; }
+.c-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; }
+.c-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 8px; background: #f3f5f8; color: #636b79; font-size: 10.5px; white-space: nowrap; }
+.c-chip.blue { background: var(--c-blue-soft); color: var(--c-blue); font-family: var(--c-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .03em; }
+.c-head h1 {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: clamp(28px, 2.8vw, 36px);
+  font-weight: 650;
+  line-height: 1.26;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.c-head h1 span { display: block; }
+.c-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 12px; color: var(--c-muted); font-size: 12px; }
+.c-meta .dot { color: #646c7a; }
+.c-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 17px; }
+.c-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 11px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: #fff;
+  color: #3b4250;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .1s ease;
+}
+.c-btn .icon { width: 14px; height: 14px; color: #6e7685; }
+.c-btn:hover { border-color: #cbd3df; background: #fafbfc; color: var(--c-ink); }
+.c-btn:active { transform: scale(.97); }
+.c-btn.primary { border-color: var(--c-blue); background: var(--c-blue); color: #fff; box-shadow: 0 5px 12px -7px rgba(47, 107, 255, .8); }
+.c-btn.primary .icon { color: #fff; }
+.c-btn.primary:hover { border-color: var(--c-blue-deep); background: var(--c-blue-deep); color: #fff; }
+.c-btn.quiet { border-color: transparent; background: none; color: var(--c-muted); }
+.c-btn.quiet:hover { border-color: transparent; background: #f3f5f8; color: var(--c-ink); }
+.c-progress { margin-top: 19px; }
+.c-progress-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: var(--c-muted); font-size: 11.5px; }
+.c-progress-head b { color: var(--c-ink); font-family: var(--c-mono); font-size: 10.5px; font-weight: 600; }
+.c-progress-track { height: 4px; border-radius: 4px; background: #edf0f5; overflow: hidden; }
+.c-progress-fill { display: block; width: 0; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #8fb0ff, var(--c-blue)); transition: width .25s ease; }
+
+/* article */
+.c-article-body { margin-top: 25px; }
+.c-section { padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--c-line); }
+.c-section:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.c-section h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: var(--c-ink);
+  font-size: clamp(20px, 1.9vw, 23px);
+  font-weight: 650;
+  line-height: 1.42;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.c-section h2 .n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 9px;
+  background: var(--c-blue-soft);
+  color: var(--c-blue);
+  font-family: var(--c-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.c-section h3 { margin: 22px 0 8px; color: var(--c-ink); font-size: 16px; font-weight: 650; line-height: 1.5; letter-spacing: -.01em; }
+.c-section p { margin: 0 0 1.01em; color: var(--c-body); font-size: 15px; line-height: 1.86; text-wrap: pretty; }
+.c-section p:last-child { margin-bottom: 0; }
+.c-section strong { color: var(--c-ink); font-weight: 650; }
+.c-section a { color: var(--c-blue); text-underline-offset: 3px; }
+.c-mi { font-family: "DejaVu Serif", "Noto Serif CJK SC", Georgia, serif; font-size: 1.03em; }
+.c-question-list { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.c-question-list li {
+  position: relative;
+  padding-left: 27px;
+  color: var(--c-body);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.c-question-list li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-blue);
+  box-shadow: 0 0 0 3px var(--c-blue-soft);
+}
+.c-refs { margin: 13px 0 18px; padding: 11px 12px; border-radius: 13px; background: #f7f9fd; }
+.c-refs-label { margin-bottom: 4px; color: var(--c-faint); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; }
+.c-ref {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: #586172;
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-align: left;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.c-ref .kind { flex: none; color: var(--c-blue); font-size: 10px; font-weight: 600; }
+.c-ref:hover { color: var(--c-ink); }
+.c-quote {
+  margin: 18px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-blue-line);
+  border-left: 4px solid var(--c-blue);
+  border-radius: 13px;
+  background: var(--c-blue-soft);
+  color: #1e335e;
+  font-size: 15px;
+  line-height: 1.78;
+}
+.c-quote p { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
+.c-eq { margin: 18px 0; padding: 17px 14px; border-radius: 13px; background: #f7f8fb; overflow-x: auto; }
+.c-eq-label { display: block; margin-bottom: 10px; color: var(--c-faint); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .08em; }
+.c-eq math { display: block; margin: 0 auto; min-width: max-content; font-size: .99em; }
+.c-table-wrap { margin: 13px 0 20px; border: 1px solid var(--c-line); border-radius: 13px; overflow: hidden; }
+.c-table { width: 100%; min-width: 450px; border-collapse: collapse; color: var(--c-body); font-size: 12px; line-height: 1.6; }
+.c-table caption { padding: 11px 13px 9px; color: var(--c-faint); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .05em; text-align: left; caption-side: top; border-bottom: 1px solid var(--c-line); }
+.c-table th { padding: 9px 12px; background: #f6f8fb; color: var(--c-muted); font-size: 10.5px; font-weight: 600; text-align: left; white-space: nowrap; }
+.c-table td { padding: 10px 12px; border-top: 1px solid var(--c-line); vertical-align: top; }
+.c-table th:first-child, .c-table td:first-child { color: var(--c-ink); }
+.c-exp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 135px;
+  gap: 14px;
+  align-items: center;
+  margin: 20px 0 4px;
+  padding: 16px;
+  border: 1px solid var(--c-blue-line);
+  border-radius: 15px;
+  background: #f2f7ff;
+}
+.c-exp-kicker { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; color: var(--c-blue); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .07em; }
+.c-exp-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--c-blue); box-shadow: 0 0 0 3px rgba(47, 107, 255, .13); }
+.c-exp h3 { margin: 0 0 4px; color: var(--c-ink); font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+.c-exp p { margin: 0 0 10px; color: #4f5b70; font-size: 11.5px; line-height: 1.65; }
+.c-exp-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.c-exp-tag { padding: 2px 6px; border: 1px solid #d0dffc; border-radius: 6px; background: #fff; color: #5c6b87; font-size: 9.5px; }
+.c-exp-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--c-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, transform .1s ease;
+}
+.c-exp-open .icon { width: 13px; height: 13px; }
+.c-exp-open:hover { background: var(--c-blue-deep); }
+.c-exp-open:active { transform: scale(.97); }
+.c-exp-fig { margin: 0; }
+.c-exp-chart { display: block; width: 100%; height: 82px; overflow: visible; }
+.c-exp-chart .grid { stroke: #d7e3fb; stroke-width: 1; }
+.c-exp-chart .bar { fill: var(--c-blue); }
+.c-exp-chart .bar.dim { fill: #b9cdf7; }
+.c-exp-chart .axis { fill: #646c7a; font-family: "DejaVu Sans Mono", monospace; font-size: 9.5px; }
+.c-exp-cap { margin-top: 3px; color: var(--c-faint); font-size: 9.5px; }
+
+/* right rail */
+.c-side { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 11px; }
+.c-side-card { padding: 15px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 16px; box-shadow: 0 12px 28px -26px rgba(16, 24, 40, .38); }
+.c-xiaoti-card { position: relative; padding-top: 13px; }
+.c-xiaoti-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.c-xiaoti-label { color: var(--c-faint); font-family: var(--c-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; }
+.c-xiaoti-status { display: inline-flex; align-items: center; gap: 4px; color: var(--c-green); font-size: 10px; }
+.c-xiaoti-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--c-green); }
+.c-xiaoti { display: flex; align-items: flex-start; gap: 11px; }
+.c-xiaoti-avatar { flex: none; width: 55px; height: 62px; animation: c-bob 4.2s ease-in-out infinite; }
+.c-xiaoti-avatar svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.c-xiaoti-bubble { min-width: 0; padding: 9px 10px; border-radius: 4px 12px 12px 12px; background: #f5f7fb; color: #4c5566; font-size: 11.5px; line-height: 1.68; }
+.c-xiaoti-bubble b { display: block; margin-bottom: 2px; color: var(--c-ink); font-size: 12px; font-weight: 600; }
+.c-xiaoti-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-blue);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.c-xiaoti-action .icon { width: 13px; height: 13px; }
+.c-side-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: var(--c-muted); font-size: 11px; }
+.c-side-title b { color: var(--c-ink); font-size: 12px; font-weight: 600; }
+.c-side-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 7px; background: var(--c-orange-soft); color: #b64b1b; font-family: var(--c-mono); font-size: 9.5px; font-weight: 700; }
+.c-review-row { display: flex; align-items: center; gap: 9px; }
+.c-review-dots { display: flex; gap: 4px; }
+.c-review-dots i { width: 17px; height: 6px; border-radius: 4px; background: #e9edf3; }
+.c-review-dots i.on { background: var(--c-orange); }
+.c-review-copy { color: var(--c-muted); font-size: 11px; line-height: 1.5; }
+.c-side-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 31px;
+  margin-top: 11px;
+  padding: 0 11px;
+  border: 1px solid var(--c-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--c-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.c-side-btn:hover { border-color: #cbd4e2; background: #fafbfc; }
+.c-side-btn .icon { width: 13px; height: 13px; color: var(--c-blue); }
+.c-note-empty { display: grid; place-items: center; min-height: 65px; padding: 10px; border: 1px dashed #d7dce6; border-radius: 11px; color: var(--c-muted); font-size: 11px; line-height: 1.6; text-align: center; }
+.c-note-empty b { display: block; margin-bottom: 2px; color: var(--c-ink); font-size: 11.5px; }
+
+/* TOC drawer */
+.c-toc-layer { position: absolute; inset: 0; z-index: 40; display: flex; justify-content: flex-end; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .22s ease, visibility .22s ease; }
+.c-toc-layer.is-open { visibility: visible; opacity: 1; pointer-events: auto; }
+.c-toc-backdrop { position: absolute; inset: 0; border: 0; background: rgba(15, 23, 42, .22); backdrop-filter: blur(2px); cursor: pointer; }
+.c-toc-panel {
+  position: relative;
+  width: min(320px, 86%);
+  height: 100%;
+  padding: 22px 20px 28px;
+  overflow-y: auto;
+  background: #fff;
+  border-left: 1px solid var(--c-line);
+  box-shadow: -18px 0 40px -28px rgba(16, 24, 40, .3);
+  transform: translateX(18px);
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+.c-toc-layer.is-open .c-toc-panel { transform: none; }
+.c-toc-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+.c-toc-panel-head b { font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
+.c-toc-close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; background: #f3f5f8; color: #5d6574; cursor: pointer; }
+.c-toc-close:hover { color: var(--c-ink); background: #eaedf2; }
+.c-toc-close .icon { width: 15px; height: 15px; }
+.c-toc-panel .c-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #f0f2f6;
+  background: none;
+  color: #5f6878;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.c-toc-panel .c-toc-item span { color: var(--c-blue); font-family: var(--c-mono); font-size: 9.5px; }
+.c-toc-panel .c-toc-item:hover { color: var(--c-ink); }
+
+@keyframes c-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3px) rotate(1deg); } }
+.c-reveal-ready { opacity: 0; transform: translateY(9px); transition: opacity .48s ease, transform .55s var(--c-ease); }
+.c-reveal-ready.is-in { opacity: 1; transform: none; }
+
+@media (max-width: 1280px) {
+  .c-grid { grid-template-columns: minmax(0, 1fr); }
+  .c-side { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1090px) {
+  .c-top { gap: 12px; padding: 0 16px; }
+  .c-wrap { padding: 15px 16px 80px; }
+  .c-route { flex-wrap: wrap; }
+  .c-route-list { order: 3; flex-basis: 100%; }
+  .c-route-map { margin-left: auto; }
+}
+@media (max-width: 820px) {
+  .c-brand b, .c-tab:not(.is-active) { display: none; }
+  .c-side { grid-template-columns: 1fr; }
+  .c-article { padding: 21px 18px 30px; }
+  .c-exp { grid-template-columns: 1fr; }
+  .c-exp-fig { max-width: 220px; }
+}
+@media (max-width: 560px) {
+  .c-route-list { flex-direction: column; }
+  .c-route-head { flex-basis: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 2px; }
+  .c-route-head br { display: none; }
+  .c-head h1 { font-size: 27px; }
+  .c-actions .c-btn:not(.primary) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-scroll { scroll-behavior: auto; }
+  .c-reveal-ready { opacity: 1; transform: none; transition: none; }
+  .c-xiaoti-avatar { animation: none; }
+  .c *, .c *::before, .c *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+    <symbol id="dsh-logo" viewBox="0 0 23.16 17.04">
+      <path d="M22.9168 1.43018C22.6713 1.31018 22.5658 1.53918 22.4223 1.65519C22.3733 1.69269 22.3318 1.74169 22.2903 1.78669C21.9317 2.1697 21.5127 2.42121 20.9657 2.39121C20.1657 2.34621 19.4827 2.59771 18.8787 3.20973C18.7502 2.45521 18.3236 2.0047 17.6746 1.71569C17.3351 1.56568 16.9916 1.41518 16.7536 1.08867C16.5876 0.856163 16.5421 0.597155 16.4591 0.341647C16.4061 0.187643 16.3536 0.0301382 16.1761 0.00363739C15.9836 -0.0263635 15.9081 0.135141 15.8326 0.270145C15.5306 0.822162 15.4136 1.43018 15.4251 2.0462C15.4516 3.43174 16.0366 4.53527 17.1991 5.3203C17.3311 5.4103 17.3651 5.5003 17.3236 5.63181C17.2441 5.90231 17.1501 6.16482 17.0671 6.43533C17.0141 6.60784 16.9351 6.64584 16.7501 6.57033C16.1121 6.30383 15.5611 5.90931 15.074 5.4328C14.2475 4.63328 13.5 3.75075 12.568 3.05973C12.349 2.89822 12.13 2.74822 11.9034 2.60522C10.9524 1.68169 12.028 0.923165 12.277 0.833162C12.5375 0.739159 12.3675 0.41615 11.5259 0.42015C10.6844 0.42365 9.91439 0.705658 8.93286 1.08117C8.78935 1.13767 8.63835 1.17867 8.48384 1.21267C7.59332 1.04367 6.66829 1.00617 5.70226 1.11517C3.88321 1.31768 2.43016 2.1777 1.36213 3.64575C0.0790928 5.4103 -0.222916 7.41536 0.146595 9.50642C0.535106 11.7105 1.66014 13.535 3.38869 14.9616C5.18125 16.4406 7.24581 17.1657 9.60138 17.0266C11.0319 16.9441 12.6245 16.7526 14.421 15.2321C14.874 15.4576 15.3496 15.5476 16.1381 15.6151C16.7456 15.6716 17.3306 15.5851 17.7836 15.4911C18.4931 15.3411 18.4441 14.6841 18.1876 14.5636C16.1081 13.595 16.5646 13.9891 16.1496 13.67C17.2061 12.42 18.8202 10.1979 19.3182 7.17235C19.3672 6.83834 19.4297 6.36783 19.4222 6.09732C19.4182 5.93231 19.4562 5.86831 19.6447 5.84931C20.1657 5.78931 20.6712 5.64681 21.1357 5.3913C22.4833 4.65528 23.0268 3.44624 23.1548 1.9972C23.1738 1.77569 23.1508 1.54668 22.9168 1.43018ZM11.1749 14.4736C9.15936 12.889 8.18184 12.3675 7.77832 12.39C7.40081 12.4125 7.46881 12.8445 7.55182 13.126C7.63882 13.404 7.75182 13.5955 7.91033 13.8396C8.01983 14.0011 8.09533 14.2411 7.80083 14.4216C7.15181 14.8231 6.02327 14.2866 5.97027 14.2601C4.65673 13.4865 3.5587 12.4655 2.78467 11.069C2.03715 9.72493 1.60314 8.28289 1.53164 6.74384C1.51264 6.37233 1.62214 6.24082 1.99215 6.17332C2.47916 6.08332 2.98118 6.06432 3.46769 6.13582C5.52476 6.43633 7.27581 7.35586 8.74385 8.8129C9.58188 9.64243 10.2159 10.634 10.8689 11.6025C11.5634 12.631 12.3105 13.611 13.262 14.4146C13.598 14.6961 13.866 14.9101 14.1225 15.0681C13.349 15.1546 12.058 15.1731 11.1749 14.4746L11.1749 14.4736ZM12.141 8.25988C12.141 8.09488 12.273 7.96338 12.439 7.96338C12.4765 7.96338 12.5105 7.97088 12.541 7.98188C12.5825 7.99688 12.6205 8.01938 12.6505 8.05338C12.7035 8.10588 12.7335 8.18088 12.7335 8.25988C12.7335 8.42489 12.6015 8.55639 12.4355 8.55639C12.2695 8.55639 12.141 8.42489 12.141 8.25988ZM15.1415 9.79893C14.949 9.87793 14.7565 9.94544 14.5715 9.95294C14.2845 9.96794 13.9715 9.85143 13.8015 9.70893C13.5375 9.48742 13.3485 9.36342 13.2695 8.97691C13.2355 8.8119 13.2545 8.55639 13.2845 8.40989C13.3525 8.09438 13.277 7.89187 13.0545 7.70787C12.8735 7.55786 12.643 7.51636 12.39 7.51636C12.2955 7.51636 12.209 7.47486 12.1445 7.44136C12.039 7.38886 11.9519 7.25735 12.035 7.09585C12.0615 7.04335 12.19 6.91584 12.22 6.89334C12.5635 6.69784 12.9595 6.76184 13.326 6.90834C13.6655 7.04735 13.9225 7.30236 14.292 7.66287C14.6695 8.09838 14.7375 8.21838 14.9525 8.54539C15.1225 8.8009 15.277 9.06341 15.3831 9.36392C15.4471 9.55142 15.3641 9.70493 15.1415 9.79893Z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></symbol>
+    <symbol id="briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="kanban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="learn" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#fff"/><circle cx="15" cy="17" r="2" fill="#fff"/></symbol>
+    <symbol id="folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M6 8.2V11h12V8.2M12 11v4.8"/></symbol>
+    <symbol id="wiki" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v13l-5 5H5Z"/><path d="M14 21v-5h5M8 8h8M8 12h5"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="m14 6 4 4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7.5 7.5 0 0 1 19 11M17.8 15.8A7.5 7.5 0 0 1 5 13"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 15h10"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.7 2.7 0 1 1 4 2.3c-.9.5-1.5 1-1.5 2.2M12 17.2h.01"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8Z"/></symbol>
+    <symbol id="message" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4Z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  </defs></svg>
+<div class="dsh-app">
+  <aside class="dsh-side" aria-hidden="true">
+    <div class="dsh-logo-row">
+      <span class="dsh-logo"><svg class="icon"><use href="#dsh-logo"></use></svg></span>
+      <span class="dsh-brand">DSH 本地构建</span>
+      <span class="dsh-collapse"><svg class="icon"><use href="#collapse"></use></svg></span>
+    </div>
+    <div class="dsh-new"><svg class="icon"><use href="#plus"></use></svg>新会话</div>
+    <nav class="dsh-nav">
+      <div class="dsh-nav-item"><svg class="icon"><use href="#grid"></use></svg>插件</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#briefcase"></use></svg>自媒体工作台</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#clock"></use></svg>自动化任务</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#kanban"></use></svg>会话看板</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#folder"></use></svg>作品</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#slides"></use></svg>幻灯片</div>
+      <div class="dsh-nav-item is-active"><svg class="icon"><use href="#learn"></use></svg>学习<span class="dsh-nav-end"><svg class="icon"><use href="#star"></use></svg></span></div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#dots"></use></svg>更多</div>
+    </nav>
+    <div class="dsh-ws">
+      <div class="dsh-ws-head"><span>工作区</span><span class="dsh-ws-tools"><svg class="icon"><use href="#search"></use></svg><svg class="icon"><use href="#sliders"></use></svg><svg class="icon"><use href="#folder-plus"></use></svg></span></div>
+      <div class="dsh-ws-name"><svg class="icon"><use href="#folder"></use></svg>LLM_RL_Book-main</div>
+      <div class="dsh-thread is-active"><span>前端页面五种视觉候选方案</span><time>现在</time></div>
+      <div class="dsh-thread"><span>实现创意实验工作台交互模块</span><time>16 小时</time></div>
+      <div class="dsh-thread"><span>文章冗余与表达不清的原因定位</span><time>2 天</time></div>
+      <div class="dsh-thread"><span>论文跳页高亮与筛选机制</span><time>2 天</time></div>
+      <div class="dsh-ws-more">展开其余 10 个会话</div>
+    </div>
+    <div class="dsh-side-foot"><svg class="icon"><use href="#dots"></use></svg>更多</div>
+  </aside>
+
+  <div class="dsh-main">
+    <div class="plugin c">
+      <header class="c-top">
+        <div class="c-brand">
+          <span class="c-logo"><svg class="icon"><use href="#book"></use></svg></span>
+          <b>RL 学习工作台</b>
+        </div>
+        <nav class="c-tabs" aria-label="工作台视图">
+          <button class="c-tab" type="button">总览</button>
+          <button class="c-tab is-active" type="button" aria-current="page">阅读</button>
+          <button class="c-tab" type="button">知识树</button>
+          <button class="c-tab" type="button">Wiki</button>
+        </nav>
+        <div class="c-top-right">
+          <button class="c-top-btn" type="button"><svg class="icon"><use href="#map"></use></svg>路线图</button>
+          <button class="c-iconbtn" type="button" aria-label="刷新"><svg class="icon"><use href="#refresh"></use></svg></button>
+          <button class="c-review" type="button"><svg class="icon"><use href="#spark"></use></svg>回顾<span class="c-review-badge">4</span></button>
+        </div>
+      </header>
+
+      <div class="c-body">
+        <div class="c-scroll">
+          <div class="c-wrap">
+            <section class="c-route" aria-label="我的路线">
+              <div class="c-route-head"><span class="c-route-kicker">Your route</span><b>2 / 2 章已读</b></div>
+              <div class="c-route-list">
+                <button class="c-chapter is-active" type="button">
+                  <span class="c-chapter-num">01</span>
+                  <span class="c-chapter-copy"><b>SFT 到底学到了什么</b><small>11 节 · 4h · 已读</small></span>
+                </button>
+                <button class="c-chapter" type="button">
+                  <span class="c-chapter-num">02</span>
+                  <span class="c-chapter-copy"><b>从示范到评价：RL 换了什么</b><small>12 节 · 4h · 已读</small></span>
+                </button>
+              </div>
+              <button class="c-route-map" type="button"><svg class="icon"><use href="#map"></use></svg>路线图</button>
+            </section>
+
+            <div class="c-grid">
+              <main class="c-article">
+                <button class="c-back" type="button"><svg class="icon"><use href="#back"></use></svg>总览</button>
+                <header class="c-head">
+                  <div class="c-chips">
+                    <span class="c-chip blue">CHAPTER 01</span>
+                    <span class="c-chip">11 节</span>
+                    <span class="c-chip">4h</span>
+                  </div>
+                  <h1>SFT 到底学到了什么：<span>点、归纳偏置与四个失效</span></h1>
+                  <div class="c-meta"><span>0 条页边批注</span><span class="dot">·</span><span>已编辑</span></div>
+                  <div class="c-actions">
+                    <button class="c-btn" type="button" id="c-toc-open"><svg class="icon"><use href="#list"></use></svg>目录</button>
+                    <button class="c-btn" type="button"><svg class="icon"><use href="#note"></use></svg>记一条</button>
+                    <button class="c-btn" type="button"><svg class="icon"><use href="#pen"></use></svg>编辑页面</button>
+                    <button class="c-btn primary" type="button"><svg class="icon"><use href="#spark"></use></svg>整理本章</button>
+                    <button class="c-btn quiet" type="button">恢复原文</button>
+                  </div>
+                  <div class="c-progress">
+                    <div class="c-progress-head"><span>已读 <b id="c-pct">0%</b></span><span>每 10% 小梯问一句</span></div>
+                    <div class="c-progress-track" aria-hidden="true"><i class="c-progress-fill" id="c-bar"></i></div>
+                  </div>
+                </header>
+
+                <article class="c-article-body">
+                  <section class="c-section" id="c-s0">
+                    <h2><span class="n">0</span><span>一个悖论</span></h2>
+                    <p>LIMA（Zhou et al., 2023）用 <strong>1000 条</strong>精挑的数据做 SFT，把 65B 的 LLaMA 基座模型变成了可用的助手。</p>
+                    <div class="c-refs c-reveal">
+                      <div class="c-refs-label">延伸阅读 · 候选</div>
+                      <button class="c-ref" type="button"><span class="kind">论文</span><span>LIMA（Zhou et al. 2023）—— 1000 条精挑数据为什么够用。</span></button>
+                      <button class="c-ref" type="button"><span class="kind">讲义</span><span>CS336 L15 p.31–34 —— 从模仿到优化，以及 G-V gap 的出处。</span></button>
+                    </div>
+                    <p>同一个 SFT 又会让模型：对不知道的事言之凿凿地编造，在长链条任务里越走越偏，风格套路化，水平被标注员封顶。</p>
+                    <blockquote class="c-quote">
+                      <p>同一个损失，既“神奇地泛化”，又“系统性地失败”。损失只约束了 1000 个点，那 1000 个点之外的行为，是谁决定的？</p>
+                    </blockquote>
+                    <p><strong>本章要回答三个问题：</strong></p>
+                    <ol class="c-question-list">
+                      <li>SFT 的损失到底在约束什么？（§1）</li>
+                      <li>数据点之外的行为由什么决定？模型会在哪些地方系统性地失效？（§2–§5）</li>
+                      <li>这些失效对下一种学习信号提出了什么要求？（§6）</li>
+                    </ol>
+                  </section>
+
+                  <section class="c-section" id="c-s1">
+                    <h2><span class="n">1</span><span>设定：SFT 优化什么，我们想要什么</span></h2>
+                    <h3>1.1 目标函数</h3>
+                    <p>这里，<span class="c-mi">p̂</span> 是数据里的经验分布：同一个输入下，示范回答出现的频率。右边把交叉熵分成了两项。第一项是数据本身的熵，与 <span class="c-mi">θ</span> 无关；第二项是模型分布与数据分布之间的 KL。因此，SFT 实际在做的事是：把 <span class="c-mi">π<sub>θ</sub></span> 往 <span class="c-mi">p̂</span> 拉。</p>
+                    <div class="c-eq c-reveal">
+                      <span class="c-eq-label">公式 1.1 · SFT 的目标函数</span>
+                      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mstyle mathvariant="script"><mi>ℒ</mi></mstyle><mtext mathvariant="normal">SFT</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mi>x</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mi>x</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mstyle mathvariant="normal"><mi>K</mi><mi>L</mi></mstyle><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">∥</mo><mspace width="0.167em"></mspace><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo></mrow></math>
+                    </div>
+                    <h3>1.2 “好”是什么</h3>
+                  <p>设人类对回答 <span class="c-mi">y</span> 的认可度为 <span class="c-mi">r<sup>*</sup>(x, y) ∈ [0, 1]</span>，门槛为 <span class="c-mi">τ</span>。认可度不低于门槛的回答是“好”，它们构成一个集合 <span class="c-mi">𝒢<sub>τ</sub>(x)</span>，不是一条标准答案。</p>
+                  <h3>1.3 Lemma 1：损失只依赖数据点上的数值</h3>
+                    <p>固定 <span class="c-mi">x</span>，数据里出现过的回答是 <span class="c-mi">y<sub>1</sub>, …, y<sub>k</sub></span>，它们的经验频率是 <span class="c-mi">p̂<sub>1</sub>, …, p̂<sub>k</sub></span>。损失只依赖这 <span class="c-mi">k</span> 个概率。对不在数据里的候选 <span class="c-mi">j</span>，<span class="c-mi">p̂<sub>j</sub> = 0</span>，它被怎样处理，与它本身好不好无关。</p>
+                    <div class="c-exp c-reveal">
+                      <div>
+                        <div class="c-exp-kicker"><i></i>OBSERVATORY // I1</div>
+                        <h3>质量谱仪</h3>
+                        <p>训练 50 步后，③（好、反直觉、不在数据里）的概率会……先猜，再看。</p>
+                        <div class="c-exp-tags"><span class="c-exp-tag">约 2 分钟</span><span class="c-exp-tag">6 个候选</span><span class="c-exp-tag">可调参数</span></div>
+                        <button class="c-exp-open" type="button">打开观测窗<svg class="icon"><use href="#arrow"></use></svg></button>
+                      </div>
+                      <figure class="c-exp-fig">
+                        <svg class="c-exp-chart" viewBox="0 0 135 82" role="img" aria-label="六个候选答案的概率分布示意，第三个候选的概率几乎不变">
+                          <path class="grid" d="M0 66h135M0 44h135M0 22h135"/>
+                          <rect class="bar dim" x="4" y="39" width="13" height="27" rx="3"/>
+                          <rect class="bar" x="25" y="28" width="13" height="38" rx="3"/>
+                          <rect class="bar dim" x="46" y="53" width="13" height="13" rx="3"/>
+                          <rect class="bar" x="67" y="20" width="13" height="46" rx="3"/>
+                          <rect class="bar dim" x="88" y="45" width="13" height="21" rx="3"/>
+                          <rect class="bar dim" x="109" y="54" width="13" height="12" rx="3"/>
+                          <text class="axis" x="8" y="79">1</text><text class="axis" x="29" y="79">2</text><text class="axis" x="50" y="79">3</text><text class="axis" x="71" y="79">4</text><text class="axis" x="92" y="79">5</text><text class="axis" x="113" y="79">6</text>
+                        </svg>
+                        <figcaption class="c-exp-cap">π / π₀</figcaption>
+                      </figure>
+                    </div>
+                  </section>
+
+                  <section class="c-section" id="c-s2">
+                    <h2><span class="n">2</span><span>数据点之外由什么决定：归纳偏置</span></h2>
+                    <p><strong>归纳偏置</strong>：当数据本身不能决定答案时，学习算法会按哪些先验规则做出选择。Mitchell（1980）指出：没有偏置，模型只能记住数据，无法泛化。所以偏置既创造了泛化，也限制了泛化。</p>
+                    <div class="c-table-wrap c-reveal">
+                      <table class="c-table">
+                        <caption>表 2.1 · SFT 的偏置来源</caption>
+                        <thead><tr><th>来源</th><th>它如何决定数据外的答案</th></tr></thead>
+                        <tbody>
+                          <tr><td>预训练权重</td><td><span class="c-mi">𝒢</span> 的大部分结构已经在其中，SFT 主要是在选择格式。LIMA 把这称为 Superficial Alignment 假说。</td></tr>
+                          <tr><td>架构与参数共享</td><td>相似前缀 → 相似表示 → 相似输出。</td></tr>
+                          <tr><td>优化器与早停</td><td>梯度下降更早学会平滑、低频的成分（谱偏置）。</td></tr>
+                          <tr><td>数据与损失</td><td>只提供数据点（Lemma 1）。</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+
+                  <section class="c-section" id="c-s3">
+                    <h2><span class="n">3</span><span>示范者的上限：目标函数不会奖励超越</span></h2>
+                    <p>若数据来自 <span class="c-mi">y ~ p<sub>demo</sub>(· | x)</span>，则总体最优就是示范者分布。目标只奖励“更像示范”的回答，不会奖励超越示范的回答。</p>
+                    <p><strong>边界：</strong>低温解码、多数投票、best-of-N 能在不改变策略的情况下超过示范者平均；如果示范者有多位，噪声会被平均掉。严格的说法是：SFT 的目标不奖励超越，不等于不可能超越。</p>
+                  </section>
+
+                  <section class="c-section" id="c-s4">
+                    <h2><span class="n">4</span><span>训练时的前缀不是模型自己的前缀</span></h2>
+                    <p>Teacher forcing 下，训练时每一步都看着示范者的前缀；部署时，模型只能看自己生成的前缀。一旦模型偏离示范，后面就没有梯度。</p>
+                  </section>
+                </article>
+              </main>
+
+              <aside class="c-side" aria-label="阅读侧栏">
+                <section class="c-side-card c-xiaoti-card">
+                  <div class="c-xiaoti-head"><span class="c-xiaoti-label">Companion / 小梯</span><span class="c-xiaoti-status"><i></i>在线</span></div>
+                  <div class="c-xiaoti">
+                    <div class="c-xiaoti-avatar" aria-hidden="true">
+                      <svg viewBox="0 0 72 80">
+                        <path d="M36 11V3" stroke="#22315e" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="36" cy="3" r="3.2" fill="#2f6bff"/>
+                        <ellipse cx="36" cy="64" rx="18" ry="4" fill="#e8ecf6"/>
+                        <circle cx="36" cy="41" r="23" fill="#ffb44f"/>
+                        <path d="M17 37c-4-3-6-8-4-14 5 4 9 7 11 10" fill="#ffcf85"/>
+                        <path d="M55 37c4-3 6-8 4-14-5 4-9 7-11 10" fill="#ffcf85"/>
+                        <circle cx="27" cy="40" r="3.2" fill="#15213b"/>
+                        <circle cx="45" cy="40" r="3.2" fill="#15213b"/>
+                        <path d="M31 50c3 2.6 7 2.6 10 0" fill="none" stroke="#7a3e10" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M19 41c5-2 9-1 11 1M53 41c-5-2-9-1-11 1" fill="none" stroke="#e08d2f" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M27 66c3 2 6 2 9 0" fill="none" stroke="#e08d2f" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <div class="c-xiaoti-bubble">
+                      <b>读到 10%，我会停一下</b>
+                      试着自己回答：SFT 的损失，到底只约束了什么？
+                    </div>
+                  </div>
+                  <button class="c-xiaoti-action" type="button">让它现在问我<svg class="icon"><use href="#arrow"></use></svg></button>
+                </section>
+
+                <section class="c-side-card">
+                  <div class="c-side-title"><b>今天到期</b><span class="c-side-count">4</span></div>
+                  <div class="c-review-row">
+                    <span class="c-review-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+                    <span class="c-review-copy">先做几道回顾，再继续读。</span>
+                  </div>
+                  <button class="c-side-btn" type="button"><svg class="icon"><use href="#spark"></use></svg>开始回顾</button>
+                </section>
+
+                <section class="c-side-card">
+                  <div class="c-side-title"><b>页边批注</b><span class="c-side-count" style="background:#f1f3f7;color:#5f6877">0</span></div>
+                  <div class="c-note-empty"><span><b>还没有便签</b>选中一句话，写下第一条想法。</span></div>
+                  <button class="c-side-btn" type="button"><svg class="icon"><use href="#plus"></use></svg>记一条</button>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <div class="c-toc-layer" id="c-toc-layer" aria-hidden="true">
+          <button class="c-toc-backdrop" type="button" tabindex="-1" aria-label="关闭目录"></button>
+          <aside class="c-toc-panel" role="dialog" aria-modal="true" aria-label="本章目录">
+            <div class="c-toc-panel-head">
+              <b>本章目录</b>
+              <button class="c-toc-close" type="button" aria-label="关闭目录"><svg class="icon"><use href="#close"></use></svg></button>
+            </div>
+            <nav>
+              <button class="c-toc-item" type="button" data-to="c-s0"><span>0</span>一个悖论</button>
+              <button class="c-toc-item" type="button" data-to="c-s1"><span>1</span>设定：SFT 优化什么</button>
+              <button class="c-toc-item" type="button" data-to="c-s2"><span>2</span>数据点之外</button>
+              <button class="c-toc-item" type="button" data-to="c-s3"><span>3</span>示范者的上限</button>
+              <button class="c-toc-item" type="button" data-to="c-s4"><span>4</span>训练时的前缀</button>
+            </nav>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const scroll = document.querySelector('.c-scroll');
+  if (!scroll) return;
+  const bar = document.getElementById('c-bar');
+  const pct = document.getElementById('c-pct');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layer = document.getElementById('c-toc-layer');
+  const openBtn = document.getElementById('c-toc-open');
+  const closeBtn = layer ? layer.querySelector('.c-toc-close') : null;
+  const backdrop = layer ? layer.querySelector('.c-toc-backdrop') : null;
+  const tocItems = layer ? Array.from(layer.querySelectorAll('.c-toc-item')) : [];
+  let frame = 0;
+
+  function measure() {
+    const max = scroll.scrollHeight - scroll.clientHeight;
+    const value = max > 0 ? Math.max(0, Math.min(100, (scroll.scrollTop / max) * 100)) : 0;
+    if (bar) bar.style.width = value.toFixed(1) + '%';
+    if (pct) pct.textContent = Math.round(value) + '%';
+  }
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () { frame = 0; measure(); });
+  }
+  scroll.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  measure();
+
+  function setToc(open) {
+    if (!layer) return;
+    layer.classList.toggle('is-open', open);
+    layer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      const first = layer.querySelector('.c-toc-close');
+      if (first) first.focus();
+    } else if (openBtn) {
+      openBtn.focus();
+    }
+  }
+  if (openBtn) openBtn.addEventListener('click', function () { setToc(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { setToc(false); });
+  if (backdrop) backdrop.addEventListener('click', function () { setToc(false); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && layer && layer.classList.contains('is-open')) setToc(false);
+  });
+  tocItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      const section = document.getElementById(item.dataset.to);
+      setToc(false);
+      if (!section) return;
+      if (reduce) scroll.scrollTop = section.offsetTop - 18;
+      else section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const exhibits = document.querySelectorAll('.c-reveal');
+    exhibits.forEach((el) => el.classList.add('c-reveal-ready'));
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { root: scroll, rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    exhibits.forEach((el) => io.observe(el));
+  }
+})();
+</script>
+</body>
+</html>

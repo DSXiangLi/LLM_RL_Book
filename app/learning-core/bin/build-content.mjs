@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 /**
- * 把 docs/curriculum/*.md 编译成阅读页用的 HTML（Pandoc + MathML）。
+ * 把 docs/curriculum/*.md 编译成阅读页用的 HTML（Pandoc + MathML），
+ * 并在同一次构建里输出抽取知识树用的块索引。
  *
  * 产物：
- *   content/chapters/ch01.md   原文（给 ingest / LLM）
- *   content/chapters/ch01.html 阅读页 HTML（公式为 MathML，保留 details/table）
+ *   content/chapters/ch01.md          原文（给抽取 / LLM 的小节切片用）
+ *   content/chapters/ch01.html        阅读页 HTML（公式为 MathML，保留 details/table）
+ *   content/chapters/ch01.blocks.json 块索引：id / 文本 / hash / sectionId / 论文 refs
  *   content/chapters/index.json
+ *
+ * 设计见 docs/design/20-知识树-从阅读中长出的概念网络.md §3.1。
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +33,7 @@ function titleOf(markdown) {
 }
 
 const BLOCK_TAGS = new Set(['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'table', 'blockquote', 'pre', 'details', 'figure', 'hr'])
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
 
 function addBlockIds(html, chapterId) {
   let n = 0
@@ -116,6 +122,247 @@ function addMaterialLinks(html, materials, codes) {
   return annotateMaterialPages(out)
 }
 
+/* ------------------------------------------------------------------ */
+/* 块索引                                                              */
+/* ------------------------------------------------------------------ */
+
+function decodeEntities(value) {
+  return String(value || '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+}
+
+function parseAttributes(raw) {
+  const attrs = {}
+  const re = /([a-zA-Z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
+  let match
+  while ((match = re.exec(raw)) !== null) {
+    attrs[match[1].toLowerCase()] = decodeEntities(match[2] ?? match[3] ?? '')
+  }
+  return attrs
+}
+
+function blockText(html) {
+  // MathML 的 alttext 是公式的 TeX 形式，比把 MathML 标签剥成字符更适合送进抽取模型。
+  const withMath = String(html || '').replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (whole, attrs) => {
+    const parsed = parseAttributes(attrs)
+    return parsed.alttext ? ` $${parsed.alttext}$ ` : whole
+  })
+  return decodeEntities(
+    withMath
+      .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' '),
+  )
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function shortHash(value) {
+  return createHash('sha256').update(String(value || '')).digest('hex').slice(0, 16)
+}
+
+/**
+ * 按顶层 data-block-id 切块。addBlockIds 只给顶层块标 id，所以这里用标签栈
+ * 找回每个块的完整 HTML（嵌套标签不动到外层结构）。
+ */
+function extractBlocks(html, chapterId) {
+  const blocks = []
+  let current = null
+  const stack = []
+  // 注：文本节点/注释里的 "<" 可能在极少数代码块里出现；目前课程内容没有，保持简单可靠。
+  const tokenRe = /<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g
+  let match
+  let cursor = 0
+  const append = (text) => { if (current) current.html += text }
+  while ((match = tokenRe.exec(html)) !== null) {
+    const token = match[0]
+    const closing = match[1] === '/'
+    const tag = match[2].toLowerCase()
+    const attrs = match[3]
+    if (cursor < match.index) append(html.slice(cursor, match.index))
+    cursor = match.index + token.length
+    if (!current) {
+      if (!closing && /\bdata-block-id\s*=/.test(attrs)) {
+        const id = decodeEntities(/\bdata-block-id\s*=\s*"([^"]+)"/.exec(attrs)?.[1] || '')
+        if (id) {
+          current = { id, tag, html: '', start: match.index, end: cursor }
+          stack.length = 0
+          append(token)
+          if (!VOID_TAGS.has(tag)) stack.push(tag)
+          else {
+            current.end = cursor
+            blocks.push(current)
+            current = null
+          }
+          continue
+        }
+      }
+      continue
+    }
+    append(token)
+    if (!closing) {
+      if (!VOID_TAGS.has(tag)) stack.push(tag)
+      else if (stack.length === 0) {
+        current.end = cursor
+        blocks.push(current)
+        current = null
+      }
+    } else {
+      const index = stack.lastIndexOf(tag)
+      if (index >= 0) stack.splice(index, 1)
+      if (stack.length === 0) {
+        current.end = cursor
+        blocks.push(current)
+        current = null
+      }
+    }
+  }
+  if (current) {
+    append(html.slice(cursor))
+    current.end = html.length
+    blocks.push(current)
+  }
+
+  let lastH2 = null
+  return blocks.map((block) => {
+    const tag = block.tag
+    const heading = /^h[234]$/.test(tag)
+    const level = heading ? Number(tag[1]) : null
+    if (heading && level === 2) lastH2 = block.id
+    const sectionId = heading && level === 2 ? block.id : (lastH2 || null)
+    const text = blockText(block.html)
+    const kind = heading
+      ? 'heading'
+      : tag === 'p'
+        ? 'paragraph'
+        : tag === 'ul' || tag === 'ol'
+          ? 'list'
+          : tag === 'blockquote'
+            ? 'quote'
+            : tag === 'table'
+              ? 'table'
+              : tag === 'pre'
+                ? 'code'
+                : tag === 'details'
+                  ? 'details'
+                  : tag === 'figure'
+                    ? 'figure'
+                    : tag === 'hr'
+                      ? 'hr'
+                      : 'paragraph'
+    const out = {
+      id: block.id,
+      kind,
+      sectionId,
+      text,
+      hash: shortHash(text),
+      html: block.html,
+      start: block.start,
+      end: block.end,
+    }
+    if (heading) out.level = level
+    return out
+  })
+}
+
+function extractRefs(html, blocks, chapterId, materials) {
+  const refs = []
+  const seen = new Set()
+  const blockAt = (position) => {
+    let previous = null
+    for (const block of blocks) {
+      if (position >= block.start && position < block.end) return block
+      if (block.end <= position) previous = block
+      else break
+    }
+    return previous || blocks[0] || null
+  }
+  const pushRef = (block, materialId, extra = {}) => {
+    const meta = materials[materialId]
+    if (!meta || meta.kind !== 'paper') return
+    const page = Number.isFinite(extra.page) ? extra.page : (() => {
+      const loc = String(extra.loc || '')
+      const found = /(?:p\.|pp\.)\s*(\d+)/.exec(loc)
+      return found ? Number(found[1]) : undefined
+    })()
+    const key = [block.id, materialId, page ?? '', extra.highlight || '', extra.loc || ''].join('|')
+    if (seen.has(key)) return
+    seen.add(key)
+    const ref = {
+      id: `ref_${chapterId}_${String(refs.length + 1).padStart(3, '0')}`,
+      sectionId: block.sectionId,
+      anchorBlockId: block.id,
+      kind: 'paper',
+      materialId,
+      title: meta.title,
+      loc: extra.loc || '',
+      page,
+      highlight: extra.highlight || '',
+      claim: extra.claim || '',
+    }
+    refs.push(ref)
+  }
+
+  // 候选阅读的 .rlw-refs 不在 data-block-id 块内，所以整份 HTML 扫锚点，
+  // 落到它前面的那个块或包含它的块上。
+  const anchorRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi
+  let anchor
+  while ((anchor = anchorRe.exec(html)) !== null) {
+    const attrs = parseAttributes(anchor[1])
+    const kind = attrs['data-kind'] || ''
+    if (kind && kind !== 'paper') continue
+    let materialId = attrs['data-local-material'] || ''
+    if (!materialId && attrs['data-material'] && materials[attrs['data-material']]?.kind === 'paper') {
+      materialId = attrs['data-material']
+    }
+    if (!materialId) {
+      const href = attrs.href || ''
+      const found = /arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/.exec(href)
+      if (found && materials[found[1]]?.kind === 'paper') materialId = found[1]
+    }
+    if (!materialId) continue
+    const block = blockAt(anchor.index)
+    if (!block) continue
+    // 锚点后面紧跟的短句就是这条候选阅读的“claim”（如“—— 1000 条精挑数据为什么够用。”）。
+    const tailEnd = html.indexOf('<', anchorRe.lastIndex)
+    const tailRaw = decodeEntities(html.slice(anchorRe.lastIndex, tailEnd < 0 ? html.length : tailEnd))
+    const claim = tailRaw.replace(/^[\s—\-–:：·,，。]+/, '').replace(/[。\s]+$/, '').slice(0, 80)
+    pushRef(block, materialId, {
+      loc: attrs['data-loc'] || '',
+      page: attrs['data-page'] ? Number(attrs['data-page']) : undefined,
+      highlight: attrs['data-highlight'] || '',
+      claim,
+    })
+  }
+  for (const block of blocks) {
+    // 章末论文卡片 / 表格里的 arXiv 编号（可能不是链接）。
+    const arxivRe = /arXiv:\s*(\d{4}\.\d{4,5})/g
+    let found
+    while ((found = arxivRe.exec(block.text || '')) !== null) {
+      if (materials[found[1]]?.kind === 'paper') pushRef(block, found[1], { claim: '' })
+    }
+  }
+  return refs
+}
+
+function buildBlockIndex(html, chapterId, materials) {
+  const raw = extractBlocks(html, chapterId)
+  const blocks = raw.map(({ html: _html, start: _start, end: _end, ...rest }) => rest)
+  return {
+    chapterId,
+    contentHash: shortHash(html),
+    blocks,
+    refs: extractRefs(html, raw, chapterId, materials),
+  }
+}
+
 async function main() {
   const files = (await readdir(sourceDir))
     .filter((name) => /^\d{2}-.*\.md$/.test(name))
@@ -157,8 +404,10 @@ async function main() {
       } catch { /* 没有图就保持原样 */ }
     }
     await writeFile(path.join(outDir, `${id}.html`), html, 'utf8')
+    const blocks = buildBlockIndex(html, id, materials)
+    await writeFile(path.join(outDir, `${id}.blocks.json`), JSON.stringify(blocks, null, 2) + '\n', 'utf8')
     index.push({ id, title, file: `${id}.md`, html: `${id}.html`, hours: hoursOf(markdown) })
-    console.log(`[content] ${id} ${title} (${html.length} bytes)`)
+    console.log(`[content] ${id} ${title} (${html.length} bytes, ${blocks.blocks.length} blocks, ${blocks.refs.length} refs)`)
   }
   await writeFile(path.join(outDir, 'index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8')
   console.log(`[content] ${index.length} chapters -> ${outDir}`)

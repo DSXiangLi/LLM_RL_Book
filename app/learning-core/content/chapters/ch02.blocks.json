@@ -1,0 +1,1525 @@
+{
+  "chapterId": "ch02",
+  "contentHash": "4b85eded4c126404",
+  "blocks": [
+    {
+      "id": "ch02.b001",
+      "kind": "quote",
+      "sectionId": null,
+      "text": "课时 4h ｜ 前置：第 1 章；期望、对数导数 ｜ 范围：RL 的 最小骨架 （目标、梯度的统一形式、采样、奖励的来源）。PPO / GRPO 的细节、KL 的工程形式留给后续章 讲义： S15 p.31–33、 R01 p.16–17、 R05 p.5、 R03 p.44。",
+      "hash": "79b5f0edcf0b8d20"
+    },
+    {
+      "id": "ch02.b002",
+      "kind": "heading",
+      "sectionId": "ch02.b002",
+      "text": "0. 第 1 章留下的四个缺口",
+      "hash": "4dedb6db83ac538c",
+      "level": 2
+    },
+    {
+      "id": "ch02.b003",
+      "kind": "table",
+      "sectionId": "ch02.b002",
+      "text": "失效 下一种信号需要…… 过滤式 SFT F1 形状失配 对 任意 y y 可评价 部分 F2 示范者上限 来自判断而非写作 ✅ F3 复合误差 作用在模型自己的样本上 ✅ F4 知识失配、无负信号 含相对 / 负信息 ❌",
+      "hash": "d95dace85f7d3290"
+    },
+    {
+      "id": "ch02.b004",
+      "kind": "paragraph",
+      "sectionId": "ch02.b002",
+      "text": "第 1 章留下的问题是： RL 比过滤式 SFT 多了什么？",
+      "hash": "87e680df8b42619d"
+    },
+    {
+      "id": "ch02.b005",
+      "kind": "paragraph",
+      "sectionId": "ch02.b002",
+      "text": "已经有人做过类似的对照：把拒绝采样做得足够认真（例如 RAFT++），在部分推理任务上，训练前期的表现能追上 GRPO；较大的差别出现在训练后期，比如熵和探索上（Xiong et al., 2025）。",
+      "hash": "df2218274c7bc57f"
+    },
+    {
+      "id": "ch02.b006",
+      "kind": "paragraph",
+      "sectionId": "ch02.b002",
+      "text": "如果这类结果能推广，“RL 是另一个物种”的说法就不成立。",
+      "hash": "14c8ca2307b1a7ec"
+    },
+    {
+      "id": "ch02.b007",
+      "kind": "paragraph",
+      "sectionId": "ch02.b002",
+      "text": "本章要回答三个问题 ：",
+      "hash": "255ea9fede964d30"
+    },
+    {
+      "id": "ch02.b008",
+      "kind": "list",
+      "sectionId": "ch02.b002",
+      "text": "SFT、过滤式 SFT 和策略梯度，是不是同一类方法？它们的差别在哪？（§2） 把示范换成评价后，原来的问题消失了吗？它转移到了哪里？（§1、§3、§4） RL 的收益和边界，能说到多精确？（§6）",
+      "hash": "4a2c41c3be9630c2"
+    },
+    {
+      "id": "ch02.b009",
+      "kind": "heading",
+      "sectionId": "ch02.b009",
+      "text": "前置检查",
+      "hash": "7dce3ede27c0fc12",
+      "level": 2
+    },
+    {
+      "id": "ch02.b010",
+      "kind": "details",
+      "sectionId": "ch02.b009",
+      "text": "答案 ∑ y π ∇ log π = ∑ y ∇ π = ∇ ∑ y π = ∇ 1 = 0 \\sum_y\\pi\\nabla\\log\\pi=\\sum_y\\nabla\\pi=\\nabla\\sum_y\\pi=\\nabla 1=0 。这是 §2 里“基线不改变期望梯度”的全部依据。",
+      "hash": "3a7a19eaecdfd830"
+    },
+    {
+      "id": "ch02.b011",
+      "kind": "details",
+      "sectionId": "ch02.b009",
+      "text": "答案 e y − π e_y-\\pi 。对 j ≠ y j\\ne y 为 − π j -\\pi_j 。这是第 1 章 Lemma 1(b) 的“采样版”，§2.3 要用。",
+      "hash": "78ad3cb08d38f80c"
+    },
+    {
+      "id": "ch02.b012",
+      "kind": "paragraph",
+      "sectionId": "ch02.b009",
+      "text": "Q3.（预测题，不给答案） 写下你认为“过滤式 SFT”和“RL”的差别，列三条。§2.5 后对照。",
+      "hash": "b13c8edea55bc648"
+    },
+    {
+      "id": "ch02.b013",
+      "kind": "hr",
+      "sectionId": "ch02.b009",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b014",
+      "kind": "heading",
+      "sectionId": "ch02.b014",
+      "text": "1. 信号：从点到函数",
+      "hash": "603f2fc172e1d479",
+      "level": 2
+    },
+    {
+      "id": "ch02.b015",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "【问题】 SFT 的训练信号只来自示范：它只覆盖示范者写得出的答案，也无法告诉模型，它自己生成的一个回答好不好。要打破这两个限制，评价必须来自“判断”，而不是“写作”。判断从哪来？",
+      "hash": "325b25deb55026af"
+    },
+    {
+      "id": "ch02.b016",
+      "kind": "heading",
+      "sectionId": "ch02.b014",
+      "text": "1.1 一个干净的例子",
+      "hash": "b3c6f58191084415",
+      "level": 3
+    },
+    {
+      "id": "ch02.b017",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "没有人能示范一个模拟机器人如何后空翻（那要逐关节写出控制序列），但看两段视频，选出“哪段更像后空翻”却很容易。Christiano et al.（2017）在 Hopper 机器人上做了这件事：约 900 次人类比较，不到一小时，就学会了后空翻。",
+      "hash": "cf233de8e03e4025"
+    },
+    {
+      "id": "ch02.b018",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "这是“认得出 ⊋ 写得出”最干净的一个例子。人能判断一段动作好不好，却写不出产生它的控制序列。这里不需要任何拍脑袋的数字。",
+      "hash": "c10ac36f5f0edf9f"
+    },
+    {
+      "id": "ch02.b019",
+      "kind": "heading",
+      "sectionId": "ch02.b014",
+      "text": "1.2 三种奖励来源",
+      "hash": "a24d3d3c8fb9b6b8",
+      "level": 3
+    },
+    {
+      "id": "ch02.b020",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "奖励函数 R ( x , y ) ∈ ℝ R(x,y)\\in\\mathbb R 的值可以来自三种东西：",
+      "hash": "ec4135ed8b1f3451"
+    },
+    {
+      "id": "ch02.b021",
+      "kind": "table",
+      "sectionId": "ch02.b014",
+      "text": "来源 形式 对没见过的回答怎么取值 主要风险 人逐条评分 r ( x , y ) r(x,y) 只在被评到的 y y 上有值 贵、跨人不一致 学出来的奖励模型 r ϕ r_\\phi 神经网络，用成对偏好训练（Bradley–Terry： P ( y w ≻ y l ) = σ ( r ( y w ) − r ( y l ) ) P(y_w\\succ y_l)=\\sigma(r(y_w)-r(y_l)) ） 外推 ，由归纳偏置决定 分布外外推出错；被优化时被利用 程序验证器 答案匹配、单元测试 精确，但 只对可验证任务 有定义 只验结果；格式、边界漏洞；覆盖面窄",
+      "hash": "1f59581bc7923cd3"
+    },
+    {
+      "id": "ch02.b022",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "常见说法是：“奖励函数的定义域是整个 𝒴 \\mathcal Y ，所以它能覆盖所有回答。”数学上确实如此。但 有定义 不等于 值可信 ：奖励模型只在标注数据附近有可靠的值，别处是外推出来的。第 1 章 §2 的归纳偏置，在这里原样出现。",
+      "hash": "10f1669c46a4c545"
+    },
+    {
+      "id": "ch02.b023",
+      "kind": "quote",
+      "sectionId": "ch02.b014",
+      "text": "问题没有消失，只是换了地方。 相比示范，用评价有三个好处： ① 比较比写作便宜（G–V gap，§1.1）。 ② 评价可以作用在 模型自己的样本 上，直接对应第 1 章的 F3。 ③ 程序验证器给出的判断是精确的。 代价在 §4：奖励只是代理目标，优化得越狠，越可能被利用。",
+      "hash": "4f875310acf7411b"
+    },
+    {
+      "id": "ch02.b024",
+      "kind": "heading",
+      "sectionId": "ch02.b014",
+      "text": "1.3 目标：带 KL 正则的最优解",
+      "hash": "4208665a168923f3",
+      "level": 3
+    },
+    {
+      "id": "ch02.b025",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "先写出目标：",
+      "hash": "ad71d59af975b678"
+    },
+    {
+      "id": "ch02.b026",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "J ( π ) = 𝔼 x 𝔼 y ∼ π ( ⋅ | x ) [ R ( x , y ) ] , J β ( π ) = J ( π ) − β 𝔼 x K L ( π ( ⋅ | x ) ∥ π ref ( ⋅ | x ) ) J(\\pi)=\\mathbb E_{x}\\,\\mathbb E_{y\\sim\\pi(\\cdot|x)}[R(x,y)],\\qquad J_\\beta(\\pi)=J(\\pi)-\\beta\\,\\mathbb E_x\\mathrm{KL}\\big(\\pi(\\cdot|x)\\,\\|\\,\\pi_{\\text{ref}}(\\cdot|x)\\big)",
+      "hash": "8f64d415e5c4bbbb"
+    },
+    {
+      "id": "ch02.b027",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "命题 0 （Gibbs 变分原理）：对每个 x x ， J β J_\\beta 的最大值点是",
+      "hash": "993cf29417f54b4a"
+    },
+    {
+      "id": "ch02.b028",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "π * ( y | x ) = π ref ( y | x ) e R ( x , y ) / β Z ( x ) \\pi^*(y|x)=\\frac{\\pi_{\\text{ref}}(y|x)\\,e^{R(x,y)/\\beta}}{Z(x)}",
+      "hash": "44dd4fa1f6b1ed7e"
+    },
+    {
+      "id": "ch02.b029",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "证明 ：记 Z ( x ) = ∑ y π ref ( y | x ) e R ( x , y ) / β Z(x)=\\sum_y\\pi_{\\text{ref}}(y|x)e^{R(x,y)/\\beta} 。则 𝔼 π [ R ] − β 𝔼 π log π π ref = − β 𝔼 π log π π ref e R / β = − β K L ( π ∥ π * ) + β log Z \\mathbb E_\\pi[R]-\\beta\\,\\mathbb E_\\pi\\log\\frac{\\pi}{\\pi_{\\text{ref}}}=-\\beta\\,\\mathbb E_\\pi\\log\\frac{\\pi}{\\pi_{\\text{ref}}e^{R/\\beta}}=-\\beta\\,\\mathrm{KL}(\\pi\\|\\pi^*)+\\beta\\log Z 。KL 非负，等号当且仅当 π = π * \\pi=\\pi^* 。∎（这是标准结果；Rafailov et al., 2023 的 DPO 推导即以此为起点。）",
+      "hash": "80203b2fadd72feb"
+    },
+    {
+      "id": "ch02.b030",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "这个最优解有三层意思：",
+      "hash": "26ea2a59f5ba8885"
+    },
+    {
+      "id": "ch02.b031",
+      "kind": "list",
+      "sectionId": "ch02.b014",
+      "text": "它不会给参考模型认为不可能的答案分配概率。 若 π ref ( y ) = 0 \\pi_{\\text{ref}}(y)=0 ，则 π * ( y ) = 0 \\pi^*(y)=0 ：公式里乘了一项 0。所以 RL 只能在参考模型已经能生成的答案之间重新分配概率。“走进数据外的好区域”的前提是：那里原本就能被采到。第 1 章的归纳偏置在这里又出现了。 β \\beta 控制最终策略离参考模型有多远。 β → ∞ \\beta\\to\\infty 时 π * → π ref \\pi^*\\to\\pi_{\\text{ref}} ； β → 0 \\beta\\to0 时质量集中到奖励最高的答案。没有 KL 正则时，最优解比 SFT 的还要集中。所以“RL 天然比 SFT 厚”并不成立：集中程度由 β \\beta 和 π ref \\pi_{\\text{ref}} 决定。 SFT 没有这个调节量。 SFT 的总体最优解就是示范分布本身（第 1 章 Lemma 2）。给定数据，它没有“往好的方向多偏一点”这个选项。",
+      "hash": "30a2183acb56d21f"
+    },
+    {
+      "id": "ch02.b032",
+      "kind": "quote",
+      "sectionId": "ch02.b014",
+      "text": "直觉及失效处 ： π ref \\pi_{\\text{ref}} 是先验， e R / β e^{R/\\beta} 像似然， π * \\pi^* 像后验（“RL 即推断”，Levine 2018）。 R R 不是从数据里学出来的似然， β \\beta 也不是从数据里估出来的。",
+      "hash": "cafb2a3961f73b3e"
+    },
+    {
+      "id": "ch02.b033",
+      "kind": "paragraph",
+      "sectionId": "ch02.b014",
+      "text": "命题 0 描述的是目标函数的最优解，不是训练过程。 实际算法不一定能到达 π * \\pi^* ；有些配方还去掉了 KL 项（如 DAPO，Yu et al., 2025）。",
+      "hash": "b39a74e014fe4ca5"
+    },
+    {
+      "id": "ch02.b034",
+      "kind": "hr",
+      "sectionId": "ch02.b014",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b035",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2. 统一视角：SFT 与策略梯度是同一个公式",
+      "hash": "c85f8a5c3c1b4dc5",
+      "level": 2
+    },
+    {
+      "id": "ch02.b036",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "【问题】 SFT 从数据里得到梯度，RL 从奖励里得到梯度。它们到底差在哪？",
+      "hash": "30b843d096a6f7a3"
+    },
+    {
+      "id": "ch02.b037",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2.1 对数导数",
+      "hash": "5379af01b7de19bd",
+      "level": 3
+    },
+    {
+      "id": "ch02.b038",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "命题 1 ： ∇ θ J = 𝔼 x 𝔼 y ∼ π θ [ R ( x , y ) ∇ θ log π θ ( y | x ) ] \\nabla_\\theta J=\\mathbb E_x\\mathbb E_{y\\sim\\pi_\\theta}\\big[R(x,y)\\,\\nabla_\\theta\\log\\pi_\\theta(y|x)\\big] 。",
+      "hash": "c12d7d60bdfcab15"
+    },
+    {
+      "id": "ch02.b039",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "证明 ： ∇ ∑ y π R = ∑ y π ∇ log π R \\nabla\\sum_y\\pi R=\\sum_y\\pi\\,\\nabla\\log\\pi\\,R 。∎",
+      "hash": "1463c82dac37a2bf"
+    },
+    {
+      "id": "ch02.b040",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "基线 ：对任何不依赖 y y 的 b ( x ) b(x) ，由前置 Q1， 𝔼 π [ b ∇ log π ] = 0 \\mathbb E_\\pi[b\\,\\nabla\\log\\pi]=0 ，所以把 R R 换成 R − b R-b ，期望不变。",
+      "hash": "84b46ff181cc757c"
+    },
+    {
+      "id": "ch02.b041",
+      "kind": "quote",
+      "sectionId": "ch02.b035",
+      "text": "历史旁注 ：REINFORCE（Williams, 1992）的名字是个缩写： REward Increment = Nonnegative Factor × Offset Reinforcement × Characteristic Eligibility 。中间的“Offset Reinforcement”，就是今天说的基线（ R03 p.44）。",
+      "hash": "83b65b314cef9d0a"
+    },
+    {
+      "id": "ch02.b042",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2.2 统一式",
+      "hash": "22033823dd94873f",
+      "level": 3
+    },
+    {
+      "id": "ch02.b043",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "SFT 的更新方向（负梯度）是 𝔼 y ∼ p ̂ [ ∇ log π θ ] \\mathbb E_{y\\sim\\hat p}[\\nabla\\log\\pi_\\theta] 。所以三者都可以写成",
+      "hash": "776b3bafe70a9526"
+    },
+    {
+      "id": "ch02.b044",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "g ( θ ) = 𝔼 x 𝔼 y ∼ q ( ⋅ | x ) [ w ( x , y ) ∇ θ log π θ ( y | x ) ] （★） g(\\theta)=\\mathbb E_x\\,\\mathbb E_{y\\sim q(\\cdot|x)}\\big[\\,w(x,y)\\,\\nabla_\\theta\\log\\pi_\\theta(y|x)\\,\\big]\\qquad\\text{（★）}",
+      "hash": "e1c48e40f389a388"
+    },
+    {
+      "id": "ch02.b045",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "这里 q q 是采样分布， w w 是每个样本的权重。",
+      "hash": "7f2dd45a6079b426"
+    },
+    {
+      "id": "ch02.b046",
+      "kind": "table",
+      "sectionId": "ch02.b035",
+      "text": "方法 采样分布 q q 权重 w w SFT 数据 p ̂ \\hat p 1 1 过滤式 SFT 第 k k 轮 π θ k \\pi_{\\theta_k} 1 [ R ≥ τ ] / Z k \\mathbb 1[R\\ge\\tau]/Z_k REINFORCE π θ \\pi_\\theta R R 带基线 / advantage π θ \\pi_\\theta R − b R-b （或再标准化）",
+      "hash": "8ba7294b835b28be"
+    },
+    {
+      "id": "ch02.b047",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "表中 Z k Z_k 是归一化常数； b b 是基线；advantage 是减去基线后的权重。",
+      "hash": "d5fcd66f8960946c"
+    },
+    {
+      "id": "ch02.b048",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "只有 q = π θ q=\\pi_\\theta 时，（★）才是 ∇ J \\nabla J 的无偏估计。 q q 滞后于 π θ \\pi_\\theta ，就是 off-policy（修正方式留给后续章）。",
+      "hash": "7faa7545986df4c2"
+    },
+    {
+      "id": "ch02.b049",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "这张表说明：SFT 和 RL 用的并不是完全不同的梯度。差别在采样分布 q q 与权重 w w 怎么选。 q q 和 w w 都可以连续调节，所以“RL 比过滤式 SFT 强多少”是一个可以做消融的问题。",
+      "hash": "e745fb819dac1d91"
+    },
+    {
+      "id": "ch02.b050",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2.3 命题 2：正样本和负样本的期望梯度相同",
+      "hash": "dd3c506cb93155fa",
+      "level": 3
+    },
+    {
+      "id": "ch02.b051",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "对二元奖励 R ∈ { 0 , 1 } R\\in\\{0,1\\} ， J = 𝔼 [ R ] J=\\mathbb E[R] 。以下三种权重给出 同一个期望梯度 ∇ J \\nabla J ：",
+      "hash": "3cdc3075d244ff36"
+    },
+    {
+      "id": "ch02.b052",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "w + = R , w − = R − 1 , w b = R − J w_+=R,\\qquad w_-=R-1,\\qquad w_b=R-J",
+      "hash": "f45f388f94a9c98b"
+    },
+    {
+      "id": "ch02.b053",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "证明 ：它们彼此相差一个常数，而常数项的期望为零（Q1）。∎",
+      "hash": "db2c1cd02be7f600"
+    },
+    {
+      "id": "ch02.b054",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "推论 ：在 on-policy 且基线精确的条件下，“负样本带来全新信息”在 总体期望 层面不成立。差别全在 有限样本的动力学 上。看表格式的单样本更新（Q2）：",
+      "hash": "ac4072f099369b90"
+    },
+    {
+      "id": "ch02.b055",
+      "kind": "list",
+      "sectionId": "ch02.b035",
+      "text": "正样本： Δ z y = + η ( 1 − π y ) \\Delta z_y=+\\eta(1-\\pi_y) ，其余 Δ z j = − η π j \\Delta z_j=-\\eta\\pi_j 。抬高采到的，其余按 当前概率 成比例下压（与第 1 章 Lemma 1(b) 同构）。 负样本： Δ z y = − η ( 1 − π y ) \\Delta z_y=-\\eta(1-\\pi_y) ，其余 Δ z j = + η π j \\Delta z_j=+\\eta\\pi_j 。压低采到的，其余按当前概率成比例抬高。",
+      "hash": "79ca114a53b2d2db"
+    },
+    {
+      "id": "ch02.b056",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "因此，负样本的更新不是把概率质量送向某个“更好的答案”。它只是从被采到的答案上扣掉一部分质量，再按当前概率分给其余所有答案。哪个答案更好，这个更新并不知道。",
+      "hash": "402e4cf1c51b1fab"
+    },
+    {
+      "id": "ch02.b057",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "经验上，仅用负样本的更新能保持甚至提升输出多样性，仅用正样本的更新倾向降低多样性，这类现象已有报告（Zhu et al., 2025）。上面的单样本推导只是对这个现象的一种 机制解释 ，不是证明；I4 的“只正 / 只负”设置可以检验它。",
+      "hash": "6110daaeda3abfda"
+    },
+    {
+      "id": "ch02.b058",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "对第 1 章 F4 的精确化 ：on-policy 负信号的价值，是它能直接惩罚 模型自己犯的错 （包括自信地胡说），而不是因为它的“总信息量更大”。至于能否教会模型弃答，还取决于奖励是否让“弃答”的得分不低于“错答”（后续章）。",
+      "hash": "a09771fad34e40a5"
+    },
+    {
+      "id": "ch02.b059",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2.4 过滤式 SFT 的梯度： ∇ log J \\nabla\\log J",
+      "hash": "f9625e990c3e595f",
+      "level": 3
+    },
+    {
+      "id": "ch02.b060",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "固定 x x ，二元奖励，成功概率 J = P π ( R = 1 ) J=P_\\pi(R=1) 。第 k k 轮过滤式 SFT 在 θ k \\theta_k 处的 第一步梯度 是",
+      "hash": "8eeff0062fbcc1f1"
+    },
+    {
+      "id": "ch02.b061",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "𝔼 π k [ R ∇ log π ] J = ∇ J J = ∇ log J \\frac{\\mathbb E_{\\pi_k}[R\\,\\nabla\\log\\pi]}{J}=\\frac{\\nabla J}{J}=\\nabla\\log J",
+      "hash": "ee074d04136f7c75"
+    },
+    {
+      "id": "ch02.b062",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "所以： on-policy 的过滤式 SFT 与策略梯度方向相同，只是前者在最大化 log J \\log J ，后者在最大化 J J 。 步长相差一个 1 / J 1/J ；成功率越低，过滤式的步子越大（它是对“成功”事件做 EM，Dayan & Hinton 1997；ReST-EM 即此思路）。",
+      "hash": "1f685620ae401291"
+    },
+    {
+      "id": "ch02.b063",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "以单个 Bernoulli 的 logit 参数为例： ∂ J / ∂ θ = p ( 1 − p ) \\partial J/\\partial\\theta=p(1-p) ，而 ∂ log J / ∂ θ = 1 − p \\partial\\log J/\\partial\\theta=1-p 。小 p p 时前者消失，后者不消失（当然，二者都需要采到成功样本才能估计，见 §3.2）；这只是二者在起步阶段的一个局部差异。",
+      "hash": "3c1fb32ccca16807"
+    },
+    {
+      "id": "ch02.b064",
+      "kind": "heading",
+      "sectionId": "ch02.b035",
+      "text": "2.5 回答第 1 章的问题",
+      "hash": "c8ac5448f27682e0",
+      "level": 3
+    },
+    {
+      "id": "ch02.b065",
+      "kind": "table",
+      "sectionId": "ch02.b035",
+      "text": "维度 迭代过滤式 SFT 策略梯度族 采样刷新 每轮一批 每步或每几步 权重符号 只有正 可正可负 权重粒度 0 / 1 0/1 连续，可带 advantage 最大化的量 log J \\log J J J （或 J β J_\\beta ） 约束 通常无，靠少步数 KL / 裁剪（后续章）",
+      "hash": "bb98c29773f3666b"
+    },
+    {
+      "id": "ch02.b066",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "答案 ：差别在几个可以单独设定的量：采样分布、权重符号、权重粒度、最大化的量和约束。不是物种差异。“RL 比过滤式 SFT 强多少”因此成了一个可以做消融的问题。已有的一些对照表明，在一些设置里差距不大，差距主要出现在熵、探索和后期。",
+      "hash": "4db8b62ecb651b84"
+    },
+    {
+      "id": "ch02.b067",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "【实验 I4】同一个梯度，不同的采样与权重设置。",
+      "hash": "32f981288d50d382"
+    },
+    {
+      "id": "ch02.b068",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "画面沿用第 1 章 I2 的“详略 × 抽象层级”平面：左图是奖励 R R 的地形（★ 是 SFT 数据，它在坡上，不在最高点），右图是当前策略的概率分布。地形上有两座山：近处的 A（高 0.6），远处且更窄的 B（高 0.95）。",
+      "hash": "e1b83fb2d6dcb886"
+    },
+    {
+      "id": "ch02.b069",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "先预测：",
+      "hash": "93cf47fe30f737e9"
+    },
+    {
+      "id": "ch02.b070",
+      "kind": "list",
+      "sectionId": "ch02.b035",
+      "text": "把采样固定在 π 0 \\pi_0 （ M = ∞ M=\\infty ）与每步重采样（ M = 1 M=1 ），谁的期望奖励终值更高？ “只正”与“只负”期望梯度相同（命题 2），轨迹会相同吗？ 把 π 0 \\pi_0 变窄（模拟 SFT 过度），B 山还找得到吗？ 核宽 σ 从 0.3 调到 3，B 区的概率质量会怎样？",
+      "hash": "76014789836e1f65"
+    },
+    {
+      "id": "ch02.b071",
+      "kind": "paragraph",
+      "sectionId": "ch02.b035",
+      "text": "我的初步推断（均为机制推断）：1 是 M = 1 M=1 更高， M = ∞ M=\\infty 的上限是“ π 0 \\pi_0 的限制分布”。2 是轨迹不同，熵的走向不同。3 是 π 0 \\pi_0 越窄越找不到。4 我没有把握，需要实测。",
+      "hash": "466aa9a3f83e56ec"
+    },
+    {
+      "id": "ch02.b072",
+      "kind": "quote",
+      "sectionId": "ch02.b035",
+      "text": "这个实验要推翻的信念 ：“RL 采样到哪里，就能学到哪里。”实际上，它只能学到 采得到 的地方；外扩靠的是泛化（σ），而 σ 正是第 1 章的归纳偏置。",
+      "hash": "0d2fceca3885fe5f"
+    },
+    {
+      "id": "ch02.b073",
+      "kind": "hr",
+      "sectionId": "ch02.b035",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b074",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3. 采样分布： q q 该选什么，以及训练能不能起步",
+      "hash": "376437568cdf58eb",
+      "level": 2
+    },
+    {
+      "id": "ch02.b075",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "【问题】 既然 q q 可以选择，它应该取什么？",
+      "hash": "c46defa8e5500803"
+    },
+    {
+      "id": "ch02.b076",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3.1 让 q q 靠近 π \\pi 的两个理由",
+      "hash": "9b9d8f96bb54cd7a",
+      "level": 3
+    },
+    {
+      "id": "ch02.b077",
+      "kind": "list",
+      "sectionId": "ch02.b074",
+      "text": "它直接对应 F3。 当 q = π θ q=\\pi_\\theta 时，奖励评价的是模型 自己生成的前缀 上的行为，训练分布和部署分布接近。这与 DAgger 的思路一致：在学习者自己的分布上取标签。区别是：DAgger 有每一步的专家标签，RL 只有终局奖励，因此 RL 还要处理长序列的 信用分配 问题（后续章）。 它能扩大可采到的答案范围，但有前提。 每轮 π \\pi 变了，样本分布跟着变；但根据 §1.3 的第一层意思，外扩只能发生在 当前能采到 的地方。",
+      "hash": "0ef11dd39b572c3b"
+    },
+    {
+      "id": "ch02.b078",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3.2 引理 3：训练能不能起步",
+      "hash": "c5396f516726d7ce",
+      "level": 3
+    },
+    {
+      "id": "ch02.b079",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "对一道二元奖励的题，设 logit 参数为 θ \\theta ，成功率 p = sigmoid ( θ ) p=\\operatorname{sigmoid}(\\theta) ：",
+      "hash": "888a25d4a24d7132"
+    },
+    {
+      "id": "ch02.b080",
+      "kind": "list",
+      "sectionId": "ch02.b074",
+      "text": "梯度大小 ： ∂ J / ∂ θ = p ( 1 − p ) \\partial J/\\partial\\theta=p(1-p) 。 p → 0 p\\to0 时梯度消失。 组采样 （每步采 G G 个）：一组内全对或全错时，组内的 advantage 全为 0，这组就不提供信号（ 零方差组 ）。它的概率是",
+      "hash": "fb4e51c101b46769"
+    },
+    {
+      "id": "ch02.b081",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "P zero = p G + ( 1 − p ) G P_{\\text{zero}}=p^G+(1-p)^G",
+      "hash": "f5601e7408e8c38a"
+    },
+    {
+      "id": "ch02.b082",
+      "kind": "list",
+      "sectionId": "ch02.b074",
+      "text": "首次采到成功所需步数的期望 （ p p 在此期间不变，因为全错时没有更新）：",
+      "hash": "1e2a5aa4cb2f315e"
+    },
+    {
+      "id": "ch02.b083",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "𝔼 [ T escape ] = 1 1 − ( 1 − p ) G ≈ 1 G p ( G p ≪ 1 ) \\mathbb E[T_{\\text{escape}}]=\\frac{1}{1-(1-p)^G}\\;\\approx\\;\\frac{1}{Gp}\\quad(Gp\\ll1)",
+      "hash": "94e41aab3324ee34"
+    },
+    {
+      "id": "ch02.b084",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "推论 ：只有增大 G G 或抬高起点 p 0 p_0 才有用；对 p 0 ≈ 0 p_0\\approx0 的题，训练更久没有用。",
+      "hash": "862617d70a9d9eb4"
+    },
+    {
+      "id": "ch02.b085",
+      "kind": "quote",
+      "sectionId": "ch02.b074",
+      "text": "算一下 ： p 0 = 0.002 , G = 8 p_0=0.002,G=8 ：零信号概率 ( 0.998 ) 8 ≈ 0.984 (0.998)^8\\approx0.984 ， 𝔼 [ T ] ≈ 63 \\mathbb E[T]\\approx63 步。 G = 64 G=64 ：零信号 ≈ 0.88 \\approx0.88 ， 𝔼 [ T ] ≈ 8 \\mathbb E[T]\\approx8 步。",
+      "hash": "df595d50671284a6"
+    },
+    {
+      "id": "ch02.b086",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "【实验 I6】起步：什么时候开始学。 先预测： p 0 p_0 差 10 倍，起步时间差多少？把 G G 翻倍呢？最后看：把 advantage 再除以组内标准差（一种常见的归一化）后，曲线怎么变？",
+      "hash": "da32dc0b1fbb9688"
+    },
+    {
+      "id": "ch02.b087",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3.3 SFT 的位置：把起点抬高",
+      "hash": "92fd082673c2c054",
+      "level": 3
+    },
+    {
+      "id": "ch02.b088",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "SFT 放在 RL 之前，作用是把 p 0 p_0 从接近 0 抬到非零，让上面那个信号存在（常被称为 冷启动 ）。",
+      "hash": "a6d5e87ab577fb72"
+    },
+    {
+      "id": "ch02.b089",
+      "kind": "list",
+      "sectionId": "ch02.b074",
+      "text": "纯 RL 能起步的例子 ：DeepSeek-R1-Zero 直接对基座模型做 RL，不经 SFT。条件是基座在数学 / 代码题上 p 0 p_0 本来就不为零。 起不来的情形 ：任务格式复杂、基座几乎从不输出合规格式时， p 0 ≈ 0 p_0\\approx0 ，信号为零。",
+      "hash": "042461340986c7f2"
+    },
+    {
+      "id": "ch02.b090",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3.4 探索：从已采到的地方延伸到邻近",
+      "hash": "cf5ac93afba9c760",
+      "level": 3
+    },
+    {
+      "id": "ch02.b091",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "在表格极限下（I4 中 σ≈0），概率质量无法跳到从未采到的地方。有核平滑时，邻近的高分样本能把附近抬起来。由此可以提出一个猜想：RL 的探索与第 1 章的 F1 是同一个机制在两个方向上的表现——归纳偏置决定了“邻近”是什么意思。",
+      "hash": "ca4799bf3e87d947"
+    },
+    {
+      "id": "ch02.b092",
+      "kind": "heading",
+      "sectionId": "ch02.b074",
+      "text": "3.5 锐化还是扩展：一个开放问题",
+      "hash": "2f9274305571d319",
+      "level": 3
+    },
+    {
+      "id": "ch02.b093",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "pass@ k = 𝔼 x [ 1 − ( 1 − p x ) k ] \\text{pass@}k=\\mathbb E_x\\big[1-(1-p_x)^k\\big] 。",
+      "hash": "38bf12f85db0b4e7"
+    },
+    {
+      "id": "ch02.b094",
+      "kind": "list",
+      "sectionId": "ch02.b074",
+      "text": "在一个简化的玩具模型里（每个题有独立 logit，梯度精确），每题的 p x p_x 只会上升，所以 pass@ k k 不会下降。只是当 k k 已经很大时，基座本来就接近饱和，增益很小。 真实训练里有参数共享、有限样本、熵塌缩，可能使大 k k 的 pass@ k k 不升甚至下降。Yue et al.（2025）报告 RLVR 后大 k k 的 pass@ k k 不超过基座，但有后续工作反驳（如 ProRL，Liu et al., 2025）。",
+      "hash": "b9dd1312a1de2309"
+    },
+    {
+      "id": "ch02.b095",
+      "kind": "paragraph",
+      "sectionId": "ch02.b074",
+      "text": "这是一个开放问题：目前没有一致的结论。",
+      "hash": "0b5c77ccc2628f9a"
+    },
+    {
+      "id": "ch02.b096",
+      "kind": "hr",
+      "sectionId": "ch02.b074",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b097",
+      "kind": "heading",
+      "sectionId": "ch02.b097",
+      "text": "4. 代理奖励：优化它会发生什么",
+      "hash": "2e8f83949beaae20",
+      "level": 2
+    },
+    {
+      "id": "ch02.b098",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "【问题】 如果奖励 R R 是学出来的 R ̂ \\hat R ，而真目标是 R * R^* ，那么优化 R ̂ \\hat R 会发生什么？",
+      "hash": "23d3d0ef0b98f8ce"
+    },
+    {
+      "id": "ch02.b099",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "【实验 I5】优化强度与代理失配。 先预测：把 N N 从 1 调到 16384，真实奖励 𝔼 [ R * ] \\mathbb E[R^*] 单调升吗？换成“线性外推的奖励模型”呢？标注数据多了呢？",
+      "hash": "76486dae18b7e1ab"
+    },
+    {
+      "id": "ch02.b100",
+      "kind": "quote",
+      "sectionId": "ch02.b097",
+      "text": "这个实验要推翻的信念 ：“奖励模型分数越高，模型越好。”",
+      "hash": "6f46c246b532d697"
+    },
+    {
+      "id": "ch02.b101",
+      "kind": "heading",
+      "sectionId": "ch02.b097",
+      "text": "4.1 过优化",
+      "hash": "565ff7a2855fb478",
+      "level": 3
+    },
+    {
+      "id": "ch02.b102",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "Gao, Schulman & Hilton（2022）观察到：随着优化强度增大（用离初始策略的 KL 距离衡量），代理奖励持续上升，但“金标准”奖励先升后降。曲线的形状、峰值位置随奖励模型的数据量和参数量变化。",
+      "hash": "bcda6b108d1c3bb9"
+    },
+    {
+      "id": "ch02.b103",
+      "kind": "heading",
+      "sectionId": "ch02.b097",
+      "text": "4.2 best-of-N：一个可以精确计算的例子",
+      "hash": "2eaf7b7fd172fb26",
+      "level": 3
+    },
+    {
+      "id": "ch02.b104",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "从 π 0 \\pi_0 采 N N 个、取 R ̂ \\hat R 最大者。把候选回答按 R ̂ \\hat R 从低到高排好，设前 k k 个候选的累计概率质量为 F k F_k ，则",
+      "hash": "f5edf7c7776fbf7f"
+    },
+    {
+      "id": "ch02.b105",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "P N ( 选中第 k 个 ) = F k N − F k − 1 N , 𝔼 [ R * ( 选中 ) ] = ∑ k P N ( k ) R k * P_N(\\text{选中第 }k\\text{ 个})=F_k^N-F_{k-1}^N,\\qquad \\mathbb E[R^*(\\text{选中})]=\\sum_kP_N(k)R^*_k",
+      "hash": "743e433f882590f3"
+    },
+    {
+      "id": "ch02.b106",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "这是 精确期望 ，不需要蒙特卡洛。它离 π 0 \\pi_0 的 KL 大约是 ln N − N − 1 N \\ln N-\\frac{N-1}{N} ；严格地说，这是一个上界（Beirami et al., 2024）。",
+      "hash": "7aaf1dfaecbb0231"
+    },
+    {
+      "id": "ch02.b107",
+      "kind": "heading",
+      "sectionId": "ch02.b097",
+      "text": "4.3 奖励模型也有归纳偏置",
+      "hash": "55bcd4e4167825e5",
+      "level": 3
+    },
+    {
+      "id": "ch02.b108",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "回扣第 1 章： R ̂ \\hat R 在标注数据之外的值，取决于它的归纳偏置。",
+      "hash": "ef74b0ac77ae365f"
+    },
+    {
+      "id": "ch02.b109",
+      "kind": "list",
+      "sectionId": "ch02.b097",
+      "text": "核回归 （局部）：在未标注的地方回到均值。优化它会专门挑中噪声最大的尖峰（赢者诅咒：被选中的恰是误差为正的样本）。 线性模型 （外推）：沿它估出的斜率一直往外推。优化它会冲向远离数据的角落，真实得分先升后降（长度偏置是这类外推的典型）。",
+      "hash": "c7620225f94bd6b6"
+    },
+    {
+      "id": "ch02.b110",
+      "kind": "heading",
+      "sectionId": "ch02.b097",
+      "text": "4.4 验证器也不是完全可靠",
+      "hash": "cac73b8c363b20dd",
+      "level": 3
+    },
+    {
+      "id": "ch02.b111",
+      "kind": "paragraph",
+      "sectionId": "ch02.b097",
+      "text": "验证器没有奖励模型那种泛化误差，但它 只验证它验证的东西 ：答案匹配会被格式和边界情形钻空子，单元测试覆盖不全也会被利用（Cobbe et al., 2021 用结果验证器；Lightman et al., 2023 研究过程验证）。 稠密化奖励 （给部分分）能让训练容易起步（§3.2），但也扩大了可被利用的范围。这是一个权衡，不是免费的改进。",
+      "hash": "3f02969c30f4f660"
+    },
+    {
+      "id": "ch02.b112",
+      "kind": "hr",
+      "sectionId": "ch02.b097",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b113",
+      "kind": "heading",
+      "sectionId": "ch02.b113",
+      "text": "5. 后训练流水线与四个角色",
+      "hash": "43d9c8defae81eb0",
+      "level": 2
+    },
+    {
+      "id": "ch02.b114",
+      "kind": "paragraph",
+      "sectionId": "ch02.b113",
+      "text": "这一节把后面几章会用到的流程和符号先定下来。",
+      "hash": "12d04c2c40d78e1f"
+    },
+    {
+      "id": "ch02.b115",
+      "kind": "heading",
+      "sectionId": "ch02.b113",
+      "text": "5.1 后训练流水线",
+      "hash": "195c81482c823bba",
+      "level": 3
+    },
+    {
+      "id": "ch02.b116",
+      "kind": "paragraph",
+      "sectionId": "ch02.b113",
+      "text": "先看后训练的整体流程：",
+      "hash": "9d751b8ec4a42da3"
+    },
+    {
+      "id": "ch02.b117",
+      "kind": "table",
+      "sectionId": "ch02.b113",
+      "text": "# 阶段 数据 数据由谁产生 作用 0 预训练 海量无标注文本 互联网 知识与语言能力 1 SFT (指令, 回答) 人 写 格式、冷启动（抬高 p 0 p_0 ） 2 偏好优化（RLHF / DPO 等） (指令, 更好, 更差) 人 比较 风格与取舍 3 RLVR (题目, 可判定答案) 程序 判定 把已有能力的成功率抬高，是否扩展新能力有争议（§3.5）",
+      "hash": "86542a02200581e1"
+    },
+    {
+      "id": "ch02.b118",
+      "kind": "paragraph",
+      "sectionId": "ch02.b113",
+      "text": "“RLVR”一词来自 Tülu 3（Lambert et al., 2024）。",
+      "hash": "f641b9d7501cd3c8"
+    },
+    {
+      "id": "ch02.b119",
+      "kind": "heading",
+      "sectionId": "ch02.b113",
+      "text": "5.2 四个角色（以 PPO-RLHF 为例）",
+      "hash": "262d486308d41f24",
+      "level": 3
+    },
+    {
+      "id": "ch02.b120",
+      "kind": "table",
+      "sectionId": "ch02.b113",
+      "text": "角色 符号 RL 期间更新？ 在其他配方里 策略 π θ \\pi_\\theta ✅ 始终存在 参考 π ref \\pi_{\\text{ref}} ❌ 提供 KL 约束（命题 0）； 有的配方去掉 奖励模型 r ϕ r_\\phi ❌ RLVR 里被验证器取代（无参数）；DPO 里隐式存在 价值（critic） V ψ V_\\psi ✅ GRPO 用组内均值作基线， 不需要 critic",
+      "hash": "72309b38379caac7"
+    },
+    {
+      "id": "ch02.b121",
+      "kind": "paragraph",
+      "sectionId": "ch02.b113",
+      "text": "三个要点 ：",
+      "hash": "a21fa135ad6a3df6"
+    },
+    {
+      "id": "ch02.b122",
+      "kind": "list",
+      "sectionId": "ch02.b113",
+      "text": "被优化的是 π θ \\pi_\\theta （PPO 里还有 V ψ V_\\psi ）。 R R 是冻结的奖励模型，或没有参数的验证器。 R R 是代理 ，验证器也是（对真目标的窄代理），所以 §4 总适用。 π ref \\pi_{\\text{ref}} 的作用是提供命题 0 里的参照 ；有些配方不使用它。是否使用它是配方的选择。",
+      "hash": "45bec56eb4c6072d"
+    },
+    {
+      "id": "ch02.b123",
+      "kind": "hr",
+      "sectionId": "ch02.b113",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b124",
+      "kind": "heading",
+      "sectionId": "ch02.b124",
+      "text": "6. 小结：RL 解决了多少",
+      "hash": "c0c51d06745d4f49",
+      "level": 2
+    },
+    {
+      "id": "ch02.b125",
+      "kind": "table",
+      "sectionId": "ch02.b124",
+      "text": "失效 RL 的回应 仍未解决 （后续章） F1 形状失配 对任意 y y 评价（RM 外推 / 验证器） 问题转移到奖励的泛化（§4） F2 示范者上限 判断替代写作 判断者的上限；验证器的覆盖 F3 复合误差 on-policy 采样 长序列信用分配、梯度方差 F4 知识失配、无负信号 on-policy 负样本 需要奖励设计让弃答 ≥ 错答",
+      "hash": "57a93f3c729c3519"
+    },
+    {
+      "id": "ch02.b126",
+      "kind": "paragraph",
+      "sectionId": "ch02.b124",
+      "text": "RL 没有让这些问题消失，而是把它们重新分配到别处。 每一行的右列就是后面一章的入口：方差与信用分配（策略梯度章）、信赖域与 KL（PPO 章）、代理奖励（奖励章）、熵与崩溃（诊断章）。",
+      "hash": "ef333228d5a38359"
+    },
+    {
+      "id": "ch02.b127",
+      "kind": "hr",
+      "sectionId": "ch02.b124",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b128",
+      "kind": "heading",
+      "sectionId": "ch02.b128",
+      "text": "7. 自测",
+      "hash": "b1d434bf9675a5bf",
+      "level": 2
+    },
+    {
+      "id": "ch02.b129",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 SFT： q = p ̂ q=\\hat p ， w = 1 w=1 。过滤式： q = π k q=\\pi_k ， w = 1 [ R ≥ τ ] / Z w=\\mathbb 1[R\\ge\\tau]/Z 。REINFORCE： q = π θ q=\\pi_\\theta ， w = R w=R （可减基线）。",
+      "hash": "74592a0ec13bb079"
+    },
+    {
+      "id": "ch02.b130",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 成功： ( 1 , 0 , 0.8 ) (1,\\,0,\\,0.8) 。失败： ( 0 , − 1 , − 0.2 ) (0,\\,-1,\\,-0.2) 。三者期望梯度都等于 ∇ J \\nabla J （相差常数，期望为零）；但单样本的更新方向和方差不同。",
+      "hash": "d2f1a5b2f3cc15c2"
+    },
+    {
+      "id": "ch02.b131",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 π ref \\pi_{\\text{ref}} ； arg max R \\arg\\max R 上的 delta。支撑 ⊆ π ref \\pi_{\\text{ref}} 的支撑。",
+      "hash": "c9759a3819224bc5"
+    },
+    {
+      "id": "ch02.b132",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 0.984 0.984 ， ≈ 63 \\approx63 ； 0.88 0.88 ， ≈ 8 \\approx8 。",
+      "hash": "4d688c85158ff25d"
+    },
+    {
+      "id": "ch02.b133",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 这是 RFT： q = π 0 q=\\pi_0 （若不迭代， q q 固定）， w = 1 [ 最高分 ] w=\\mathbb 1[\\text{最高分}] ，最大化 log J \\log J 一类的量。若迭代多轮、每轮用新模型重采，就是 ReST / expert iteration。它是策略梯度族的相邻成员，属于 RL 这一族，但不是在线 RL。区别在刷新频率、有无负权重、权重粒度和是否有 KL。",
+      "hash": "5562312e5f182d47"
+    },
+    {
+      "id": "ch02.b134",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 当 p → 0 p\\to0 时梯度 p ( 1 − p ) → 0 p(1-p)\\to0 ，零方差组比例高，训练起不来。改进：① 先 SFT 抬高 p 0 p_0 ，或过滤掉全对 / 全错的题（动态采样，DAPO 一类）。② 给部分分（稠密化），风险是扩大可被利用的面（§4.4）。",
+      "hash": "6dd0bff11e1d9921"
+    },
+    {
+      "id": "ch02.b135",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 (a) 错。“一定”过强：受限于起步概率、采样支撑、方差、步数。(b)(c) 对。",
+      "hash": "672e6688a44107d6"
+    },
+    {
+      "id": "ch02.b136",
+      "kind": "details",
+      "sectionId": "ch02.b128",
+      "text": "答案 q q ：固定 vs 在线（或刷新间隔）； w w 符号：只正 vs 正负； w w 粒度： 0 / 1 0/1 vs 连续。固定奖励与总采样量，记录 pass@1、pass@ k k 、熵、起步时间。",
+      "hash": "97327a0bc2586c94"
+    },
+    {
+      "id": "ch02.b137",
+      "kind": "hr",
+      "sectionId": "ch02.b128",
+      "text": "",
+      "hash": "e3b0c44298fc1c14"
+    },
+    {
+      "id": "ch02.b138",
+      "kind": "heading",
+      "sectionId": "ch02.b138",
+      "text": "8. 常见误解",
+      "hash": "33ad6fc0bcfa031d",
+      "level": 2
+    },
+    {
+      "id": "ch02.b139",
+      "kind": "table",
+      "sectionId": "ch02.b138",
+      "text": "误解 精确化 “RL 是另一个物种” 同属 ( q , w ) (q,w) 族；差别在 q q 和 w w 的选择 “有了奖励就不需要在线采样” 是否在线是一个连续的量，且受起步概率支配 “负样本把模型推向好答案” 负样本的更新按现有概率重新分配，不指向“好” “RL 的分布更厚” 无正则的最优解是 delta；形状由 β \\beta 与 π ref \\pi_{\\text{ref}} 决定 “奖励的定义域是整个 𝒴 \\mathcal Y ，所以覆盖面” 值是外推出来的，问题转移到奖励泛化 “RL 探索整个回答空间” 受采样支撑和起步概率约束；KL 只是部分配方的额外约束 “模型知道答案但不说” 一部分是真的：采样成功率低但非零，RL 把它抬高（锐化）；是否产生新能力有争议（§3.5） “稠密奖励总是更好” 起步更容易，但可被利用的面更大",
+      "hash": "1b9968d36b771c58"
+    },
+    {
+      "id": "ch02.b140",
+      "kind": "heading",
+      "sectionId": "ch02.b140",
+      "text": "9. 可证伪判断（均为猜想）",
+      "hash": "d9b8980816e8c233",
+      "level": 2
+    },
+    {
+      "id": "ch02.b141",
+      "kind": "list",
+      "sectionId": "ch02.b140",
+      "text": "H4 ：二元奖励任务上，迭代过滤式 SFT 与 on-policy 策略梯度在早期 pass@1 的差距小；差距主要出现在训练后期的熵与大 k k 的 pass@ k k 上（来自 Xiong et al., 2025 的对照）。 H5 ：每题的学习启动时间 ∝ 1 / ( G p 0 ) \\propto 1/(G\\,p_0) （对 p 0 p_0 小的题）；SFT 过窄（大 SFT 后熵低）的 π 0 \\pi_0 使后续 RL 的探索更慢。 H6 ：过优化曲线中，真实奖励的峰值位置随奖励模型训练数据量增大而右移（峰值对应的优化强度变大）（与 Gao et al., 2022 的实验方向一致）。",
+      "hash": "bda5055eeaa30658"
+    },
+    {
+      "id": "ch02.b142",
+      "kind": "paragraph",
+      "sectionId": "ch02.b140",
+      "text": "反驳条件 ：如果 H4 中差距在早期就显著，H5 中启动时间与 1 / ( G p 0 ) 1/(Gp_0) 偏离量级，或 H6 中峰值位置与数据量无关，这些猜想就被推翻。",
+      "hash": "b7af68864fc1cc78"
+    },
+    {
+      "id": "ch02.b143",
+      "kind": "heading",
+      "sectionId": "ch02.b143",
+      "text": "10. 论文卡片",
+      "hash": "96be42b342364bd3",
+      "level": 2
+    },
+    {
+      "id": "ch02.b144",
+      "kind": "table",
+      "sectionId": "ch02.b143",
+      "text": "挂在哪 出处 读法 编号 §1.1 Christiano et al. 2017 看后空翻实验的标注量 arXiv:1706.03741 §1.2 Bradley–Terry 1952；Ziegler 2019；Stiennon 2020；Ouyang 2022 成对偏好如何变成奖励模型 Biometrika 39(3/4)；arXiv:1909.08593；arXiv:2009.01325；arXiv:2203.02155 §1.3 Peters & Schaal 2007；Levine 2018；Rafailov et al. 2023 闭式最优解的出处 ICML 2007；arXiv:1805.00909；arXiv:2305.18290 §2.1 Williams 1992；Sutton et al. 1999 REINFORCE 与策略梯度定理 Machine Learning 8:229–256；NeurIPS 1999 §2.4 Singh et al. 2023（ReST-EM）；Dong 2023（RAFT）；Zelikman 2022（STaR）；Anthony 2017 迭代过滤式 SFT 的变体 arXiv:2312.06585；arXiv:2304.06767；arXiv:2203.14465；arXiv:1705.08439 §0 / §2.5 Xiong et al. 2025 RAFT++ 对 GRPO arXiv:2504.11343 §2.3 Zhu et al. 2025；Tajwar et al. 2024 负样本、on-policy 数据的作用 arXiv:2506.01347；arXiv:2404.14367 §3.3 Shao 2024（GRPO）；DeepSeek-R1 2025；Liu 2025（Dr. GRPO，标准差归一的争议） R1-Zero 与组内基线 arXiv:2402.03300；arXiv:2501.12948；arXiv:2503.20783 §3.2 / §5.2 Yu et al. 2025（DAPO） 动态采样、去 KL arXiv:2503.14476 §4.1 Gao, Schulman & Hilton 2022 过优化曲线 arXiv:2210.10760 §4.2 Nakano 2021；Beirami 2024 best-of-N 的 KL arXiv:2112.09332；arXiv:2401.01879 §3.5 Yue et al. 2025；Liu et al. 2025（ProRL）；Kirk et al. 2023 锐化 vs 扩展 arXiv:2504.13837；arXiv:2505.24864；arXiv:2310.06452 §5.1 Lambert et al. 2024（Tülu 3） RLVR 一词 arXiv:2411.15124 §4.4 Cobbe et al. 2021；Lightman et al. 2023 结果与过程验证器 arXiv:2110.14168；arXiv:2305.20050",
+      "hash": "0a54fd7ea6a4f25d"
+    }
+  ],
+  "refs": [
+    {
+      "id": "ref_ch02_001",
+      "sectionId": "ch02.b014",
+      "anchorBlockId": "ch02.b017",
+      "kind": "paper",
+      "materialId": "1706.03741",
+      "title": "Deep reinforcement learning from human preferences",
+      "loc": "p.8 / §3.2 后空翻实验",
+      "page": 8,
+      "highlight": "This behavior was trained using 900 queries in less than an hour.",
+      "claim": "约 900 次人类比较学会后空翻"
+    },
+    {
+      "id": "ref_ch02_002",
+      "sectionId": "ch02.b014",
+      "anchorBlockId": "ch02.b029",
+      "kind": "paper",
+      "materialId": "2305.18290",
+      "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+      "loc": "p.4 / §4 Direct Preference Optimization",
+      "page": 4,
+      "highlight": "our goal is to derive a simple approach for policy optimization using preferences directly",
+      "claim": "从 KL 正则最优解推出 DPO"
+    },
+    {
+      "id": "ref_ch02_003",
+      "sectionId": "ch02.b014",
+      "anchorBlockId": "ch02.b033",
+      "kind": "paper",
+      "materialId": "2503.14476",
+      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+      "loc": "p.2 / §1 贡献",
+      "page": 2,
+      "highlight": "Clip-Higher, which promotes the diversity of the system and avoids entropy collapse",
+      "claim": "动态采样、去 KL 与 clip-higher"
+    },
+    {
+      "id": "ref_ch02_004",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b041",
+      "kind": "paper",
+      "materialId": "williams-1992",
+      "title": "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "These algorithms, called REINFORCE algorithms",
+      "claim": "REINFORCE 原始论文"
+    },
+    {
+      "id": "ref_ch02_005",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b056",
+      "kind": "paper",
+      "materialId": "2506.01347",
+      "title": "The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "training with only negative samples—without reinforcing correct responses—can be highly effective",
+      "claim": "负样本与输出多样性"
+    },
+    {
+      "id": "ref_ch02_006",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b062",
+      "kind": "paper",
+      "materialId": "dayan-hinton-1997",
+      "title": "Using Expectation-Maximization for Reinforcement Learning",
+      "loc": "p.3 / EM 类比",
+      "page": 3,
+      "highlight": "The guarantee comes for exactly the same reason as in the expectation-maximization (EM) algorithm",
+      "claim": "过滤式 SFT 与 EM 的关系"
+    },
+    {
+      "id": "ref_ch02_007",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b066",
+      "kind": "paper",
+      "materialId": "2504.11343",
+      "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "a simple rejection sampling baseline, RAFT, which trains only on positively rewarded samples, yields competitive performance than GRPO and PPO",
+      "claim": "过滤式 SFT 对 GRPO 的对照"
+    },
+    {
+      "id": "ref_ch02_008",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b066",
+      "kind": "paper",
+      "materialId": "2203.14465",
+      "title": "STaR: Bootstrapping Reasoning With Reasoning",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "if the generated answers are wrong, try again to generate a rationale given the correct answer",
+      "claim": "自举推理"
+    },
+    {
+      "id": "ref_ch02_009",
+      "sectionId": "ch02.b074",
+      "anchorBlockId": "ch02.b088",
+      "kind": "paper",
+      "materialId": "2501.12948",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "loc": "p.2 / §1",
+      "page": 2,
+      "highlight": "we bypass the conventional supervised fine-tuning (SFT) phase before RL training",
+      "claim": "不经 SFT 的 R1-Zero 与冷启动"
+    },
+    {
+      "id": "ref_ch02_010",
+      "sectionId": "ch02.b074",
+      "anchorBlockId": "ch02.b094",
+      "kind": "paper",
+      "materialId": "2504.13837",
+      "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "base models achieve higher pass@k score when k is large",
+      "claim": "RLVR 后大 k 的 pass@k"
+    },
+    {
+      "id": "ref_ch02_011",
+      "sectionId": "ch02.b074",
+      "anchorBlockId": "ch02.b094",
+      "kind": "paper",
+      "materialId": "2505.24864",
+      "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "prolonged RL (ProRL) training can uncover novel reasoning strategies",
+      "claim": "长程 RL 是否扩展能力边界"
+    },
+    {
+      "id": "ref_ch02_012",
+      "sectionId": "ch02.b097",
+      "anchorBlockId": "ch02.b102",
+      "kind": "paper",
+      "materialId": "2210.10760",
+      "title": "Scaling Laws for Reward Model Overoptimization",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "optimizing its value too much can hinder ground truth performance",
+      "claim": "过优化曲线"
+    },
+    {
+      "id": "ref_ch02_013",
+      "sectionId": "ch02.b097",
+      "anchorBlockId": "ch02.b106",
+      "kind": "paper",
+      "materialId": "2401.01879",
+      "title": "Theoretical guarantees on the best-of-n alignment policy",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "we disprove the validity of this claim, and show that it is an upper bound on the actual KL divergence",
+      "claim": "best-of-N 的 KL 上界"
+    },
+    {
+      "id": "ref_ch02_014",
+      "sectionId": "ch02.b097",
+      "anchorBlockId": "ch02.b111",
+      "kind": "paper",
+      "materialId": "2110.14168",
+      "title": "Training Verifiers to Solve Math Word Problems",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "we propose training verifiers to judge the correctness of model completions",
+      "claim": "用结果验证器评测推理"
+    },
+    {
+      "id": "ref_ch02_015",
+      "sectionId": "ch02.b097",
+      "anchorBlockId": "ch02.b111",
+      "kind": "paper",
+      "materialId": "2305.20050",
+      "title": "Let's Verify Step by Step",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "process supervision significantly outperforms outcome supervision",
+      "claim": "Let’s Verify Step by Step"
+    },
+    {
+      "id": "ref_ch02_016",
+      "sectionId": "ch02.b113",
+      "anchorBlockId": "ch02.b118",
+      "kind": "paper",
+      "materialId": "2411.15124",
+      "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+      "loc": "p.1 / 摘要",
+      "page": 1,
+      "highlight": "novel method we call Reinforcement Learning with Verifiable Rewards (RLVR)",
+      "claim": "RLVR 一词与配方"
+    },
+    {
+      "id": "ref_ch02_017",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "1706.03741",
+      "title": "Deep reinforcement learning from human preferences",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_018",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "1909.08593",
+      "title": "Fine-Tuning Language Models from Human Preferences",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_019",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2009.01325",
+      "title": "Learning to summarize from human feedback",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_020",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2203.02155",
+      "title": "Training language models to follow instructions with human feedback",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_021",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "1805.00909",
+      "title": "Reinforcement Learning and Control as Probabilistic Inference: Tutorial and Review",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_022",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2305.18290",
+      "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_023",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2312.06585",
+      "title": "Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_024",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2304.06767",
+      "title": "RAFT: Reward rAnked FineTuning for Generative Foundation Model Alignment",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_025",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2203.14465",
+      "title": "STaR: Bootstrapping Reasoning With Reasoning",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_026",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "1705.08439",
+      "title": "Thinking Fast and Slow with Deep Learning and Tree Search",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_027",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2504.11343",
+      "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_028",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2506.01347",
+      "title": "The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_029",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2404.14367",
+      "title": "Preference Fine-Tuning of LLMs Should Leverage Suboptimal, On-Policy Data",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_030",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2402.03300",
+      "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_031",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2501.12948",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_032",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2503.20783",
+      "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_033",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2503.14476",
+      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_034",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2210.10760",
+      "title": "Scaling Laws for Reward Model Overoptimization",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_035",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2112.09332",
+      "title": "WebGPT: Browser-assisted question-answering with human feedback",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_036",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2401.01879",
+      "title": "Theoretical guarantees on the best-of-n alignment policy",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_037",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2504.13837",
+      "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_038",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2505.24864",
+      "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_039",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2310.06452",
+      "title": "Understanding the Effects of RLHF on LLM Generalisation and Diversity",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_040",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2411.15124",
+      "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_041",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2110.14168",
+      "title": "Training Verifiers to Solve Math Word Problems",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    },
+    {
+      "id": "ref_ch02_042",
+      "sectionId": "ch02.b143",
+      "anchorBlockId": "ch02.b144",
+      "kind": "paper",
+      "materialId": "2305.20050",
+      "title": "Let's Verify Step by Step",
+      "loc": "",
+      "highlight": "",
+      "claim": ""
+    }
+  ]
+}

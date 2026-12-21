@@ -1,9 +1,8 @@
 /**
  * DSH Host half of the RL learning workbench.
  *
- * V1: expose the file-first Wiki + review scheduler over
- *   /learning/api/*
- * and let the Client main panel read/write it.
+ * 暴露知识树（文件版）+ 阅读 / 边注 / 复习 over /learning/api/*。
+ * Wiki 已删除（docs/design/20）。
  */
 import os from 'node:os'
 import { spawn } from 'node:child_process'
@@ -12,7 +11,7 @@ import { createReadStream } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { LearningService } from './src/learning-service.mjs'
-import { WikiError } from './src/wiki-store.mjs'
+import { TreeError } from './src/tree-store.mjs'
 import { ReviewError } from './src/review-store.mjs'
 
 export const name = 'rl-learning-workbench'
@@ -73,6 +72,44 @@ async function handle(service, llmConfig, ctx, req, res) {
     }
     if (method === 'GET' && route === '/status') return json(res, 200, await service.status())
     if (method === 'GET' && route === '/tree') return json(res, 200, await service.getTree())
+    if (method === 'GET' && route === '/tree/state') return json(res, 200, await service.getTreeState())
+    if (method === 'POST' && route === '/tree/ingest') {
+      const body = await readJson(req)
+      return json(res, 200, await service.requestTreeIngest({
+        chapterId: required(body.chapterId, 'chapterId'),
+        throughBlockId: body.throughBlockId,
+        reason: body.reason,
+      }, treeLlm(ctx, llmConfig)))
+    }
+    if (method === 'POST' && route === '/tree/retry') {
+      const body = await readJson(req)
+      return json(res, 200, await service.retryTree({
+        chapterId: required(body.chapterId, 'chapterId'),
+        force: Boolean(body.force),
+      }, treeLlm(ctx, llmConfig)))
+    }
+    if (method === 'POST' && route === '/tree/confirm') {
+      const body = await readJson(req)
+      return json(res, 200, await service.confirmTree(body))
+    }
+    if (method === 'POST' && route === '/tree/reject') {
+      const body = await readJson(req)
+      return json(res, 200, await service.rejectTree(body))
+    }
+    if (method === 'POST' && route === '/tree/merge') {
+      const body = await readJson(req)
+      return json(res, 200, await service.mergeConcept({
+        fromId: required(body.fromId, 'fromId'),
+        toId: required(body.toId, 'toId'),
+      }))
+    }
+    if (method === 'POST' && route === '/tree/definition') {
+      const body = await readJson(req)
+      return json(res, 200, await service.updateTreeDefinition({
+        id: required(body.id, 'id'),
+        definition: required(body.definition, 'definition'),
+      }))
+    }
     if (method === 'GET' && route === '/material') {
       return json(res, 200, { ok: true, material: await service.getMaterial(required(url.searchParams.get('id'), 'id')) })
     }
@@ -105,10 +142,6 @@ async function handle(service, llmConfig, ctx, req, res) {
     }
     if (method === 'GET' && route === '/notes') {
       return json(res, 200, await service.listNotes(required(url.searchParams.get('chapter'), 'chapter')))
-    }
-    if (method === 'POST' && route === '/wiki/delete') {
-      const body = await readJson(req)
-      return json(res, 200, await service.deletePage(required(body.slug, 'slug')))
     }
     if (method === 'POST' && route === '/ask') {
       const body = await readJson(req)
@@ -206,36 +239,6 @@ async function handle(service, llmConfig, ctx, req, res) {
       const body = await readJson(req)
       return json(res, 200, await service.resetChapterEdit(required(body.chapterId, 'chapterId')))
     }
-    if (method === 'POST' && route === '/ingest') {
-      const body = await readJson(req)
-      const chapterId = required(body.chapterId, 'chapterId')
-      return json(res, 200, await service.ingestChapter(chapterId, (prompt, system) => runLlm(ctx, llmConfig, prompt, system)))
-    }
-    if (method === 'GET' && route === '/wiki/index') return json(res, 200, await service.readIndex())
-    if (method === 'GET' && route === '/wiki/pages') return json(res, 200, await service.listPages())
-    if (method === 'GET' && route === '/wiki/page') {
-      return json(res, 200, await service.readPage(required(url.searchParams.get('slug'), 'slug')))
-    }
-    if (method === 'POST' && route === '/wiki/page') {
-      const body = await readJson(req)
-      return json(res, 200, await service.writePage(
-        required(body.slug, 'slug'),
-        required(body.content, 'content'),
-        {
-          actor: body.actor === 'ai' ? 'ai' : 'user',
-          reason: body.reason,
-          summary: body.summary,
-          allowHumanEdit: Boolean(body.allowHumanEdit),
-        },
-      ))
-    }
-    if (method === 'POST' && route === '/wiki/restore') {
-      const body = await readJson(req)
-      return json(res, 200, await service.restorePage(required(body.slug, 'slug')))
-    }
-    if (method === 'POST' && route === '/wiki/lint') {
-      return json(res, 200, await service.lint())
-    }
     if (method === 'GET' && route === '/review/due') {
       const limit = Number(url.searchParams.get('limit') || 3)
       return json(res, 200, await service.due(Math.max(1, Math.min(20, limit))))
@@ -266,10 +269,7 @@ async function handle(service, llmConfig, ctx, req, res) {
 
 function statusFor(error) {
   if (error?.status) return error.status
-  if (error instanceof WikiError) {
-    if (error.code === 'not-found' || error.code === 'no-history') return 404
-    return 400
-  }
+  if (error instanceof TreeError) return error.status || (error.code === 'not-found' ? 404 : 400)
   if (error?.code === 'chapter-not-found') return 404
   if (error?.code === 'llm-unavailable') return 503
   if (error?.code === 'llm-failed') return 502
@@ -354,10 +354,19 @@ async function renderFormula(tex, display) {
   return stdout.trim()
 }
 
+function treeLlm(ctx, llmConfig) {
+  return (prompt, system) => runLlm(ctx, llmConfig, prompt, system, {
+    label: '整理知识树',
+    maxTokens: 8000,
+    temperature: 0.2,
+  })
+}
+
 async function runLlm(ctx, config, prompt, system, options = {}) {
+
   const llm = ctx.llm
   if (!llm || typeof llm.stream !== 'function' || typeof llm.listProviders !== 'function') {
-    const error = new Error('当前 Host 没有可用的 LLM 服务，章末 ingest 暂不可用')
+    const error = new Error('当前 Host 没有可用的 LLM 服务，AI 整理暂不可用')
     error.code = 'llm-unavailable'
     throw error
   }
@@ -368,7 +377,7 @@ async function runLlm(ctx, config, prompt, system, options = {}) {
     const models = await llm.listModels(provider)
     const model = config.model || models.find((item) => item.id)?.id
     if (!model) throw new Error(`provider ${provider} 没有可用模型`)
-    ctx.logger?.info?.(`[learning] ${options.label || 'ingest'} using ${provider}/${model}`)
+    ctx.logger?.info?.(`[learning] ${options.label || 'AI 整理'} using ${provider}/${model}`)
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 120_000)
     let text = ''
@@ -388,7 +397,7 @@ async function runLlm(ctx, config, prompt, system, options = {}) {
         if (chunk.type === 'text-delta') text += chunk.text
         if (chunk.type === 'block-end' && chunk.block && chunk.block.type === 'text') blockEndText += chunk.block.text || ''
       }
-      ctx.logger?.info?.(`[learning] ${options.label || 'ingest'} chunks: ${[...types].join(',')} text=${text.length}`)
+      ctx.logger?.info?.(`[learning] ${options.label || 'AI 整理'} chunks: ${[...types].join(',')} text=${text.length}`)
     } finally {
       clearTimeout(timer)
     }

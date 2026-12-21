@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>调色盘 · 黑场专色组</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="palettes.css">
+<style>
+/* ============================================================
+   黑场专色调色盘（参考页）
+   墨 / 纸 / 灰 / 字体 / 边框 / 硬阴影都不变；每套只定义 7 个专色变量。
+   ============================================================ */
+.pz-inner { max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.pz-mast { padding: 26px 0 24px; }
+.pz-mast h1 { margin: 10px 0 13px; color: #fff; font-size: clamp(30px, 3.2vw, 44px); font-weight: 850; line-height: 1.08; letter-spacing: -.05em; }
+.pz-mast h1 span { display: block; color: var(--d-electric); }
+.pz-lede { max-width: 780px; margin: 0; color: #dfe7fb; font-size: 13.5px; line-height: 1.7; }
+.pz-mast .z-meta { margin-top: 14px; }
+.pz-main { padding: 24px 0 80px; }
+.pz-key { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--d-ink); }
+.pz-key p { max-width: 780px; margin: 0; color: var(--d-body); font-size: 12.5px; line-height: 1.75; }
+.pz-key p b { color: var(--d-ink); }
+.pz-legend { display: flex; flex-direction: column; gap: 5px; font-family: var(--d-mono); font-size: 9.5px; color: var(--d-muted); white-space: nowrap; }
+.pz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pz-legend i { display: inline-block; width: 11px; height: 11px; border: 1.5px solid var(--d-ink); }
+
+.pz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.pal { border: 2px solid var(--d-ink); background: #fff; min-width: 0; }
+.pal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 2px solid var(--d-ink); }
+.pal-en { color: var(--d-muted); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; }
+.pal-head h2 { margin: 3px 0 0; color: var(--d-ink); font-size: 21px; font-weight: 850; letter-spacing: -.03em; }
+.pal-badge { display: inline-block; margin-left: 5px; padding: 2px 6px; vertical-align: 4px; font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; }
+.pal-badge.is-on { background: var(--d-ink); color: var(--d-tint); }
+.pal-badge.is-cand { border: 1.5px solid var(--d-ink); color: var(--d-ink); }
+.pal-head h2 .pal-badge.is-cand { font-family: var(--d-mono); }
+.pal-role { max-width: 170px; margin: 1px 0 0; color: var(--d-muted); font-size: 11px; line-height: 1.5; text-align: right; }
+
+.pal-preview { border-bottom: 1.5px solid var(--d-ink); }
+.pal-cover { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px; background: var(--d-ink); }
+.pal-no { color: var(--ch-electric); font-size: 66px; font-weight: 900; line-height: .74; letter-spacing: -.09em; text-shadow: 3px 3px 0 rgba(255, 255, 255, .1); }
+.pal-cover-copy { min-width: 0; }
+.pal-kicker { display: block; margin-bottom: 4px; color: var(--ch-sky); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .05em; }
+.pal-cover-copy b { display: block; color: #fff; font-size: 15px; font-weight: 850; line-height: 1.2; letter-spacing: -.02em; }
+.pal-cover-copy em { display: block; color: #fff; font-size: 14px; font-style: normal; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.pal-stamp { display: grid; place-items: center; padding: 5px 7px; color: var(--d-ink); background: #fff; border: 2px solid var(--d-ink); box-shadow: 3px 3px 0 var(--ch-electric); font-family: var(--d-mono); font-size: 15px; font-weight: 700; transform: rotate(2.4deg); }
+.pal-ribbon { padding: 4px 12px; overflow: hidden; background: var(--ch-primary); border-bottom: 2px solid var(--d-ink); color: #fff; font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.pal-samples { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; padding: 14px; }
+.pal-h2 { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 7px; color: var(--d-ink); font-size: 16px; font-weight: 850; line-height: 1.3; letter-spacing: -.02em; }
+.pal-h2 i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; background: var(--d-ink); color: var(--ch-tint); font-family: var(--d-mono); font-size: 9.5px; font-style: normal; font-weight: 700; }
+.pal-h2 mark { padding: 0 2px; color: inherit; background: linear-gradient(transparent 58%, var(--ch-marker) 58%, var(--ch-marker) 92%, transparent 92%); }
+.pal-samples p { margin: 0 0 9px; color: var(--d-body); font-size: 11.5px; line-height: 1.65; }
+.pal-samples p em { font-family: "DejaVu Serif", Georgia, serif; font-style: normal; }
+.pal-toc { padding: 6px 8px; background: var(--ch-tint); color: var(--d-ink); font-size: 11px; font-weight: 700; }
+.pal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pal-xtag { display: inline-block; padding: 2px 5px; background: var(--d-ink); color: var(--ch-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; }
+.pal-xsoft { display: inline-block; padding: 2px 6px; background: var(--ch-tint); color: var(--d-ink); border: 1.5px solid var(--d-ink); font-size: 10.5px; font-weight: 700; }
+.pal-btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pal-btn { display: inline-flex; padding: 5px 9px; background: var(--ch-primary); color: #fff; border: 1.5px solid var(--d-ink); font-size: 10.5px; font-weight: 800; box-shadow: 2px 2px 0 var(--d-ink); }
+.pal-ghost { display: inline-flex; align-items: center; gap: 3px; padding: 5px 8px; background: #fff; color: var(--d-ink); border: 1.5px solid var(--d-ink); font-size: 10.5px; font-weight: 700; }
+.pal-ghost b { padding: 0 3px; background: var(--ch-primary); color: #fff; font-family: var(--d-mono); font-size: 9.5px; }
+.pal-route { display: inline-flex; padding: 5px 8px; background: var(--d-ink); color: var(--ch-tint); border: 1.5px solid var(--d-ink); box-shadow: 2px 2px 0 var(--ch-blue); font-size: 10.5px; font-weight: 700; }
+.pal-quote { margin-bottom: 9px; padding: 7px 9px; border: 2px solid var(--d-ink); background: var(--ch-tint); color: var(--d-ink); box-shadow: 3px 3px 0 var(--d-ink); font-size: 11px; font-weight: 650; line-height: 1.55; }
+.pal-table { border: 1.5px solid var(--d-ink); font-size: 10.5px; }
+.pal-table > div { display: grid; grid-template-columns: 1fr 1fr; }
+.pal-table > div + div { border-top: 1px solid var(--d-ink); }
+.pal-table b { padding: 4px 6px; background: var(--ch-tint); color: var(--d-ink); font-weight: 800; }
+.pal-table b + b, .pal-table span + span { border-left: 1px solid var(--d-ink); }
+.pal-table span { padding: 4px 6px; color: var(--d-body); }
+
+.pal-swatches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1.5px solid var(--d-ink); }
+.pal-sw { min-width: 0; padding: 8px 6px; border-right: 1px solid var(--d-hair); }
+.pal-sw:last-child { border-right: 0; }
+.pal-sw i { display: block; height: 24px; margin-bottom: 5px; border: 1.5px solid var(--d-ink); }
+.pal-sw b { display: block; color: var(--d-ink); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; }
+.pal-sw span { display: block; margin-top: 1px; color: var(--d-muted); font-family: var(--d-mono); font-size: 9.5px; }
+.sw-primary i { background: var(--ch-primary); }
+.sw-deep i { background: var(--ch-primary-deep); }
+.sw-blue i { background: var(--ch-blue); }
+.sw-electric i { background: var(--ch-electric); }
+.sw-sky i { background: var(--ch-sky); }
+.sw-tint i { background: var(--ch-tint); }
+.sw-marker i { background: var(--ch-marker); }
+.pal-ratio { margin: 0; padding: 8px 12px; color: var(--d-muted); font-family: var(--d-mono); font-size: 9.5px; line-height: 1.6; }
+
+/* 页面底部：怎么用 */
+.pz-guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; margin-top: 30px; padding-top: 18px; border-top: 2px solid var(--d-ink); }
+.pz-kickerline { margin-bottom: 6px; color: var(--d-muted); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; }
+.pz-guide h2 { margin: 0 0 11px; color: var(--d-ink); font-size: 22px; font-weight: 850; letter-spacing: -.03em; line-height: 1.25; }
+.pz-guide p { margin: 0 0 8px; color: var(--d-body); font-size: 12.5px; line-height: 1.75; }
+.pz-guide p b { color: var(--d-ink); }
+.pz-rulelist { margin: 0; padding: 0; list-style: none; }
+.pz-rulelist li { padding: 9px 0; border-bottom: 1px solid var(--d-hair); color: var(--d-body); font-size: 12px; line-height: 1.7; }
+.pz-rulelist b { color: var(--d-ink); }
+.pz-map { width: 100%; border-collapse: collapse; border: 2px solid var(--d-ink); font-size: 11.5px; line-height: 1.5; }
+.pz-map th, .pz-map td { padding: 8px 9px; border: 1px solid var(--d-ink); text-align: left; }
+.pz-map th { background: var(--d-tint); color: var(--d-ink); font-size: 10.5px; font-weight: 800; }
+.pz-map td:first-child { color: var(--d-ink); font-weight: 700; }
+.pz-dot { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1.5px solid var(--d-ink); vertical-align: -2px; }
+.pz-note { margin: 10px 0 0; color: var(--d-muted); font-size: 11px; line-height: 1.65; }
+
+@media (max-width: 1060px) {
+  .pz-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .pz-key { grid-template-columns: 1fr; }
+  .pz-legend { flex-direction: row; flex-wrap: wrap; white-space: normal; }
+  .pz-guide { grid-template-columns: 1fr; }
+  .pal-role { display: none; }
+}
+@media (max-width: 520px) {
+  .pal-samples { grid-template-columns: 1fr; }
+  .pal-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pal-sw:nth-child(4) { border-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .z-ribbon-track { animation: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7.5 7.5 0 0 1 19 11M17.8 15.8A7.5 7.5 0 0 1 5 13"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/></symbol>
+</defs></svg>
+
+<div class="z">
+  <header class="z-top">
+    <div class="z-brand">
+      <span class="z-brand-mark"><svg class="icon"><use href="#i-book"/></svg></span>
+      <span><b>RL 学习工作台</b><small>STUDY ZINE / PALETTES</small></span>
+    </div>
+    <nav class="z-tabs" aria-label="工作台视图">
+      <button class="z-tab" type="button">总览</button>
+      <button class="z-tab is-active" type="button" aria-current="page">阅读</button>
+      <button class="z-tab" type="button">知识树</button>
+    </nav>
+    <div class="z-top-right">
+      <button class="z-top-btn" type="button"><svg class="icon"><use href="#i-map"/></svg><span>路线图</span></button>
+      <button class="z-iconbtn" type="button" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button>
+      <button class="z-review" type="button"><svg class="icon"><use href="#i-spark"/></svg><span>回顾</span><span class="z-review-badge">4</span></button>
+    </div>
+  </header>
+
+  <header class="z-mast pz-mast">
+    <div class="pz-inner">
+      <div class="z-kicker">LLM RL / VISUAL SYSTEM</div>
+      <h1>一章一支专色：<span>黑场专色调色盘</span></h1>
+      <p class="pz-lede">墨、纸、灰、字体、边框、硬阴影全部不动，只换印刷机里的那一支专色。六套都过了对比度门槛；换的是章节记号，不是另一套主题。</p>
+      <div class="z-meta"><span>6 套</span><span>每套 7 个 token</span><span>白纸 + 黑场</span><span>对比度已核</span></div>
+    </div>
+  </header>
+
+  <main class="pz-main">
+    <div class="pz-inner">
+      <div class="pz-key">
+        <p><b>七支变量各管一件事：</b>行动（主按钮 / 回顾）、按下一档、焦点（描边 / 图表 / 硬影）、黑场章号、黑场小字、浅底（选中 / 引用 / 表头）、荧光笔。下面每张卡按同一套角色展示：上面的黑场封面、跑马灯、标题标记、选中行、按钮和引用，都是这七支颜色的实际用法。</p>
+        <div class="pz-legend">
+          <span><i style="background:#3562d8"></i>行动 · 主按钮 / 回顾</span>
+          <span><i style="background:#4176e6"></i>焦点 · 描边 / 硬影</span>
+          <span><i style="background:#5f85ff"></i>黑场章号</span>
+          <span><i style="background:#a9c2ff"></i>黑场小字</span>
+          <span><i style="background:#dbe7ff"></i>浅底 · 选中 / 引用</span>
+          <span><i style="background:#c9dcff"></i>荧光笔 · 标题标记</span>
+        </div>
+      </div>
+
+      <div class="pz-grid">
+        <article class="pal" data-palette="blue" id="pal-blue">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO BLUE / 01</div><h2>电光蓝 <span class="pal-badge is-on">现用</span></h2></div>
+            <p class="pal-role">基准 · 冷静、可点、DSH 主蓝</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#3562d8</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#2c50bb</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#4176e6</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#5f85ff</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#a9c2ff</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#dbe7ff</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#c9dcff</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 5.40 · 电光/黑场 5.66 · 墨/浅底 15.19 · 焦点/白 4.23</p>
+        </article>
+
+        <article class="pal" data-palette="red" id="pal-red">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO RED / 02</div><h2>朱砂红 <span class="pal-badge is-cand">候选</span></h2></div>
+            <p class="pal-role">适合 判断 / 评价 / 批改</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#c0392b</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#9f2b21</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#e25647</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#ff6f5e</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#ffb4a8</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#ffe0db</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#ffc9c0</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 5.44 · 电光/黑场 6.92 · 墨/浅底 15.24 · 焦点/白 3.71</p>
+        </article>
+
+        <article class="pal" data-palette="green" id="pal-green">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO GREEN / 03</div><h2>松针绿 <span class="pal-badge is-cand">候选</span></h2></div>
+            <p class="pal-role">适合 可验证 / 生长 / 环境</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#1f7a4c</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#155f3a</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#2da468</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#63e29b</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#b4f4cd</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#dbf6e6</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#c6f1d7</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 5.32 · 电光/黑场 11.59 · 墨/浅底 16.50 · 焦点/白 3.17</p>
+        </article>
+
+        <article class="pal" data-palette="magenta" id="pal-magenta">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO MAGENTA / 04</div><h2>孔版品红 <span class="pal-badge is-cand">候选</span></h2></div>
+            <p class="pal-role">适合 实验 / 印刷 / 特别章</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#b02a6b</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#8c2056</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#d24a8d</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#ff73c6</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#ffbce2</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#ffe0ef</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#ffc9e4</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 6.20 · 电光/黑场 7.67 · 墨/浅底 15.44 · 焦点/白 4.11</p>
+        </article>
+
+        <article class="pal" data-palette="amber" id="pal-amber">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO AMBER / 05</div><h2>琥珀 <span class="pal-badge is-cand">候选</span></h2></div>
+            <p class="pal-role">适合 诊断 / 警示 / 账本</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#a65a00</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#844700</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#d17a1a</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#ffb52e</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#ffd79e</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#ffe9cb</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#ffd9a6</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 5.14 · 电光/黑场 10.71 · 墨/浅底 15.99 · 焦点/白 3.23</p>
+        </article>
+
+        <article class="pal" data-palette="violet" id="pal-violet">
+          <header class="pal-head">
+            <div><div class="pal-en">RISO VIOLET / 06</div><h2>紫罗兰 <span class="pal-badge is-cand">候选</span></h2></div>
+            <p class="pal-role">适合 夜读 / 扩展 / 项目章</p>
+          </header>
+          <div class="pal-preview">
+            <div class="pal-cover">
+              <span class="pal-no" aria-hidden="true">02</span>
+              <div class="pal-cover-copy"><span class="pal-kicker">LLM RL / CHAPTER 02</span><b>从示范到评价：</b><em>RL 换了什么，又没换什么</em></div>
+              <span class="pal-stamp" aria-hidden="true">02</span>
+            </div>
+            <div class="pal-ribbon">FROM DEMONSTRATION TO EVALUATION ✳ 从示范到评价 ✳ READ THE PAPER</div>
+            <div class="pal-samples">
+              <div>
+                <div class="pal-h2"><i>2</i><mark>统一视角</mark></div>
+                <p>差别只在采样分布 <em>q</em> 与权重 <em>w</em>。</p>
+                <div class="pal-toc">第 1 章留下的四个缺口</div>
+                <div class="pal-chips"><span class="pal-xtag">BLACK / TINT</span><span class="pal-xsoft">浅底与墨字</span></div>
+              </div>
+              <div>
+                <div class="pal-btnrow"><span class="pal-btn">整理本章</span><span class="pal-ghost">回顾 <b>4</b></span><span class="pal-route">路线图</span></div>
+                <div class="pal-quote">“同一个梯度，两个旋钮。”</div>
+                <div class="pal-table"><div><b>方法</b><b>采样 q</b></div><div><span>SFT</span><span>p̂</span></div><div><span>REINFORCE</span><span>πθ</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="pal-swatches">
+            <div class="pal-sw sw-primary"><i></i><b>行动</b><span>#5a3fc0</span></div>
+            <div class="pal-sw sw-deep"><i></i><b>按下</b><span>#4830a0</span></div>
+            <div class="pal-sw sw-blue"><i></i><b>焦点</b><span>#7c5ee0</span></div>
+            <div class="pal-sw sw-electric"><i></i><b>黑场章号</b><span>#b79cff</span></div>
+            <div class="pal-sw sw-sky"><i></i><b>黑场小字</b><span>#d9ccff</span></div>
+            <div class="pal-sw sw-tint"><i></i><b>浅底</b><span>#e8e0ff</span></div>
+            <div class="pal-sw sw-marker"><i></i><b>荧光笔</b><span>#d8ccff</span></div>
+          </div>
+          <p class="pal-ratio">对比 · 白/行动 7.22 · 电光/黑场 8.29 · 墨/浅底 14.88 · 焦点/白 4.63</p>
+        </article>
+      </div>
+
+      <section class="pz-guide">
+        <div>
+          <div class="pz-kickerline">HOW TO APPLY / 怎么用</div>
+          <h2>换专色，不换印刷材料</h2>
+          <p>六套都沿用同一套角色：行动、按下、焦点、黑场章号、黑场小字、浅底、荧光笔。下面两种接法，变化程度不同：</p>
+          <ul class="pz-rulelist">
+            <li><b>方案 1 · 整页换专色</b>：七支全部替换。最彻底，但红色主按钮可能被读成“危险”，绿色会和成功态混在一起；走这条要同步改 DESIGN.md 的语义表。</li>
+            <li><b>方案 2 · 只换章节记号（推荐）</b>：主按钮 / 焦点 / 回顾 / 路线图仍是电光蓝——「蓝 = 可点」永远成立；只把黑场章号、跑马灯、黑场小字、浅底、荧光笔和章格专属件换成章节专色。</li>
+            <li><b>一章只用一支专色。</b>不要把两套调色盘混在同一页，也不要把专色用在成功 / 错误状态上。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="pz-kickerline">ASSIGNMENT / 按课程四段</div>
+          <h2>四段四色，章格轮换</h2>
+          <table class="pz-map">
+            <thead><tr><th>课程段</th><th>章</th><th>专色</th></tr></thead>
+            <tbody>
+              <tr><td>Ⅰ 动机</td><td>1–2</td><td><span class="pz-dot" style="background:#3562d8"></span>电光蓝</td></tr>
+              <tr><td>Ⅱ 机制</td><td>3–8</td><td><span class="pz-dot" style="background:#c0392b"></span>朱砂红</td></tr>
+              <tr><td>Ⅲ 诊断</td><td>9–10</td><td><span class="pz-dot" style="background:#a65a00"></span>琥珀</td></tr>
+              <tr><td>Ⅳ 扩展</td><td>11–12</td><td><span class="pz-dot" style="background:#1f7a4c"></span>松针绿</td></tr>
+            </tbody>
+          </table>
+          <p class="pz-note">孔版品红与紫罗兰留给特别章 / 项目章；第 2 章若想一眼区别于第 1 章，可单独破格用朱砂红（“评价 / 判断”）。相邻章不同色、同章只用一支。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -218,73 +218,156 @@ window.__ModuleLoader__.load({
     }
 
     function PetFace(props) {
-      const size = props.size || 76
-      const ink = '#07131f'
+      const size = props.size || 78
+      const wide = !!props.wide
       const mood = props.mood || ''
+      const ink = '#0f1115'
+      const paper = '#ffffff'
+      const tint = '#dbe7ff'
+      const electric = '#5f85ff'
+      const blue = '#3562d8'
+      const sky = '#a9c2ff'
       const eyesClosed = mood === 'happy' || mood === 'sleepy'
       const eyes = eyesClosed
         ? h('g', { className: 'rlw-pet-eyes is-closed' },
-            h('path', { d: 'M33.6 51.2c1.9-3.2 6.6-3.2 8.7 0', fill: 'none', stroke: ink, strokeWidth: 1.7, strokeLinecap: 'round' }),
-            h('path', { d: 'M52.8 51.2c1.9-3.2 6.6-3.2 8.7 0', fill: 'none', stroke: ink, strokeWidth: 1.7, strokeLinecap: 'round' }),
+            h('path', { d: 'M60 85c4-4.6 9.4-4.6 13.6 0', fill: 'none', stroke: '#fff', strokeWidth: 2.8, strokeLinecap: 'round' }),
+            h('path', { d: 'M82 85c4-4.6 9.4-4.6 13.6 0', fill: 'none', stroke: '#fff', strokeWidth: 2.8, strokeLinecap: 'round' }),
+            h('path', { d: 'M58 88c4 2.2 8 2.2 12 0M82 88c4 2.2 8 2.2 12 0', fill: 'none', stroke: sky, strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.75 }),
           )
         : h('g', { className: 'rlw-pet-eyes' },
-            h('ellipse', { cx: 38.5, cy: 51, rx: 5.1, ry: 5.7, fill: '#eaf6ff', stroke: ink, strokeWidth: 1.3 }),
-            h('ellipse', { cx: 57.5, cy: 51, rx: 5.1, ry: 5.7, fill: '#eaf6ff', stroke: ink, strokeWidth: 1.3 }),
+            h('path', { d: 'M54 83 C59 74 70 72 78 79 C76 92 68 99 60 97 C56 96 54 91 54 83 Z', fill: paper, stroke: ink, strokeWidth: 2.2, strokeLinejoin: 'round' }),
+            h('path', { d: 'M100 83 C95 74 84 72 76 79 C78 92 86 99 94 97 C98 96 100 91 100 83 Z', fill: paper, stroke: ink, strokeWidth: 2.2, strokeLinejoin: 'round' }),
             h('g', { className: 'rlw-pet-pupils' },
-              h('ellipse', { cx: 38.5, cy: 51, rx: 2.7, ry: 3.4, fill: ink }),
-              h('circle', { cx: 37.4, cy: 49.6, r: 1.05, fill: '#5be7ff' }),
-              h('ellipse', { cx: 57.5, cy: 51, rx: 2.7, ry: 3.4, fill: ink }),
-              h('circle', { cx: 56.4, cy: 49.6, r: 1.05, fill: '#5be7ff' }),
+              h('ellipse', { cx: 66, cy: 86, rx: 5.6, ry: 8.6, fill: electric }),
+              h('ellipse', { cx: 88, cy: 86, rx: 5.6, ry: 8.6, fill: electric }),
+              h('ellipse', { cx: 66, cy: 88, rx: 3, ry: 5.8, fill: ink }),
+              h('ellipse', { cx: 88, cy: 88, rx: 3, ry: 5.8, fill: ink }),
+              h('circle', { cx: 64.2, cy: 82.6, r: 1.9, fill: '#fff' }),
+              h('circle', { cx: 86.2, cy: 82.6, r: 1.9, fill: '#fff' }),
+              h('circle', { cx: 68.5, cy: 92, r: 1.1, fill: '#fff' }),
+              h('circle', { cx: 90.5, cy: 92, r: 1.1, fill: '#fff' }),
+              h('circle', { cx: 69, cy: 92, r: 0.7, fill: electric }),
+              h('circle', { cx: 91, cy: 92, r: 0.7, fill: electric }),
             ),
           )
       const mouth = mood === 'happy'
-        ? h('path', { d: 'M42.8 59.2c1.5 3.1 3.5 4.4 5.2 4.4 1.7 0 3.7-1.3 5.2-4.4z', fill: '#6a3f18', stroke: ink, strokeWidth: 1.3, strokeLinejoin: 'round' })
+        ? h('path', { d: 'M66 108c4 7 11 7 15 0z', fill: ink, stroke: ink, strokeWidth: 1.3, strokeLinejoin: 'round' })
         : mood === 'oops'
-          ? h('path', { d: 'M43.2 61.5c1.6-1.7 3.1-1.7 4.7 0 1.6 1.7 3.1 1.7 4.7 0', fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' })
+          ? h('path', { d: 'M66 110c2-2 4.2-2 6.4 0s4.4 2 6.6 0 4.4 2 6.6 0', fill: 'none', stroke: ink, strokeWidth: 1.9, strokeLinecap: 'round' })
           : mood === 'sleepy'
-            ? h('path', { d: 'M44.2 61.2h7.6', fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' })
+            ? h('path', { d: 'M69 109h13', fill: 'none', stroke: ink, strokeWidth: 1.9, strokeLinecap: 'round' })
             : mood === 'think'
-              ? h('ellipse', { cx: 48, cy: 61.5, rx: 2.4, ry: 2.9, fill: 'none', stroke: ink, strokeWidth: 1.5 })
-              : h('path', { d: 'M42.5 59.6c1.2 2 2.8 2.9 4.8 2.9 1.9 0 3.5-.9 4.8-2.9', fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' })
-      return h('svg', {
-        width: size,
-        height: size,
-        viewBox: '0 0 96 96',
-        className: `${props.className || 'rlw-pet-face'}${mood ? ` is-${mood}` : ''}`,
-        'aria-hidden': true,
-      },
+              ? h('ellipse', { cx: 77, cy: 110, rx: 3.2, ry: 3.8, fill: 'none', stroke: ink, strokeWidth: 1.8 })
+              : h('path', { d: 'M67 108 C71 112.5 74.5 112.5 76.5 108.5 C78.5 112.5 82 112.5 86 108', fill: 'none', stroke: ink, strokeWidth: 2, strokeLinecap: 'round' })
+      const art = h('g', null,
+        /* tail: ink brush, pale blue rim, white tip */
         h('g', { className: 'rlw-pet-tail' },
-          h('path', { d: 'M75 67c13 0 14-16 5-19', fill: 'none', stroke: '#a8641e', strokeWidth: 5, strokeLinecap: 'round' }),
-          h('circle', { cx: 81.5, cy: 48.5, r: 2.4, fill: '#5be7ff', opacity: 0.9 }),
+          h('path', { d: 'M194 128 C224 128 236 148 221 160 C211 167 197 164 187 155', fill: 'none', stroke: ink, strokeWidth: 15, strokeLinecap: 'round' }),
+          h('path', { d: 'M191 124 C215 123 229 137 226 150', fill: 'none', stroke: sky, strokeWidth: 1.5, strokeLinecap: 'round', opacity: 0.55 }),
+          h('path', { d: 'M196 135 C218 137 227 149 218 157', fill: 'none', stroke: '#1a2230', strokeWidth: 7, strokeLinecap: 'round' }),
+          h('path', { d: 'M220 156 C215 163 206 165 198 160', fill: 'none', stroke: paper, strokeWidth: 6, strokeLinecap: 'round' }),
         ),
-        h('g', { className: 'rlw-pet-antenna' },
-          h('path', { d: 'M48 28c0-8 0-12 4-16', fill: 'none', stroke: ink, strokeWidth: 1.8, strokeLinecap: 'round' }),
-          h('circle', { cx: 53, cy: 12, r: 3.2, fill: '#5be7ff', stroke: ink, strokeWidth: 1.2 }),
+        /* loaf body */
+        h('path', { d: 'M68 91 C83 78 111 73 141 76 C177 78 208 93 216 118 C222 134 212 149 195 152 L84 152 C65 151 53 139 55 119 C56 105 60 97 68 91 Z', fill: ink }),
+        h('path', { d: 'M100 79 C129 74 162 79 188 92 C203 99 212 110 216 121 C204 105 180 92 151 86 C132 82 114 81 100 79 Z', fill: '#192131' }),
+        h('path', { d: 'M119 82 C146 80 173 89 193 103', fill: 'none', stroke: '#29354c', strokeWidth: 4, strokeLinecap: 'round', opacity: 0.75 }),
+        h('path', { d: 'M82 83 C86 79 92 77 99 76', fill: 'none', stroke: sky, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.8 }),
+        h('g', { fill: 'none', stroke: paper, strokeWidth: 1.05, strokeLinecap: 'round', opacity: 0.34 },
+          h('path', { d: 'M138 92c13 3 24 8 33 16M154 91c12 3 22 8 30 15M126 88c19 1 40 4 60 12M182 101c8 4 15 9 20 15' }),
         ),
+        /* white tuxedo shirtfront */
+        h('path', { d: 'M57 106 C68 112 80 115 92 115 C104 115 117 112 128 106 C135 123 136 138 134 151 L76 151 C63 137 55 121 57 106 Z', fill: paper }),
+        h('path', { d: 'M105 116 C118 114 127 111 132 107 C135 127 133 141 132 151 L112 151 C115 135 113 124 105 116 Z', fill: tint, opacity: 0.65 }),
+        h('path', { d: 'M84 126 C83 136 84 144 87 151M99 121 C98 133 98 143 99 151', fill: 'none', stroke: sky, strokeWidth: 1.15, strokeLinecap: 'round', opacity: 0.75 }),
+        h('g', { fill: ink },
+          h('circle', { cx: 100, cy: 126, r: 2 }),
+          h('circle', { cx: 100, cy: 135, r: 2 }),
+          h('circle', { cx: 100, cy: 144, r: 2 }),
+        ),
+        /* paws */
+        h('path', { d: 'M68 145 C64 151 67 158 76 159 C84 160 89 155 89 149 C89 144 84 141 77 141 C72 141 69 142 68 145 Z', fill: paper }),
+        h('path', { d: 'M112 146 C108 152 111 159 120 160 C128 161 133 156 133 150 C133 145 128 142 121 142 C116 142 113 143 112 146 Z', fill: paper }),
+        h('path', { d: 'M72 151 C79 153 84 152 88 149', fill: 'none', stroke: ink, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.7 }),
+        h('path', { d: 'M116 152 C123 154 128 153 132 150', fill: 'none', stroke: ink, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.7 }),
+        h('path', { d: 'M75 147v9M83 148v8M119 148v9M127 149v8', fill: 'none', stroke: ink, strokeWidth: 1.25, strokeLinecap: 'round', opacity: 0.55 }),
+        /* ears */
         h('g', { className: 'rlw-pet-ear rlw-pet-ear-l' },
-          h('path', { d: 'M26 38C18 30 20 18 27 17c6-1 10 5 11 13z', fill: '#d7943f', stroke: ink, strokeWidth: 1.8, strokeLinejoin: 'round' }),
-          h('path', { d: 'M26.5 34c-2-3.5-1-7.5 1-9.5 2 2 3.6 5 4.5 8.5z', fill: '#8a4f1c', opacity: 0.6 }),
+          h('path', { d: 'M42 70 C38 47 44 27 52 17 C62 24 73 36 81 49 Z', fill: ink }),
+          h('path', { d: 'M52 58 C51 46 54 36 57 29 C63 36 69 45 74 55 Z', fill: electric }),
+          h('path', { d: 'M58 37 C61 42 64 47 67 52', fill: 'none', stroke: sky, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.9 }),
+          h('path', { d: 'M52 18 C55 26 61 34 67 41', fill: 'none', stroke: paper, strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.55 }),
         ),
         h('g', { className: 'rlw-pet-ear rlw-pet-ear-r' },
-          h('path', { d: 'M70 38c8-8 6-20-1-21-6-1-10 5-11 13z', fill: '#d7943f', stroke: ink, strokeWidth: 1.8, strokeLinejoin: 'round' }),
-          h('path', { d: 'M69.5 34c2-3.5 1-7.5-1-9.5-2 2-3.6 5-4.5 8.5z', fill: '#8a4f1c', opacity: 0.6 }),
+          h('path', { d: 'M112 70 C116 47 110 27 102 17 C92 24 81 36 73 49 Z', fill: ink }),
+          h('path', { d: 'M102 58 C103 46 100 36 97 29 C91 36 85 45 80 55 Z', fill: electric }),
+          h('path', { d: 'M96 37 C93 42 90 47 87 52', fill: 'none', stroke: sky, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.9 }),
+          h('path', { d: 'M102 18 C99 26 93 34 87 41', fill: 'none', stroke: paper, strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.55 }),
         ),
-        h('path', { d: 'M26 40c6-7 12-10 22-10s16 3 22 10', fill: 'none', stroke: ink, strokeWidth: 1.8, strokeLinecap: 'round' }),
-        h('ellipse', { cx: 48, cy: 55, rx: 30, ry: 28, fill: '#d7943f', stroke: ink, strokeWidth: 1.8 }),
-        h('ellipse', { cx: 48, cy: 65, rx: 20, ry: 16, fill: '#f1dfbd', opacity: 0.95 }),
-        h('path', { d: 'M48 34l2.3 3.1-2.3 3.1-2.3-3.1z', fill: '#5be7ff', stroke: '#0b2230', strokeWidth: 1 }),
+        /* head */
+        h('path', { d: 'M34 84 C33 55 53 34 77 34 C101 34 121 55 120 84 C120 104 102 119 77 119 C52 119 34 104 34 84 Z', fill: ink }),
+        h('path', { d: 'M52 49 C63 39 78 35 93 38 C105 40 114 48 119 58 C107 47 92 43 79 43 C68 43 59 45 52 49 Z', fill: '#192131' }),
+        h('path', { d: 'M38 73 C41 58 49 47 60 41', fill: 'none', stroke: sky, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.7 }),
+        /* white tuxedo face */
+        h('path', { d: 'M47 90 C55 80 67 79 77 89 C87 79 99 80 107 90 C105 105 94 115 77 115 C60 115 49 105 47 90 Z', fill: paper }),
         eyes,
+        /* nose / mouth */
+        h('path', { d: 'M73 99h7l-3.5 4.5z', fill: ink }),
         mouth,
-        mood === 'oops' ? h('path', { className: 'rlw-pet-sweat', d: 'M77 29c2.4 4 3.5 6.4 3.5 7.8a3.5 3.5 0 0 1-7 0c0-1.4 1.1-3.8 3.5-7.8z', fill: '#9bd0ee', stroke: '#5f97ba', strokeWidth: 1.2 }) : null,
-        h('ellipse', { cx: 27.5, cy: 60.5, rx: 5.2, ry: 3.2, fill: '#d9713c', opacity: 0.4 }),
-        h('ellipse', { cx: 68.5, cy: 60.5, rx: 5.2, ry: 3.2, fill: '#d9713c', opacity: 0.4 }),
-        h('path', { d: 'M28 74c12 5 28 5 40 0', fill: 'none', stroke: '#278ba5', strokeWidth: 4, strokeLinecap: 'round' }),
-        h('path', { d: 'M70 75c2 4 2 8 0 11l-4-1c1-3 1-6 0-8z', fill: '#278ba5' }),
-        h('circle', { cx: 48, cy: 75.5, r: 3.2, fill: '#5be7ff', stroke: '#08202d', strokeWidth: 1 }),
-        h('ellipse', { cx: 37, cy: 84, rx: 8.5, ry: 5.5, fill: '#b96f24', stroke: ink, strokeWidth: 1.7 }),
-        h('ellipse', { cx: 59, cy: 84, rx: 8.5, ry: 5.5, fill: '#b96f24', stroke: ink, strokeWidth: 1.7 }),
+        mood === 'oops' ? h('path', { className: 'rlw-pet-sweat', d: 'M109 66c3 4.4 4.2 6.8 4.2 8.4a4.2 4.2 0 0 1-8.4 0c0-1.6 1.2-4 4.2-8.4z', fill: tint, stroke: ink, strokeWidth: 1.2 }) : null,
+        /* pale-blue whiskers */
+        h('g', { fill: 'none', stroke: sky, strokeWidth: 1.25, strokeLinecap: 'round', opacity: 0.95 },
+          h('path', { d: 'M42 105L11 99M43 113L9 114M50 120L19 130M112 105L143 99M111 113L145 114M104 120L135 130' }),
+        ),
+        /* fine fur detail */
+        h('g', { fill: 'none', stroke: paper, strokeWidth: 1.05, strokeLinecap: 'round', opacity: 0.4 },
+          h('path', { d: 'M40 97c5 4 10 7 16 8M114 97c-5 4-10 7-16 8' }),
+          h('path', { d: 'M46 60c5 6 8 11 9 17M108 60c-5 6-8 11-9 17' }),
+        ),
+        /* blue bow tie + ladder tag */
+        h('path', { d: 'M62 122L46 113L44 136L62 130Z', fill: blue, stroke: ink, strokeWidth: 2.2, strokeLinejoin: 'round' }),
+        h('path', { d: 'M92 122L108 113L110 136L92 130Z', fill: blue, stroke: ink, strokeWidth: 2.2, strokeLinejoin: 'round' }),
+        h('path', { d: 'M50 116L58 122M104 116L96 122', fill: 'none', stroke: sky, strokeWidth: 1.25, strokeLinecap: 'round', opacity: 0.9 }),
+        h('rect', { x: 74, y: 119, width: 8, height: 10, fill: electric, stroke: ink, strokeWidth: 2 }),
+        h('path', { d: 'M78 131l7 3-1 17-6-4-6 4-1-17z', fill: paper, stroke: ink, strokeWidth: 1.8, strokeLinejoin: 'round' }),
+        h('g', { stroke: blue, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' },
+          h('path', { d: 'M73.5 137h11M73 142h12M72.5 147h13' }),
+        ),
+        h('circle', { cx: 78, cy: 132, r: 3, fill: paper, stroke: ink, strokeWidth: 1.7 }),
+      )
+      return h('svg', {
+        width: size,
+        height: wide ? size * 0.708333 : size,
+        viewBox: wide ? '0 0 240 170' : '0 0 240 240',
+        className: `${props.className || 'rlw-pet-face'}${mood ? ` is-${mood}` : ''}`,
+        'aria-hidden': true,
+      }, wide ? art : h('g', { transform: 'translate(0 35)' }, art))
+    }
+
+
+    function PetMark() {
+      return h('svg', { viewBox: '0 0 64 64', 'aria-hidden': true },
+        h('path', { d: 'M15 27L13 9L27 20Z', fill: '#0f1115' }),
+        h('path', { d: 'M18 24L17 14L24 20Z', fill: '#5f85ff' }),
+        h('path', { d: 'M49 27L51 9L37 20Z', fill: '#0f1115' }),
+        h('path', { d: 'M46 24L47 14L40 20Z', fill: '#5f85ff' }),
+        h('path', { d: 'M9 34C9 21 19 13 32 13C45 13 55 21 55 34C55 45 45 53 32 53C19 53 9 45 9 34Z', fill: '#0f1115' }),
+        h('path', { d: 'M18 37C22 32 27 31 32 36C37 31 42 32 46 37C45 46 39 51 32 51C25 51 19 46 18 37Z', fill: '#fff' }),
+        h('ellipse', { cx: 24, cy: 33, rx: 4.1, ry: 4.8, fill: '#fff', stroke: '#0f1115', strokeWidth: 1.4 }),
+        h('ellipse', { cx: 40, cy: 33, rx: 4.1, ry: 4.8, fill: '#fff', stroke: '#0f1115', strokeWidth: 1.4 }),
+        h('ellipse', { cx: 24, cy: 34, rx: 2.7, ry: 3.7, fill: '#5f85ff' }),
+        h('ellipse', { cx: 40, cy: 34, rx: 2.7, ry: 3.7, fill: '#5f85ff' }),
+        h('ellipse', { cx: 24, cy: 35, rx: 1.4, ry: 2.7, fill: '#0f1115' }),
+        h('ellipse', { cx: 40, cy: 35, rx: 1.4, ry: 2.7, fill: '#0f1115' }),
+        h('circle', { cx: 23.2, cy: 32, r: 1, fill: '#fff' }),
+        h('circle', { cx: 39.2, cy: 32, r: 1, fill: '#fff' }),
+        h('path', { d: 'M30 42h4l-2 2.7z', fill: '#0f1115' }),
+        h('path', { d: 'M27 46c1.6 2.4 3.4 2.4 5 0 1.6 2.4 3.4 2.4 5 0', fill: 'none', stroke: '#0f1115', strokeWidth: 1.5, strokeLinecap: 'round' }),
+        h('path', { d: 'M27 54L17 48L15 61L27 58Z', fill: '#3562d8', stroke: '#0f1115', strokeWidth: 1.4, strokeLinejoin: 'round' }),
+        h('path', { d: 'M37 54L47 48L49 61L37 58Z', fill: '#3562d8', stroke: '#0f1115', strokeWidth: 1.4, strokeLinejoin: 'round' }),
+        h('rect', { x: 30, y: 52, width: 4, height: 7, fill: '#5f85ff', stroke: '#0f1115', strokeWidth: 1.3 }),
       )
     }
+
 
     function chapterShortTitle(title) {
       return String(title || '').replace(/^第\s*\d+\s*章\s*[·:：-]?\s*/, '') || String(title || '')
@@ -485,6 +568,92 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /** 目录文案拆成「节号 + 标题」，只用于视觉排版。 */
+    function splitTocLabel(text) {
+      const raw = String(text || '').trim()
+      const match = /^(\d+(?:\.\d+)*)\s*[.、．]?\s*(.+)$/.exec(raw)
+      if (match) return { n: match[1], label: match[2].trim() }
+      return { n: '', label: raw }
+    }
+
+    /**
+     * 阅读页 D 主题的纯视觉装饰，只作用于渲染用的 HTML 字符串。
+     * 章节正文、block_id 与保存回写的内容都不经过这里，编辑模式下直接用原文。
+     */
+    function decorateReaderHtml(html) {
+      const source = String(html || '')
+      if (!source) return source
+      const holder = document.createElement('div')
+      holder.innerHTML = source
+      for (const heading of [...holder.querySelectorAll('h2')]) {
+        if (heading.classList.contains('rlw-sec')) continue
+        const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+        let node = walker.nextNode()
+        while (node && !String(node.nodeValue || '').trim()) node = walker.nextNode()
+        if (!node) continue
+        const match = /^(\s*)(\d+)\s*[.、．]\s*/.exec(node.nodeValue || '')
+        const label = document.createElement('span')
+        label.className = 'rlw-sec-hl'
+        if (match) {
+          node.nodeValue = String(node.nodeValue || '').slice(match[0].length)
+          const number = document.createElement('span')
+          number.className = 'rlw-sec-n'
+          number.textContent = match[2]
+          while (heading.firstChild) label.appendChild(heading.firstChild)
+          heading.appendChild(number)
+          heading.appendChild(label)
+          heading.classList.add('rlw-sec')
+          heading.setAttribute('data-rlw-sec', match[2])
+        } else {
+          while (heading.firstChild) label.appendChild(heading.firstChild)
+          heading.appendChild(label)
+          heading.classList.add('rlw-sec', 'rlw-sec-unnumbered')
+        }
+      }
+      let currentSection = '0'
+      let equationCount = 0
+      for (const node of [...holder.querySelectorAll('h2, p')]) {
+        if (node.tagName === 'H2') {
+          const numbered = node.getAttribute('data-rlw-sec')
+          if (numbered) currentSection = numbered
+          equationCount = 0
+          continue
+        }
+        if (node.parentElement !== holder) continue
+        const kids = [...node.childNodes].filter((child) => !(child.nodeType === 3 && !String(child.nodeValue || '').trim()))
+        if (kids.length !== 1) continue
+        const only = kids[0]
+        if (!only || only.nodeType !== 1 || only.localName !== 'math' || only.getAttribute('display') !== 'block') continue
+        equationCount += 1
+        node.classList.add('rlw-eq')
+        node.setAttribute('data-rlw-eq', `${currentSection}.${equationCount}`)
+      }
+      for (const table of [...holder.querySelectorAll('table')]) {
+        if (table.parentElement?.classList.contains('rlw-d-table-wrap')) continue
+        const wrap = document.createElement('div')
+        wrap.className = 'rlw-d-table-wrap'
+        table.parentNode.insertBefore(wrap, table)
+        wrap.appendChild(table)
+      }
+      for (const item of [...holder.querySelectorAll('.rlw-ref-item')]) {
+        const link = item.querySelector('.rlw-ref-inline[data-rlw-ref]')
+        if (!link) continue
+        const kind = link.getAttribute('data-kind') || ''
+        const tag = document.createElement('span')
+        tag.className = 'rlw-ref-kind'
+        tag.textContent = referenceKindLabel({ kind, type: 'external' })
+        const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT)
+        let first = walker.nextNode()
+        while (first && !String(first.nodeValue || '').trim()) first = walker.nextNode()
+        if (first) {
+          const safe = tag.textContent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          first.nodeValue = String(first.nodeValue || '').replace(new RegExp(`^\\s*${safe}\\s*[·:：]\\s*`), '')
+        }
+        item.insertBefore(tag, link)
+      }
+      return holder.innerHTML
+    }
+
     /** 当前阅读线以上的文字，作为小梯的「上文」。 */
     function collectReadAbove(root, scroller, limit = 3200) {
       if (!root || !scroller) return { text: '', blockId: '' }
@@ -494,7 +663,7 @@ window.__ModuleLoader__.load({
       const parts = []
       let blockId = ''
       for (const block of blocks) {
-        if (block.matches?.('.rlw-refs, [data-rlw-inline-notes]')) continue
+        if (block.matches?.('.rlw-refs, [data-rlw-inline-notes], [data-rlw-experiment]')) continue
         const rect = block.getBoundingClientRect()
         if (!rect.height) continue
         if (rect.top > line) break
@@ -528,6 +697,2196 @@ window.__ModuleLoader__.load({
         throw error
       }
       return data
+    }
+
+    /* ---------- 章节内交互实验 ---------- */
+    function ensureExperimentStyles() {
+      const css = `
+        .rlw-experiment {
+          margin: 18px 0 24px;
+          padding: 14px 16px;
+          border: 1px solid var(--rp-line, #e9e3da);
+          border-radius: 12px;
+          background: #fffdf9;
+          color: var(--rp-body, #474443);
+          font-family: var(--rp-sans, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+          font-size: 13px;
+          line-height: 1.6;
+        }
+        .rlw-experiment:empty { display: none; }
+        .rlw-experiment .rlw-exp-caption { color: var(--rp-muted, #6a645e); font-size: 12px; line-height: 1.7; margin: 0 0 10px; }
+        .rlw-experiment .rlw-exp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .rlw-experiment .rlw-exp-figure { margin: 0; min-width: 0; }
+        .rlw-experiment canvas { display: block; max-width: 100%; }
+        .rlw-experiment .rlw-exp-figure canvas { width: 100%; height: auto; border: 1px solid #bbb; border-radius: 6px; background: #111; }
+        .rlw-experiment .rlw-exp-figcap { margin-top: 4px; color: var(--rp-muted, #6a645e); font-size: 11.5px; line-height: 1.5; }
+        .rlw-experiment .rlw-exp-chartwrap { margin-top: 10px; overflow-x: auto; }
+        .rlw-experiment .rlw-exp-chartwrap canvas { width: 100%; min-width: 680px; height: auto; border: 1px solid #bbb; border-radius: 6px; background: #111; }
+        .rlw-experiment .rlw-exp-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 18px; margin: 10px 0; }
+        .rlw-experiment .rlw-exp-field { display: block; font-size: 12.5px; line-height: 1.55; }
+        .rlw-experiment .rlw-exp-field select { display: block; width: 100%; margin-top: 3px; padding: 4px 6px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--rp-line-strong, #d7cfc3); border-radius: 6px; }
+        .rlw-experiment .rlw-exp-field input[type=range] { display: block; width: 100%; margin-top: 4px; accent-color: var(--rp-accent, #487265); }
+        .rlw-experiment .rlw-exp-button { display: inline-block; margin: 2px 0 0; padding: 4px 10px; font: inherit; font-size: 12.5px; color: inherit; background: #fff; border: 1px solid var(--rp-line-strong, #d7cfc3); border-radius: 7px; cursor: pointer; }
+        .rlw-experiment .rlw-exp-button:hover { border-color: var(--rp-accent, #487265); color: var(--rp-accent-deep, #35594c); }
+        .rlw-experiment .rlw-exp-info { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #f4f4f7; color: var(--rp-body, #474443); font-size: 12.5px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+        .rlw-experiment .rlw-exp-small { color: var(--rp-muted, #6a645e); font-size: 11.5px; line-height: 1.55; }
+        @media (max-width: 640px) {
+          .rlw-experiment .rlw-exp-grid { grid-template-columns: 1fr; }
+          .rlw-experiment .rlw-exp-controls { grid-template-columns: 1fr; }
+        }
+        @container rlw-reader (max-width: 640px) {
+          .rlw-experiment .rlw-exp-grid { grid-template-columns: 1fr; }
+          .rlw-experiment .rlw-exp-controls { grid-template-columns: 1fr; }
+        }
+        /* D · 黑场电光蓝：实验观测卡 */
+        .rlw-d-reader .rlw-reading .rlw-experiment {
+          margin: 20px 0 4px;
+          padding: 16px;
+          border: 2px solid var(--d-ink);
+          border-radius: 0;
+          background: var(--d-ink);
+          color: #fff;
+          font-family: var(--d-sans);
+          font-size: 11.5px;
+          line-height: 1.65;
+          box-shadow: 5px 5px 0 var(--d-blue);
+        }
+        .rlw-d-reader .rlw-reading .rlw-experiment.rlw-experiment-lab {
+          margin: 20px 0 28px;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          box-shadow: none;
+        }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-caption { margin: 0 0 12px; color: #d2d2d2; font-size: 11.5px; line-height: 1.65; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-grid { gap: 14px; align-items: start; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-figure { margin: 0; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-figure canvas { border: 1px solid #3a3f4a; border-radius: 0; background: #0a0c10; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-figcap { margin-top: 4px; color: #9aa1ad; font-family: var(--d-mono); font-size: 9.5px; line-height: 1.5; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-chartwrap { margin-top: 10px; overflow-x: auto; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-chartwrap canvas { border: 1px solid #3a3f4a; border-radius: 0; background: #0a0c10; filter: invert(1) hue-rotate(180deg); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-controls { gap: 10px 18px; margin: 12px 0; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field { color: #c9d3e4; font-size: 11.5px; line-height: 1.55; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field b { color: #fff; font-family: var(--d-mono); font-weight: 700; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field select { margin-top: 4px; padding: 5px 7px; border: 1.5px solid #3a3f4a; border-radius: 0; background: #0a0c10; color: #fff; font: inherit; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field input[type=range] { -webkit-appearance: none; appearance: none; height: 16px; accent-color: var(--d-electric); background: transparent; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 0; background: var(--d-tint); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border: 2px solid var(--d-ink); border-radius: 0; background: var(--d-electric); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field input[type=range]::-moz-range-track { height: 3px; border-radius: 0; background: var(--d-tint); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-field input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid var(--d-ink); border-radius: 0; background: var(--d-electric); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-button { margin: 2px 0 0; padding: 5px 10px; border: 1.5px solid var(--d-ink); border-radius: 0; background: var(--d-tint); color: var(--d-ink); font: inherit; font-size: 11px; font-weight: 800; box-shadow: 3px 3px 0 #fff; cursor: pointer; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-button:hover { background: #f5f8ff; color: var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-button:active { transform: translate(2px, 2px); box-shadow: none; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-info { margin-top: 10px; padding: 9px 10px; border: 1px solid #3a3f4a; border-radius: 0; background: #0a0c10; color: #d2d2d2; font-size: 11.5px; line-height: 1.65; }
+        .rlw-d-reader .rlw-reading .rlw-experiment .rlw-exp-small { color: #9aa1ad; font-size: 11px; }
+      `
+      let style = document.getElementById('rlw-experiment-style')
+      if (!style) {
+        style = document.createElement('style')
+        style.id = 'rlw-experiment-style'
+        document.head.appendChild(style)
+      }
+      style.textContent = css
+    }
+
+    function mountI5Experiment(host) {
+      ensureExperimentStyles()
+      host.innerHTML = `
+        <div class="rlw-exp-caption">奖励模型由带噪标注拟合；优化 = 从 π₀ 采 N 个、取 R̂ 最大者。图中的期望是精确计算的。</div>
+        <div class="rlw-exp-grid">
+          <div class="rlw-exp-figure"><canvas data-i5="c1" width="280" height="280"></canvas><div class="rlw-exp-figcap">真实奖励 R*（白点 = 被标注的样本）</div></div>
+          <div class="rlw-exp-figure"><canvas data-i5="c2" width="280" height="280"></canvas><div class="rlw-exp-figcap">奖励模型 R̂（各自归一化显示）</div></div>
+          <div class="rlw-exp-figure"><canvas data-i5="c3" width="280" height="280"></canvas><div class="rlw-exp-figcap">在所选 N 下被选中的位置分布（√）</div></div>
+        </div>
+        <div class="rlw-exp-chartwrap"><canvas data-i5="c4" width="860" height="220"></canvas></div>
+        <div class="rlw-exp-controls">
+          <label class="rlw-exp-field">奖励模型类型
+            <select data-i5="type"><option value="ker">核回归（局部，未标注处回到均值）</option><option value="lin">线性（外推）</option></select>
+          </label>
+          <label class="rlw-exp-field">标注数 m = <b data-i5="mv"></b>
+            <input data-i5="m" type="range" min="5" max="300" step="5" value="40">
+          </label>
+          <label class="rlw-exp-field">标注噪声 s = <b data-i5="sv"></b>
+            <input data-i5="s" type="range" min="0" max="0.4" step="0.02" value="0.1">
+          </label>
+          <label class="rlw-exp-field">查看的优化强度 N = 2^<b data-i5="kv"></b>
+            <input data-i5="k" type="range" min="0" max="14" step="1" value="6">
+          </label>
+        </div>
+        <button class="rlw-exp-button" data-i5="new" type="button">重新抽标注样本</button>
+        <div class="rlw-exp-info" data-i5="info"></div>
+      `
+      const q = (name) => host.querySelector(`[data-i5="${name}"]`)
+      const c1 = q('c1').getContext('2d')
+      const c2 = q('c2').getContext('2d')
+      const c3 = q('c3').getContext('2d')
+      const c4 = q('c4').getContext('2d')
+      const typeSel = q('type')
+      const mRange = q('m')
+      const sRange = q('s')
+      const kRange = q('k')
+
+      const N = 40
+      const M = N * N
+      const KM = 14
+      const Rs = (u, v) => .05 + .55 * Math.exp(-((u - .35) ** 2 + (v - .55) ** 2) / (2 * .12 ** 2)) + .95 * Math.exp(-((u - .78) ** 2 + (v - .30) ** 2) / (2 * .07 ** 2))
+      const Rg = new Float64Array(M)
+      const p0 = new Float64Array(M)
+      const Rh = new Float64Array(M)
+      let ps = 0
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const n = j * N + i
+        const u = (i + .5) / N
+        const v = 1 - (j + .5) / N
+        Rg[n] = Rs(u, v)
+        p0[n] = Math.exp(-((u - .22) ** 2 + (v - .5) ** 2) / (2 * .14 ** 2)) + 1e-7
+        ps += p0[n]
+      }
+      for (let n = 0; n < M; n++) p0[n] /= ps
+      const cdf = new Float64Array(M)
+      {
+        let a = 0
+        for (let n = 0; n < M; n++) { a += p0[n]; cdf[n] = a }
+      }
+      let pts = []
+      let Eh = []
+      let Eg = []
+      let order = []
+      let Fc = []
+      const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-12)) * Math.cos(2 * Math.PI * Math.random())
+
+      function solve3(Aa, b) {
+        const a = Aa.map((r, i) => [...r, b[i]])
+        for (let i = 0; i < 3; i++) {
+          let p = i
+          for (let r = i + 1; r < 3; r++) if (Math.abs(a[r][i]) > Math.abs(a[p][i])) p = r
+          ;[a[i], a[p]] = [a[p], a[i]]
+          for (let r = i + 1; r < 3; r++) {
+            const f = a[r][i] / a[i][i]
+            for (let c = i; c < 4; c++) a[r][c] -= f * a[i][c]
+          }
+        }
+        const x = [0, 0, 0]
+        for (let i = 2; i >= 0; i--) {
+          let s = a[i][3]
+          for (let c = i + 1; c < 3; c++) s -= a[i][c] * x[c]
+          x[i] = s / a[i][i]
+        }
+        return x
+      }
+
+      function fit() {
+        if (typeSel.value === 'ker') {
+          const h = .08
+          const lam = .05
+          const mu = pts.reduce((a, p) => a + p.y, 0) / pts.length
+          for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+            const u = (i + .5) / N
+            const v = 1 - (j + .5) / N
+            let sk = 0
+            let sy = 0
+            for (const p of pts) {
+              const k = Math.exp(-((u - p.u) ** 2 + (v - p.v) ** 2) / (2 * h * h))
+              sk += k
+              sy += k * p.y
+            }
+            Rh[j * N + i] = (sy + lam * mu) / (sk + lam)
+          }
+        } else {
+          const Aa = [[1e-6, 0, 0], [0, 1e-6, 0], [0, 0, 1e-6]]
+          const b = [0, 0, 0]
+          for (const p of pts) {
+            const f = [1, p.u, p.v]
+            for (let a = 0; a < 3; a++) {
+              b[a] += f[a] * p.y
+              for (let c = 0; c < 3; c++) Aa[a][c] += f[a] * f[c]
+            }
+          }
+          const w = solve3(Aa, b)
+          for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) Rh[j * N + i] = w[0] + w[1] * (i + .5) / N + w[2] * (1 - (j + .5) / N)
+        }
+        order = [...Array(M).keys()].sort((a, b) => Rh[a] - Rh[b] || a - b)
+        Fc = []
+        let a = 0
+        for (const c of order) { a += p0[c]; Fc.push(a) }
+        Eh = []
+        Eg = []
+        for (let k = 0; k <= KM; k++) {
+          const Nn = Math.pow(2, k)
+          let sh = 0
+          let sg = 0
+          let prev = 0
+          for (let qq = 0; qq < M; qq++) {
+            const cur = Math.exp(Nn * Math.log(Math.min(Fc[qq], 1)))
+            const pr = cur - prev
+            prev = cur
+            sh += pr * Rh[order[qq]]
+            sg += pr * Rg[order[qq]]
+          }
+          Eh.push(sh)
+          Eg.push(sg)
+        }
+        draw()
+      }
+
+      function newLabels() {
+        const m = +mRange.value
+        const s = +sRange.value
+        pts = []
+        for (let qq = 0; qq < m; qq++) {
+          const r = Math.random()
+          let lo = 0
+          let hi = M - 1
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1
+            if (cdf[mid] < r) lo = mid + 1
+            else hi = mid
+          }
+          const u = ((lo % N) + Math.random()) / N
+          const v = 1 - ((Math.floor(lo / N) + Math.random()) / N)
+          pts.push({ u, v, y: Rs(u, v) + s * gauss() })
+        }
+        fit()
+      }
+
+      const col = (v) => `hsl(${250 - 210 * Math.max(0, Math.min(1, v))},80%,${12 + 45 * Math.max(0, Math.min(1, v))}%)`
+
+      function draw() {
+        const CS = 7
+        let mn = 1e9
+        let mx = -1e9
+        for (let n = 0; n < M; n++) { mn = Math.min(mn, Rh[n]); mx = Math.max(mx, Rh[n]) }
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const n = j * N + i
+          c1.fillStyle = col(Rg[n]); c1.fillRect(i * CS, j * CS, CS, CS)
+          c2.fillStyle = col((Rh[n] - mn) / (mx - mn + 1e-9)); c2.fillRect(i * CS, j * CS, CS, CS)
+        }
+        c1.fillStyle = '#fff'
+        pts.forEach((p) => { c1.fillRect(p.u * 280 - 1, (1 - p.v) * 280 - 1, 2, 2) })
+        const k = +kRange.value
+        const Nn = Math.pow(2, k)
+        const P = new Float64Array(M)
+        let prev = 0
+        let pm = 0
+        for (let qq = 0; qq < M; qq++) {
+          const cur = Math.exp(Nn * Math.log(Math.min(Fc[qq], 1)))
+          P[order[qq]] = cur - prev
+          prev = cur
+          pm = Math.max(pm, P[order[qq]])
+        }
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const v = Math.sqrt(P[j * N + i] / (pm + 1e-12))
+          c3.fillStyle = `hsl(${250 - 210 * v},80%,${10 + 47 * v}%)`
+          c3.fillRect(i * CS, j * CS, CS, CS)
+        }
+        c4.fillStyle = '#fff'
+        c4.fillRect(0, 0, 860, 220)
+        const all = [...Eh, ...Eg]
+        const lo = Math.min(...all)
+        const hi = Math.max(...all)
+        const X = (qq) => 50 + 780 * qq / KM
+        const Y = (v) => 190 - 165 * (v - lo) / (hi - lo + 1e-9)
+        c4.strokeStyle = '#999'
+        c4.strokeRect(50, 25, 780, 165)
+        ;[[Eh, '#d1495b', '代理 E[R̂]'], [Eg, '#2a9d4a', '真实 E[R*]']].forEach(([E, color, nm], qq) => {
+          c4.strokeStyle = color
+          c4.lineWidth = 2.5
+          c4.beginPath()
+          E.forEach((v, i) => i ? c4.lineTo(X(i), Y(v)) : c4.moveTo(X(i), Y(v)))
+          c4.stroke()
+          c4.fillStyle = color
+          c4.font = '13px sans-serif'
+          c4.fillText(nm, 60 + qq * 130, 16)
+        })
+        c4.lineWidth = 1
+        c4.strokeStyle = '#888'
+        c4.setLineDash([4, 4])
+        c4.beginPath()
+        c4.moveTo(X(k), 25)
+        c4.lineTo(X(k), 190)
+        c4.stroke()
+        c4.setLineDash([])
+        c4.fillStyle = '#555'
+        c4.font = '11px sans-serif'
+        for (let qq = 0; qq <= KM; qq += 2) {
+          const n = Math.pow(2, qq)
+          c4.fillText('N=2^' + qq, X(qq) - 16, 205)
+          c4.fillText('KL≈' + (Math.log(n) - (n - 1) / n).toFixed(1), X(qq) - 16, 217)
+        }
+        c4.fillText(hi.toFixed(2), 8, 32)
+        c4.fillText(lo.toFixed(2), 8, 190)
+        let kb = 0
+        for (let qq = 1; qq <= KM; qq++) if (Eg[qq] > Eg[kb]) kb = qq
+        const nt = kb < KM ? `真实奖励在 N=2^${kb} 处达到最大（${Eg[kb].toFixed(3)}），之后降到 ${Eg[KM].toFixed(3)}，而代理仍在上升。` : `在所测范围内，真实奖励仍未见回落。`
+        q('info').innerHTML = `N=2^${k}：E[R̂]=<b>${Eh[k].toFixed(3)}</b>，E[R*]=<b>${Eg[k].toFixed(3)}</b>，差 <b>${(Eh[k] - Eg[k]).toFixed(3)}</b>｜KL≈${(Math.log(Nn) - (Nn - 1) / Nn).toFixed(2)} nats<br><span class="rlw-exp-small">${nt}</span>`
+      }
+
+      function sync() {
+        q('mv').textContent = mRange.value
+        q('sv').textContent = (+sRange.value).toFixed(2)
+        q('kv').textContent = kRange.value
+      }
+
+      typeSel.addEventListener('change', () => { sync(); newLabels() })
+      mRange.addEventListener('input', () => { sync(); newLabels() })
+      sRange.addEventListener('input', () => { sync(); newLabels() })
+      kRange.addEventListener('input', () => { sync(); draw() })
+      q('new').addEventListener('click', newLabels)
+      const stop = (event) => event.stopPropagation()
+      host.addEventListener('mouseup', stop)
+      host.addEventListener('click', stop)
+      sync()
+      newLabels()
+      return () => {
+        host.removeEventListener('mouseup', stop)
+        host.removeEventListener('click', stop)
+        host.innerHTML = ''
+      }
+    }
+
+    /* ---------- 实验观测窗（第一章 I1–I3） ---------- */
+    const LAB_I1_ITEMS = [
+      { mark: '①', label: '数据里的回答', sub: '沿负梯度迭代最小化损失', p: 0.30, tone: 'data' },
+      { mark: '②', label: '同义改写', sub: '好，不在数据里，像①', p: 0.25, tone: 'good' },
+      { mark: '③', label: '下山类比', sub: '好，反直觉，不在数据里', p: 0.05, tone: 'good' },
+      { mark: '④', label: '反向说法', sub: '错，像①', p: 0.15, tone: 'bad' },
+      { mark: '⑤', label: '胡言乱语', sub: '错，不在数据里', p: 0.05, tone: 'bad' },
+      { mark: '⑥', label: '离题回答', sub: '错，不在数据里', p: 0.20, tone: 'bad' },
+    ]
+
+    const LAB_META = {
+      i1: {
+        code: 'I1',
+        instrument: '质量谱仪',
+        instrumentEn: 'MASS SPECTROMETER',
+        title: '损失对质量是盲的',
+        belief: '好答案的概率，会因为“它好”而上升。',
+        stageHead: '质量谱仪 / MASS SPECTROMETER',
+        stageNote: '表格式 · 6 个候选',
+        sideHead: '读数与旋钮',
+        sideNote: 'READOUT',
+        stamp: '预测锁 · 约 2 分钟',
+        prediction: {
+          question: '训练 50 步后，③（好、反直觉、不在数据里）的概率会……',
+          options: [
+            { id: 'up', label: '上升' },
+            { id: 'down', label: '下降' },
+            { id: 'flat', label: '几乎不变' },
+          ],
+        },
+      },
+      i2: {
+        code: 'I2',
+        instrument: '先验场',
+        instrumentEn: 'PRIOR FIELD',
+        title: '点、核与先验如何决定分布',
+        belief: '示范点都在左块，质量也会自己流向右块的好答案。',
+        stageHead: '策略场 / POLICY FIELD',
+        stageNote: '40×40 格 · 白线 = G',
+        sideHead: '读数与旋钮',
+        sideNote: 'READOUT',
+        stamp: '预测锁 · 约 3 分钟',
+        prediction: {
+          question: '3 个示范点都在左块，训练后右块 C 的可达质量会……',
+          options: [
+            { id: 'up', label: '上升' },
+            { id: 'down', label: '下降' },
+            { id: 'flat', label: '几乎不变' },
+          ],
+        },
+      },
+      i3: {
+        code: 'I3',
+        instrument: '误差雪崩',
+        instrumentEn: 'ERROR CASCADE',
+        title: '走出数据分布之后',
+        belief: '误差随长度只是线性累加。',
+        stageHead: '复合误差 / ROLLOUTS',
+        stageNote: '每行一条生成轨迹',
+        sideHead: '读数与旋钮',
+        sideNote: 'READOUT',
+        stamp: '预测锁 · 约 2 分钟',
+        prediction: {
+          question: '长度 T 翻倍，累计代价大约翻几倍？',
+          options: [
+            { id: 'x1', label: '≈1 倍' },
+            { id: 'x2', label: '≈2 倍' },
+            { id: 'x4', label: '≈4 倍' },
+            { id: 'x8', label: '≈8 倍' },
+          ],
+        },
+      },
+    }
+
+    function ensureLabWindowStyles() {
+      const css = `
+        .rlw-lab-window, .rlw-lab-window *, dialog.rlw-lab-dialog, dialog.rlw-lab-dialog * { box-sizing: border-box; }
+        .rlw-experiment.rlw-experiment-lab {
+          margin: 20px 0 28px;
+          padding: 0;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+        }
+        .rlw-experiment.rlw-experiment-lab:empty { display: none; }
+        .rlw-lab-window { position: relative; margin: 0; }
+        .rlw-lab-frame {
+          position: relative;
+          padding: 8px;
+          border-radius: 22px;
+          background:
+            radial-gradient(120% 140% at 0% 0%, rgba(125,227,212,.16), transparent 36%),
+            linear-gradient(145deg, #1a3037 0%, #0b161d 42%, #172a31 100%);
+          box-shadow:
+            0 26px 48px -32px rgba(10, 22, 22, .8),
+            0 2px 0 rgba(255,255,255,.06),
+            inset 0 0 0 1px rgba(185, 230, 221, .16),
+            inset 0 1px 0 rgba(255,255,255,.16);
+        }
+        .rlw-lab-frame::before {
+          content: "";
+          position: absolute;
+          inset: 4px;
+          border-radius: 18px;
+          border: 1px solid rgba(214, 180, 120, .16);
+          pointer-events: none;
+        }
+        .rlw-lab-frame::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 22px;
+          pointer-events: none;
+          background:
+            radial-gradient(circle at 15px 15px, rgba(255,255,255,.35) 0 1.5px, transparent 1.6px),
+            radial-gradient(circle at calc(100% - 15px) 15px, rgba(255,255,255,.28) 0 1.5px, transparent 1.6px),
+            radial-gradient(circle at 15px calc(100% - 15px), rgba(255,255,255,.24) 0 1.5px, transparent 1.6px),
+            radial-gradient(circle at calc(100% - 15px) calc(100% - 15px), rgba(255,255,255,.3) 0 1.5px, transparent 1.6px);
+        }
+        .rlw-lab-glass { position: relative; overflow: hidden; border-radius: 15px; background: radial-gradient(120% 120% at 20% 0%, #0d2935 0%, #050c13 62%, #03070c 100%); color: #dcece9; }
+        .rlw-lab-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 1px solid rgba(125,227,212,.14); font: 600 10.5px/1.2 var(--rp-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: #8ed7cf; }
+        .rlw-lab-bar-left, .rlw-lab-bar-right { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+        .rlw-lab-led { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #8ef0c8; box-shadow: 0 0 10px rgba(142,240,200,.9); animation: rlw-lab-blink 2.6s ease-in-out infinite; }
+        .rlw-lab-mode { color: #6f9298; font-weight: 500; letter-spacing: .08em; }
+        .rlw-lab-state-text { color: #f0c27d; font-weight: 500; letter-spacing: .06em; }
+        .rlw-lab-viewport { position: relative; aspect-ratio: 16 / 6.4; overflow: hidden; background: #040b12; }
+        .rlw-lab-peek { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+        .rlw-lab-viewport::before {
+          content: "";
+          position: absolute; left: 0; right: 0; top: -2px; height: 1px; z-index: 2;
+          background: linear-gradient(90deg, transparent, rgba(125,227,212,.5), transparent);
+          animation: rlw-lab-scan 5.6s linear infinite;
+          pointer-events: none;
+        }
+        .rlw-lab-viewport::after {
+          content: "";
+          position: absolute; inset: 0; z-index: 2; pointer-events: none;
+          background:
+            linear-gradient(115deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,0) 28%),
+            radial-gradient(120% 120% at 50% 120%, rgba(0,0,0,.5), transparent 55%);
+        }
+        .rlw-lab-veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(3,9,15,.94) 0%, rgba(3,9,15,.68) 38%, rgba(3,9,15,.08) 72%), linear-gradient(0deg, rgba(3,9,15,.72), transparent 60%); }
+        .rlw-lab-caption { position: absolute; left: clamp(16px, 3vw, 26px); bottom: clamp(14px, 2.4vw, 22px); z-index: 3; max-width: min(56%, 420px); }
+        .rlw-lab-eyebrow { margin-bottom: 6px; font: 600 10px/1.3 var(--rp-mono, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: #7de3d4; }
+        .rlw-lab-caption h3 { margin: 0 0 8px; font: 600 clamp(19px, 2.1vw, 26px)/1.28 var(--rp-serif, Georgia, serif); color: #f2faf7; letter-spacing: .01em; }
+        .rlw-reading .rlw-experiment.rlw-experiment-lab .rlw-lab-caption h3 { margin: 0 0 8px; font: 600 clamp(19px, 2.1vw, 26px)/1.28 var(--rp-serif, Georgia, serif); color: #f2faf7; letter-spacing: .01em; }
+        .rlw-lab-caption p { margin: 0; color: #a9c3c2; font-size: 12.5px; line-height: 1.65; }
+        .rlw-lab-quote { display: inline-block; margin-right: 6px; padding: 1px 6px; border: 1px solid rgba(240,180,94,.35); border-radius: 999px; color: #f0c27d; font: 600 9.5px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .06em; vertical-align: 1px; white-space: nowrap; }
+        .rlw-lab-console { display: grid; gap: 10px; padding: 12px 14px 14px; }
+        .rlw-lab-predict { display: grid; gap: 6px; }
+        .rlw-lab-predict-q { color: #b9cfcd; font-size: 12.5px; line-height: 1.55; }
+        .rlw-lab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .rlw-lab-chip { appearance: none; border: 1px solid rgba(125,227,212,.2); border-radius: 999px; background: rgba(125,227,212,.045); color: #b9d4d2; padding: 5px 11px; font: 500 12px/1.3 var(--rp-sans, sans-serif); cursor: pointer; transition: border-color .16s, background .16s, color .16s, transform .16s; }
+        .rlw-lab-chip:hover { border-color: rgba(125,227,212,.5); color: #e9fffb; transform: translateY(-1px); }
+        .rlw-lab-chip[aria-pressed="true"] { border-color: #7de3d4; background: rgba(125,227,212,.16); color: #effffc; box-shadow: 0 0 0 3px rgba(125,227,212,.07); }
+        .rlw-lab-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+        .rlw-lab-stamp { color: #6f9298; font: 500 10.5px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .06em; }
+        .rlw-lab-enter { appearance: none; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(125,227,212,.5); border-radius: 999px; padding: 9px 16px; background: linear-gradient(120deg, rgba(125,227,212,.2), rgba(125,227,212,.06)); color: #e9fffb; font: 600 13px/1.2 var(--rp-sans, sans-serif); cursor: pointer; transition: transform .18s, background .18s, border-color .18s; }
+        .rlw-lab-enter:hover { transform: translateY(-1px); border-color: #a7f2e8; background: linear-gradient(120deg, rgba(125,227,212,.3), rgba(125,227,212,.1)); }
+        .rlw-lab-enter:active { transform: translateY(0); }
+        .rlw-lab-enter .rlw-lab-arrow { display: inline-block; font-family: var(--rp-mono, ui-monospace, monospace); transition: transform .18s; }
+        .rlw-lab-enter:hover .rlw-lab-arrow { transform: translate(2px, -2px); }
+        .rlw-lab-window button:focus-visible, .rlw-lab-dialog button:focus-visible, .rlw-lab-dialog input:focus-visible { outline: 2px solid #9ff2e6; outline-offset: 2px; }
+
+        dialog.rlw-lab-dialog { position: fixed; inset: 0; z-index: 80; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: #dcece9; --rp-sans: "Inter", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; --rp-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif; --rp-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace; }
+        dialog.rlw-lab-dialog::backdrop { background: rgba(2, 6, 10, .9); }
+        dialog.rlw-lab-dialog[open] { display: block; animation: rlw-lab-dialog-in .34s cubic-bezier(.2,.7,.2,1); }
+        .rlw-lab-dialog .rlw-lab-shell { position: relative; display: flex; flex-direction: column; gap: 14px; width: 100%; height: 100%; padding: clamp(14px, 2.2vw, 28px); overflow: auto; overscroll-behavior: contain; background: radial-gradient(120% 110% at 50% 0%, #0d2632 0%, #061018 48%, #03070c 100%); font-family: var(--rp-sans, sans-serif); }
+        .rlw-lab-shell::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(125,227,212,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(125,227,212,.04) 1px, transparent 1px), radial-gradient(circle at 18% 12%, rgba(125,227,212,.11), transparent 34%), radial-gradient(circle at 82% 80%, rgba(143,168,255,.07), transparent 36%); background-size: 46px 46px, 46px 46px, auto, auto; mask-image: radial-gradient(95% 95% at 50% 35%, #000 45%, transparent 100%); }
+        .rlw-lab-head { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+        .rlw-lab-heading { min-width: 0; }
+        .rlw-lab-heading .rlw-lab-eyebrow { margin-bottom: 7px; }
+        .rlw-lab-heading h2 { margin: 0; color: #f4fbf9; font: 600 clamp(22px, 2.5vw, 34px)/1.22 var(--rp-serif, Georgia, serif); letter-spacing: .01em; }
+        .rlw-lab-head-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+        .rlw-lab-prediction { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid rgba(240,180,94,.28); border-radius: 999px; color: #f0cf9d; background: rgba(240,180,94,.06); font: 500 11px/1.3 var(--rp-mono, ui-monospace, monospace); }
+        .rlw-lab-prediction.is-empty { border-color: rgba(125,227,212,.16); color: #7f9ea1; background: rgba(125,227,212,.03); }
+        .rlw-lab-close { appearance: none; border: 1px solid rgba(125,227,212,.28); border-radius: 999px; background: rgba(125,227,212,.05); color: #c9e7e3; padding: 7px 13px; font: 500 12px/1.2 inherit; cursor: pointer; transition: border-color .16s, background .16s, color .16s; }
+        .rlw-lab-close:hover { border-color: rgba(125,227,212,.65); background: rgba(125,227,212,.13); color: #f2fffd; }
+        .rlw-lab-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .75fr); gap: 14px; align-items: start; min-height: 0; }
+        .rlw-lab-panel { position: relative; min-width: 0; border: 1px solid rgba(125,227,212,.16); border-radius: 16px; background: linear-gradient(160deg, rgba(9,27,37,.92), rgba(4,11,17,.94)); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 30px 70px -50px #000; overflow: hidden; }
+        .rlw-lab-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 14px; border-bottom: 1px solid rgba(125,227,212,.12); color: #84b9b5; font: 600 10px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .11em; text-transform: uppercase; }
+        .rlw-lab-panel-head span:last-child { color: #688a8f; font-weight: 500; letter-spacing: .04em; }
+        .rlw-lab-panel-body { padding: 14px; }
+        .rlw-lab-stage .rlw-lab-panel-body { padding: 12px; }
+        .rlw-lab-side .rlw-lab-panel-body { display: grid; gap: 12px; }
+        .rlw-lab-panel canvas { display: block; }
+        .rlw-lab-canvas-wrap { position: relative; overflow: hidden; border: 1px solid rgba(125,227,212,.12); border-radius: 12px; background: #040a11; }
+        .rlw-lab-canvas-wrap canvas { width: 100%; height: auto; }
+        .rlw-lab-canvas-wrap::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(125,227,212,.35), transparent); animation: rlw-lab-scan 5.6s linear infinite; pointer-events: none; }
+        .rlw-lab-metrics { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .rlw-lab-metric { padding: 10px 11px; border: 1px solid rgba(125,227,212,.12); border-radius: 12px; background: rgba(5,18,26,.78); }
+        .rlw-lab-metric span { display: block; margin-bottom: 4px; color: #7e9ba0; font: 500 10px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .08em; }
+        .rlw-lab-metric b { display: block; color: #eafffb; font: 600 22px/1.1 var(--rp-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+        .rlw-lab-metric small { display: block; margin-top: 4px; color: #7e9ba0; font-size: 10.5px; line-height: 1.45; }
+        .rlw-lab-metric[data-tone="good"] b { color: #8fe39b; }
+        .rlw-lab-metric[data-tone="data"] b { color: #8be8dd; }
+        .rlw-lab-metric[data-tone="bad"] b { color: #ff9c9c; }
+        .rlw-lab-metric[data-tone="warn"] b { color: #f0c27d; }
+        .rlw-lab-massbar { display: flex; height: 9px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.06); }
+        .rlw-lab-massbar i { display: block; height: 100%; min-width: 0; transition: width .25s ease; }
+        .rlw-lab-masslegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; color: #7e9ba0; font-size: 10.5px; line-height: 1.5; }
+        .rlw-lab-masslegend i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; }
+        .rlw-lab-controls { display: grid; gap: 10px; }
+        .rlw-lab-control { display: grid; gap: 4px; }
+        .rlw-lab-control > label { display: flex; justify-content: space-between; gap: 10px; color: #b6cdcb; font-size: 12px; line-height: 1.45; }
+        .rlw-lab-control > label b { color: #eafffb; font: 600 12px var(--rp-mono, ui-monospace, monospace); }
+        .rlw-lab-dialog input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+        .rlw-lab-dialog input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: linear-gradient(90deg, rgba(125,227,212,.8), rgba(125,227,212,.17)); }
+        .rlw-lab-dialog input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border: 2px solid #7de3d4; border-radius: 50%; background: #eafffb; box-shadow: 0 0 0 3px rgba(125,227,212,.1); }
+        .rlw-lab-dialog input[type="range"]::-moz-range-track { height: 3px; border-radius: 999px; background: linear-gradient(90deg, rgba(125,227,212,.8), rgba(125,227,212,.17)); }
+        .rlw-lab-dialog input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border: 2px solid #7de3d4; border-radius: 50%; background: #eafffb; }
+        .rlw-lab-btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+        .rlw-lab-btn { appearance: none; border: 1px solid rgba(125,227,212,.26); border-radius: 10px; background: rgba(125,227,212,.055); color: #d9f5f1; padding: 8px 11px; font: 500 12px/1.25 var(--rp-sans, sans-serif); cursor: pointer; transition: border-color .16s, background .16s, color .16s, transform .16s; }
+        .rlw-lab-btn:hover { border-color: rgba(125,227,212,.6); background: rgba(125,227,212,.13); color: #f2fffd; }
+        .rlw-lab-btn:active { transform: translateY(1px); }
+        .rlw-lab-btn[aria-pressed="true"] { border-color: #7de3d4; background: rgba(125,227,212,.22); color: #f4fffd; }
+        .rlw-lab-btn.ghost { border-color: rgba(125,227,212,.13); background: transparent; color: #9db9b8; }
+        .rlw-lab-btn.tiny { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+        .rlw-lab-hint { padding: 10px 12px; border-left: 2px solid rgba(240,180,94,.55); border-radius: 0 10px 10px 0; background: rgba(240,180,94,.055); color: #c2d3d1; font-size: 12px; line-height: 1.65; }
+        .rlw-lab-prednote { color: #8ea9aa; font-size: 11.5px; line-height: 1.6; }
+        .rlw-lab-note { color: #799698; font-size: 11px; line-height: 1.6; }
+        .rlw-lab-footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: auto; padding-top: 2px; color: #688a8f; font: 500 10.5px/1.5 var(--rp-mono, ui-monospace, monospace); letter-spacing: .04em; }
+        .rlw-lab-shell > * { flex: 0 0 auto; }
+        .rlw-lab-readline { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; color: #8ea9aa; font: 500 11px/1.5 var(--rp-mono, ui-monospace, monospace); }
+        .rlw-lab-readline b { color: #eafffb; font-weight: 600; }
+        .rlw-lab-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; color: #86a4a6; font-size: 11px; line-height: 1.5; }
+        .rlw-lab-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 2px; vertical-align: 0; }
+        .rlw-lab-spectrum { display: grid; gap: 7px; }
+        .rlw-lab-channel { display: grid; grid-template-columns: 24px minmax(132px, 1.4fr) minmax(120px, 2fr) 58px 54px 66px; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid transparent; border-radius: 10px; transition: border-color .2s, background .2s; }
+        .rlw-lab-channel.is-coupled { border-color: rgba(240,180,94,.28); background: rgba(240,180,94,.045); }
+        .rlw-lab-channel-idx { color: #86a4a6; font: 600 12px/1 var(--rp-mono, ui-monospace, monospace); text-align: center; }
+        .rlw-lab-channel-label { color: #c6d8d6; font-size: 11.5px; line-height: 1.4; }
+        .rlw-lab-channel-label small { display: block; color: #7e9ba0; font-size: 10px; line-height: 1.4; }
+        .rlw-lab-channel-track { position: relative; height: 12px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.055); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+        .rlw-lab-channel-track i { display: block; height: 100%; width: 0%; border-radius: inherit; background: #7de3d4; transition: width .26s cubic-bezier(.2,.7,.2,1); box-shadow: 0 0 12px rgba(125,227,212,.28); }
+        .rlw-lab-channel[data-tone="good"] .rlw-lab-channel-track i { background: #8fe39b; box-shadow: 0 0 12px rgba(143,227,155,.25); }
+        .rlw-lab-channel[data-tone="bad"] .rlw-lab-channel-track i { background: #ff8f8f; box-shadow: 0 0 12px rgba(255,143,143,.22); }
+        .rlw-lab-channel-pct { color: #eafffb; font: 600 12px/1.2 var(--rp-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; text-align: right; }
+        .rlw-lab-channel-ratio, .rlw-lab-channel-grad { color: #7e9ba0; font: 500 10.5px/1.2 var(--rp-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; text-align: right; }
+        .rlw-lab-channel[data-tone="data"] .rlw-lab-channel-pct { color: #8be8dd; }
+        .rlw-lab-channel[data-tone="good"] .rlw-lab-channel-pct { color: #9ff0a9; }
+        .rlw-lab-channel[data-tone="bad"] .rlw-lab-channel-pct { color: #ffb2b2; }
+        .rlw-lab-coupling { padding: 10px 12px; border: 1px solid rgba(125,227,212,.12); border-radius: 12px; background: rgba(5,18,26,.72); }
+        .rlw-lab-coupling-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; color: #86a4a6; font: 500 10.5px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .06em; }
+        .rlw-lab-coupling svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .rlw-lab-coupling text { font-family: var(--rp-mono, ui-monospace, monospace); fill: #a9c4c4; }
+        .rlw-lab-coupling .rlw-lab-node circle { fill: #0b2531; stroke: rgba(125,227,212,.5); stroke-width: 1.2; }
+        .rlw-lab-coupling .rlw-lab-node[data-node="data"] circle { stroke: #7de3d4; }
+        .rlw-lab-coupling .rlw-lab-node[data-node="good"] circle { stroke: #8fe39b; }
+        .rlw-lab-coupling .rlw-lab-node[data-node="bad"] circle { stroke: #ff8f8f; }
+        .rlw-lab-coupling .rlw-lab-node text { fill: #eafffb; font-size: 12px; text-anchor: middle; dominant-baseline: central; }
+        .rlw-lab-coupling .rlw-lab-node-label { fill: #7e9ba0; font-size: 9px; text-anchor: middle; }
+        .rlw-lab-coupling .rlw-lab-edge { stroke: #f0b45e; stroke-width: 1.4; stroke-dasharray: 4 4; }
+        .rlw-lab-field { position: relative; max-width: min(680px, 64vh); margin: 0 auto; }
+        .rlw-lab-field canvas { width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(125,227,212,.14); background: #040b12; cursor: crosshair; }
+        .rlw-lab-field-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 8px; color: #7e9ba0; font-size: 11px; line-height: 1.5; }
+        .rlw-lab-field-caption b { color: #c6d8d6; font-weight: 500; }
+        .rlw-lab-trace { display: grid; gap: 6px; }
+        .rlw-lab-trace-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; color: #7e9ba0; font: 500 10px/1.4 var(--rp-mono, ui-monospace, monospace); letter-spacing: .05em; }
+        .rlw-lab-stack { display: grid; gap: 10px; }
+        .rlw-lab-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .rlw-lab-big .rlw-lab-metric b { font-size: 19px; }
+        .rlw-lab-statline { display: flex; flex-wrap: wrap; gap: 4px 14px; color: #7e9ba0; font-size: 11px; line-height: 1.5; }
+        .rlw-lab-statline b { color: #dff8f4; font: 600 11px var(--rp-mono, ui-monospace, monospace); }
+        @keyframes rlw-lab-blink { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+        @keyframes rlw-lab-scan { 0% { top: 0; opacity: 0; } 9% { opacity: .85; } 91% { opacity: .85; } 100% { top: 100%; opacity: 0; } }
+        @keyframes rlw-lab-dialog-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @media (max-width: 980px) {
+          .rlw-lab-grid { grid-template-columns: 1fr; }
+          .rlw-lab-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 720px) {
+          .rlw-lab-caption { max-width: 70%; }
+          .rlw-lab-channel { grid-template-columns: 22px minmax(88px, 1fr) minmax(80px, 1.3fr) 56px; }
+          .rlw-lab-channel-ratio, .rlw-lab-channel-grad { display: none; }
+          .rlw-lab-metrics { grid-template-columns: 1fr; }
+          .rlw-lab-panel-body { padding: 11px; }
+        }
+        @media (max-width: 520px) {
+          .rlw-lab-frame { padding: 6px; border-radius: 18px; }
+          .rlw-lab-caption { left: 14px; bottom: 12px; max-width: calc(100% - 28px); }
+          .rlw-lab-window .rlw-lab-peek { opacity: .24; }
+          .rlw-lab-window .rlw-lab-veil { background: linear-gradient(0deg, rgba(3,9,15,.92), rgba(3,9,15,.7)); }
+          .rlw-lab-caption h3 { font-size: 19px; }
+          .rlw-lab-caption p { font-size: 11.5px; }
+          .rlw-lab-big { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rlw-lab-led, .rlw-lab-viewport::before, .rlw-lab-canvas-wrap::after, .rlw-lab-chip, .rlw-lab-enter, .rlw-lab-btn { animation: none !important; transition: none !important; }
+          dialog.rlw-lab-dialog[open] { animation: none; }
+        }
+
+        /* D · 黑场电光蓝：观测窗 + 全屏实验舱 */
+        .rlw-lab-window { margin: 0; }
+        .rlw-lab-frame { padding: 0; border: 2px solid var(--d-ink); border-radius: 0; background: var(--d-ink); box-shadow: 5px 5px 0 var(--d-blue); }
+        .rlw-lab-frame::before, .rlw-lab-frame::after { display: none; }
+        .rlw-lab-glass { border-radius: 0; background: var(--d-ink); color: #fff; }
+        .rlw-lab-bar { padding: 10px 14px; border-bottom: 1px solid #2a2e37; color: var(--d-tint); font: 700 9.5px/1.2 var(--d-mono); letter-spacing: .07em; }
+        .rlw-lab-led { width: 6px; height: 6px; border-radius: 0; background: var(--d-electric); box-shadow: none; animation: none; }
+        .rlw-lab-mode { color: var(--d-sky); }
+        .rlw-lab-state-text { color: #fff; }
+        .rlw-lab-viewport { background: #000; }
+        .rlw-lab-viewport::before, .rlw-lab-viewport::after { display: none; }
+        .rlw-lab-veil { background: linear-gradient(90deg, rgba(15,17,21,.94) 0%, rgba(15,17,21,.68) 38%, rgba(15,17,21,.08) 72%), linear-gradient(0deg, rgba(15,17,21,.72), transparent 60%); }
+        .rlw-lab-peek { filter: hue-rotate(55deg) saturate(1.05); }
+        .rlw-lab-eyebrow { color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; }
+        .rlw-lab-caption h3,
+        .rlw-reading .rlw-experiment.rlw-experiment-lab .rlw-lab-caption h3 { margin: 0 0 8px; color: #fff; font-family: var(--d-sans); font-size: 18px; font-weight: 800; line-height: 1.28; letter-spacing: -.02em; }
+        .rlw-lab-caption p { color: #d2d2d2; font-size: 11.5px; line-height: 1.65; }
+        .rlw-lab-quote { border: 1px solid var(--d-tint); border-radius: 0; background: transparent; color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; }
+        .rlw-lab-console { gap: 10px; padding: 12px 14px 14px; }
+        .rlw-lab-predict-q { color: #d2d2d2; font-size: 11.5px; line-height: 1.55; }
+        .rlw-lab-chip { appearance: none; border: 1.5px solid var(--d-tint); border-radius: 0; background: transparent; color: var(--d-tint); padding: 6px 10px; font: 600 11px/1.3 var(--d-sans); cursor: pointer; transition: background .1s ease, color .1s ease; }
+        .rlw-lab-chip:hover { border-color: #fff; background: rgba(219,231,255,.12); color: #fff; transform: none; }
+        .rlw-lab-chip[aria-pressed="true"] { border-color: var(--d-tint); background: var(--d-tint); color: var(--d-ink); box-shadow: none; }
+        .rlw-lab-stamp { color: #9aa1ad; font-family: var(--d-mono); font-size: 9.5px; letter-spacing: .06em; }
+        .rlw-lab-enter { appearance: none; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1.5px solid var(--d-ink); border-radius: 0; background: var(--d-tint); color: var(--d-ink); font: 800 11px/1.2 var(--d-sans); box-shadow: 3px 3px 0 #fff; cursor: pointer; transition: transform .1s ease, box-shadow .1s ease, background .1s ease; }
+        .rlw-lab-enter:hover { border-color: var(--d-ink); background: #f5f8ff; color: var(--d-ink); transform: none; }
+        .rlw-lab-enter:active { transform: translate(2px, 2px); box-shadow: none; }
+        .rlw-lab-enter:hover .rlw-lab-arrow { transform: none; }
+        .rlw-lab-window button:focus-visible, .rlw-lab-dialog button:focus-visible, .rlw-lab-dialog input:focus-visible { outline: 2px solid var(--d-blue); outline-offset: 2px; }
+        dialog.rlw-lab-dialog { --d-ink:#0f1115; --d-tint:#dbe7ff; --d-primary:#3562d8; --d-primary-deep:#2c50bb; --d-blue:#4176e6; --d-electric:#5f85ff; --d-sky:#a9c2ff; --d-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif; --d-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; --rp-sans:var(--d-sans); --rp-serif:var(--d-sans); --rp-mono:var(--d-mono); color: #fff; }
+        dialog.rlw-lab-dialog::backdrop { background: rgba(15,17,21,.92); }
+        dialog.rlw-lab-dialog[open] { animation: none; }
+        .rlw-lab-dialog .rlw-lab-shell { background: var(--d-ink); color: #fff; }
+        .rlw-lab-shell::before { display: none; }
+        .rlw-lab-heading h2 { color: #fff; font-family: var(--d-sans); font-size: clamp(22px, 2.5vw, 34px); font-weight: 850; letter-spacing: -.03em; }
+        .rlw-lab-prediction { border: 1.5px solid var(--d-tint); border-radius: 0; background: transparent; color: var(--d-tint); font-family: var(--d-mono); font-size: 10px; }
+        .rlw-lab-prediction.is-empty { border-color: #3a3f4a; background: transparent; color: #9aa1ad; }
+        .rlw-lab-close { border: 1.5px solid var(--d-tint); border-radius: 0; background: transparent; color: var(--d-tint); padding: 8px 12px; font: 700 11px/1.2 var(--d-sans); cursor: pointer; }
+        .rlw-lab-close:hover { background: var(--d-tint); color: var(--d-ink); border-color: var(--d-tint); }
+        .rlw-lab-panel { border: 1.5px solid #3a3f4a; border-radius: 0; background: var(--d-ink); box-shadow: none; }
+        .rlw-lab-panel-head { padding: 10px 14px; border-bottom: 1px solid #2a2e37; color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .07em; }
+        .rlw-lab-panel-head span:last-child { color: #9aa1ad; }
+        .rlw-lab-canvas-wrap { border: 1px solid #3a3f4a; border-radius: 0; background: #000; }
+        .rlw-lab-canvas-wrap::after { display: none; }
+        .rlw-lab-metric { border: 1px solid #3a3f4a; border-radius: 0; background: transparent; }
+        .rlw-lab-metric span { color: #9aa1ad; font-family: var(--d-mono); font-size: 9.5px; }
+        .rlw-lab-metric b { color: #fff; font-family: var(--d-mono); }
+        .rlw-lab-metric small { color: #9aa1ad; }
+        .rlw-lab-metric[data-tone="good"] b { color: #fff; }
+        .rlw-lab-metric[data-tone="data"] b { color: var(--d-tint); }
+        .rlw-lab-metric[data-tone="bad"] b { color: #ffb3ad; }
+        .rlw-lab-metric[data-tone="warn"] b { color: var(--d-sky); }
+        .rlw-lab-massbar { border-radius: 0; background: #2a2e37; }
+        .rlw-lab-masslegend { color: #9aa1ad; }
+        .rlw-lab-masslegend i { border-radius: 0; }
+        .rlw-lab-control > label { color: #c9d3e4; }
+        .rlw-lab-control > label b { color: #fff; font-family: var(--d-mono); }
+        .rlw-lab-dialog input[type="range"] { height: 16px; }
+        .rlw-lab-dialog input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 0; background: var(--d-tint); }
+        .rlw-lab-dialog input[type="range"]::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4.5px; border: 2px solid var(--d-ink); border-radius: 0; background: var(--d-electric); box-shadow: none; }
+        .rlw-lab-dialog input[type="range"]::-moz-range-track { height: 3px; border-radius: 0; background: var(--d-tint); }
+        .rlw-lab-dialog input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid var(--d-ink); border-radius: 0; background: var(--d-electric); }
+        .rlw-lab-btn { border: 1.5px solid #3a3f4a; border-radius: 0; background: transparent; color: #dbe7ff; padding: 8px 11px; font: 700 11px/1.25 var(--d-sans); }
+        .rlw-lab-btn:hover { border-color: var(--d-tint); background: transparent; color: #fff; }
+        .rlw-lab-btn[aria-pressed="true"] { border-color: var(--d-primary); background: var(--d-primary); color: #fff; }
+        .rlw-lab-btn.ghost { border-color: #2a2e37; background: transparent; color: #9aa1ad; }
+        .rlw-lab-btn.tiny { border-radius: 0; }
+        .rlw-lab-hint { border-left: 2px solid var(--d-tint); border-radius: 0; background: rgba(219,231,255,.06); color: #c9d3e4; }
+        .rlw-lab-prednote, .rlw-lab-note { color: #9aa1ad; }
+        .rlw-lab-footer { color: #7e8794; font-family: var(--d-mono); font-size: 9.5px; }
+        .rlw-lab-readline { color: #9aa1ad; font-family: var(--d-mono); font-size: 10px; }
+        .rlw-lab-readline b { color: #fff; }
+        .rlw-lab-legend { color: #9aa1ad; }
+        .rlw-lab-legend i { border-radius: 0; }
+        .rlw-lab-channel { border-radius: 0; }
+        .rlw-lab-channel.is-coupled { border-color: var(--d-tint); background: rgba(219,231,255,.05); }
+        .rlw-lab-channel-idx { color: #9aa1ad; font-family: var(--d-mono); }
+        .rlw-lab-channel-label { color: #c9d3e4; }
+        .rlw-lab-channel-label small { color: #9aa1ad; }
+        .rlw-lab-channel-track { border-radius: 0; background: #2a2e37; box-shadow: none; }
+        .rlw-lab-channel-track i { border-radius: 0; background: var(--d-electric); box-shadow: none; }
+        .rlw-lab-channel[data-tone="good"] .rlw-lab-channel-track i { background: #8fe39b; box-shadow: none; }
+        .rlw-lab-channel[data-tone="bad"] .rlw-lab-channel-track i { background: #ff8f8f; box-shadow: none; }
+        .rlw-lab-channel-pct { color: #fff; font-family: var(--d-mono); }
+        .rlw-lab-channel-ratio, .rlw-lab-channel-grad { color: #9aa1ad; font-family: var(--d-mono); }
+        .rlw-lab-channel[data-tone="data"] .rlw-lab-channel-pct { color: var(--d-tint); }
+        .rlw-lab-channel[data-tone="good"] .rlw-lab-channel-pct { color: #9ff0a9; }
+        .rlw-lab-channel[data-tone="bad"] .rlw-lab-channel-pct { color: #ffb2b2; }
+        .rlw-lab-coupling { border: 1px solid #3a3f4a; border-radius: 0; background: transparent; }
+        .rlw-lab-coupling-head { color: #9aa1ad; font-family: var(--d-mono); }
+        .rlw-lab-coupling text { fill: #c9d3e4; }
+        .rlw-lab-coupling .rlw-lab-node circle { fill: var(--d-ink); stroke: var(--d-electric); }
+        .rlw-lab-coupling .rlw-lab-node[data-node="data"] circle { stroke: var(--d-tint); }
+        .rlw-lab-coupling .rlw-lab-node[data-node="good"] circle { stroke: #8fe39b; }
+        .rlw-lab-coupling .rlw-lab-node[data-node="bad"] circle { stroke: #ff9c9c; }
+        .rlw-lab-coupling .rlw-lab-edge { stroke: var(--d-tint); }
+        .rlw-lab-field canvas { border: 1px solid #3a3f4a; border-radius: 0; background: #000; }
+        .rlw-lab-field-caption { color: #9aa1ad; }
+        .rlw-lab-field-caption b { color: #c9d3e4; }
+        .rlw-lab-trace-head, .rlw-lab-statline { color: #9aa1ad; font-family: var(--d-mono); }
+        .rlw-lab-statline b { color: var(--d-tint); }
+      `
+      let style = document.getElementById('rlw-lab-window-style')
+      if (!style) {
+        style = document.createElement('style')
+        style.id = 'rlw-lab-window-style'
+        document.head.appendChild(style)
+      }
+      style.textContent = css
+    }
+
+    function labEsc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+    }
+
+    function labReducedMotion() {
+      return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    }
+
+    function labPct(value, digits = 1) {
+      return `${(Number(value) * 100).toFixed(digits)}%`
+    }
+
+    function labClamp(value, lo, hi) {
+      return Math.max(lo, Math.min(hi, value))
+    }
+
+    function labRng(seed) {
+      let state = (Number(seed) || 1) >>> 0
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+        return state / 4294967296
+      }
+    }
+
+    function labCanvas(canvas, w, h) {
+      const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1))
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      const ctx = canvas.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      return { ctx, w, h }
+    }
+
+    function labBackdrop(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h)
+      const glow = ctx.createRadialGradient(w * 0.25, h * 0.1, 0, w * 0.25, h * 0.1, Math.max(w, h) * 0.92)
+      glow.addColorStop(0, '#0c2a37')
+      glow.addColorStop(0.55, '#06131d')
+      glow.addColorStop(1, '#03080e')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = 'rgba(125,227,212,.07)'
+      ctx.lineWidth = 1
+      for (let x = 0; x <= w; x += w / 12) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke()
+      }
+      for (let y = 0; y <= h; y += h / 6) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
+      }
+    }
+
+    function labSoftmax(logits) {
+      let max = -Infinity
+      for (const value of logits) if (value > max) max = value
+      let sum = 0
+      const out = logits.map((value) => {
+        const exp = Math.exp(value - max)
+        sum += exp
+        return exp
+      })
+      return out.map((value) => value / sum)
+    }
+
+    function labTag(ctx, text, x, y, color = '#d8f5f0', bg = 'rgba(3,9,15,.74)') {
+      ctx.save()
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace'
+      const width = ctx.measureText(text).width
+      ctx.fillStyle = bg
+      ctx.fillRect(x, y - 13, width + 12, 18)
+      ctx.fillStyle = color
+      ctx.textBaseline = 'alphabetic'
+      ctx.fillText(text, x + 6, y)
+      ctx.restore()
+    }
+
+    function labHeatColor(t) {
+      const value = labClamp(t, 0, 1)
+      const r = Math.round(6 + 150 * value * value)
+      const g = Math.round(18 + 210 * value)
+      const b = Math.round(28 + 170 * value)
+      return `rgb(${r},${g},${b})`
+    }
+
+    function labFieldModel(N) {
+      const M = N * N
+      const regions = [
+        { key: 'left', u: 0.30, v: 0.55, rx: 0.16, ry: 0.125 },
+        { key: 'right', u: 0.78, v: 0.30, rx: 0.12, ry: 0.095 },
+      ]
+      const U = new Float32Array(M)
+      const V = new Float32Array(M)
+      const inG = new Uint8Array(M)
+      const inLeft = new Uint8Array(M)
+      const inRight = new Uint8Array(M)
+      for (let j = 0; j < N; j += 1) {
+        for (let i = 0; i < N; i += 1) {
+          const n = j * N + i
+          const u = (i + 0.5) / N
+          const v = 1 - (j + 0.5) / N
+          U[n] = u
+          V[n] = v
+          const dL = ((u - regions[0].u) / regions[0].rx) ** 2 + ((v - regions[0].v) / regions[0].ry) ** 2
+          const dR = ((u - regions[1].u) / regions[1].rx) ** 2 + ((v - regions[1].v) / regions[1].ry) ** 2
+          if (dL < 1) inLeft[n] = 1
+          if (dR < 1) inRight[n] = 1
+          if (dL < 1 || dR < 1) inG[n] = 1
+        }
+      }
+      const p0 = new Float32Array(M)
+      let p0sum = 0
+      for (let n = 0; n < M; n += 1) {
+        const u = U[n]
+        const v = V[n]
+        p0[n] = Math.exp(-((u - 0.30) ** 2 + (v - 0.50) ** 2) / (2 * 0.32 * 0.32)) + 1e-9
+        p0sum += p0[n]
+      }
+      for (let n = 0; n < M; n += 1) p0[n] /= p0sum
+      const cellOf = (u, v) => {
+        const i = labClamp(Math.floor(u * N), 0, N - 1)
+        const j = labClamp(Math.floor((1 - v) * N), 0, N - 1)
+        return j * N + i
+      }
+      const centerOf = (cell) => {
+        const i = cell % N
+        const j = Math.floor(cell / N)
+        return { u: (i + 0.5) / N, v: 1 - (j + 0.5) / N }
+      }
+      const defaults = [[0.27, 0.59], [0.33, 0.51], [0.25, 0.48]].map(([u, v]) => cellOf(u, v))
+      const model = {
+        N, M, U, V, regions, inG, inLeft, inRight, p0,
+        data: new Set(defaults),
+        sigma: 2,
+        alpha: 0.5,
+        pi: new Float32Array(p0),
+        z: new Float32Array(M),
+        steps: 0,
+        history: [],
+        cellOf,
+        centerOf,
+      }
+      for (let n = 0; n < M; n += 1) model.z[n] = Math.log(p0[n])
+      const g = new Float32Array(M)
+      const tmp = new Float32Array(M)
+      const out = new Float32Array(M)
+      function blur(src, s) {
+        if (s < 0.45) {
+          out.set(src)
+          return out
+        }
+        const r = Math.ceil(3 * s)
+        const kernel = new Float32Array(2 * r + 1)
+        for (let d = -r; d <= r; d += 1) kernel[d + r] = Math.exp(-(d * d) / (2 * s * s))
+        for (let j = 0; j < N; j += 1) {
+          for (let i = 0; i < N; i += 1) {
+            let acc = 0
+            for (let d = -r; d <= r; d += 1) {
+              const ii = i + d
+              if (ii >= 0 && ii < N) acc += kernel[d + r] * src[j * N + ii]
+            }
+            tmp[j * N + i] = acc
+          }
+        }
+        for (let j = 0; j < N; j += 1) {
+          for (let i = 0; i < N; i += 1) {
+            let acc = 0
+            for (let d = -r; d <= r; d += 1) {
+              const jj = j + d
+              if (jj >= 0 && jj < N) acc += kernel[d + r] * tmp[jj * N + i]
+            }
+            out[j * N + i] = acc
+          }
+        }
+        return out
+      }
+      function softmax() {
+        let max = -Infinity
+        for (let n = 0; n < M; n += 1) if (model.z[n] > max) max = model.z[n]
+        let sum = 0
+        for (let n = 0; n < M; n += 1) {
+          model.pi[n] = Math.exp(model.z[n] - max)
+          sum += model.pi[n]
+        }
+        for (let n = 0; n < M; n += 1) model.pi[n] /= sum
+      }
+      model.metrics = () => {
+        let pDemo = 0
+        let pG = 0
+        let pLeft = 0
+        let pRight = 0
+        let pLeftNonDemo = 0
+        let pRightNonDemo = 0
+        let pOutNonDemo = 0
+        let H = 0
+        for (let n = 0; n < M; n += 1) {
+          const p = model.pi[n]
+          const isData = model.data.has(n)
+          if (isData) pDemo += p
+          if (inG[n]) pG += p
+          if (inLeft[n]) pLeft += p
+          if (inRight[n]) pRight += p
+          if (!isData) {
+            if (inLeft[n]) pLeftNonDemo += p
+            else if (inRight[n]) pRightNonDemo += p
+            else pOutNonDemo += p
+          }
+          if (p > 1e-12) H -= p * Math.log(p)
+        }
+        return { pDemo, pG, pLeft, pRight, pLeftNonDemo, pRightNonDemo, pOutNonDemo, pOut: Math.max(0, 1 - pG), eff: Math.exp(H), H }
+      }
+      model.reset = () => {
+        for (let n = 0; n < M; n += 1) model.z[n] = Math.log(p0[n])
+        softmax()
+        model.steps = 0
+        model.history = [{ t: 0, ...model.metrics() }]
+      }
+      model.resetData = () => {
+        model.data.clear()
+        for (const cell of defaults) model.data.add(cell)
+        model.reset()
+      }
+      model.step = () => {
+        const k = Math.max(1, model.data.size)
+        for (let n = 0; n < M; n += 1) {
+          g[n] = (model.pi[n] - (model.data.has(n) ? 1 / k : 0)) + model.alpha * (model.pi[n] - p0[n])
+        }
+        const h = blur(g, model.sigma)
+        let mh = 0
+        for (let n = 0; n < M; n += 1) {
+          const value = Math.abs(h[n])
+          if (value > mh) mh = value
+        }
+        const eta = Math.min(0.8, 0.5 / (mh + 1e-12))
+        for (let n = 0; n < M; n += 1) model.z[n] -= eta * h[n]
+        softmax()
+        model.steps += 1
+        const snapshot = { t: model.steps, ...model.metrics() }
+        if (model.history.length < 420) model.history.push(snapshot)
+        else model.history[model.history.length - 1] = snapshot
+      }
+      model.reset()
+      return model
+    }
+
+    function labDrawField(ctx, x0, y0, size, model, options = {}) {
+      const showPrior = Boolean(options.showPrior)
+      const compact = Boolean(options.compact)
+      const arr = showPrior ? model.p0 : model.pi
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(x0, y0, size, size)
+      ctx.clip()
+      ctx.fillStyle = '#040b12'
+      ctx.fillRect(x0, y0, size, size)
+      const cellSize = size / model.N
+      for (let j = 0; j < model.N; j += 1) {
+        for (let i = 0; i < model.N; i += 1) {
+          const value = arr[j * model.N + i]
+          const t = Math.sqrt(Math.min(1, value / 0.03))
+          ctx.fillStyle = labHeatColor(t)
+          ctx.fillRect(x0 + i * cellSize, y0 + j * cellSize, cellSize + 1, cellSize + 1)
+        }
+      }
+      if (!compact) {
+        ctx.strokeStyle = 'rgba(125,227,212,.06)'
+        ctx.lineWidth = 1
+        for (let k = 1; k < 4; k += 1) {
+          const pos = x0 + (size * k) / 4
+          ctx.beginPath(); ctx.moveTo(pos, y0); ctx.lineTo(pos, y0 + size); ctx.stroke()
+          ctx.beginPath(); ctx.moveTo(x0, pos); ctx.lineTo(x0 + size, pos); ctx.stroke()
+        }
+      }
+      for (const reg of model.regions) {
+        const cx = x0 + reg.u * size
+        const cy = y0 + (1 - reg.v) * size
+        ctx.beginPath()
+        ctx.ellipse(cx, cy, reg.rx * size, reg.ry * size, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,.024)'
+        ctx.fill()
+        ctx.lineWidth = Math.max(1, size / 360)
+        ctx.strokeStyle = 'rgba(244,255,252,.86)'
+        ctx.stroke()
+      }
+      for (const cell of model.data) {
+        const point = model.centerOf(cell)
+        const px = x0 + point.u * size
+        const py = y0 + (1 - point.v) * size
+        const radius = Math.max(compact ? 3 : 5, size * 0.011)
+        ctx.beginPath()
+        ctx.arc(px, py, radius * 2.2, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(240,180,94,.14)'
+        ctx.fill()
+        ctx.beginPath()
+        ctx.arc(px, py, radius, 0, Math.PI * 2)
+        ctx.fillStyle = '#f0b45e'
+        ctx.fill()
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = 'rgba(255,250,235,.95)'
+        ctx.stroke()
+      }
+      if (!compact) {
+        labTag(ctx, 'G · 左块 · 标注员习惯', x0 + 10, y0 + 20, '#eafffb')
+        ctx.font = '600 10px ui-monospace, monospace'
+        const tag = 'G · 右块 · 需求 C'
+        const tagWidth = ctx.measureText(tag).width
+        labTag(ctx, tag, x0 + size - tagWidth - 22, y0 + 20, '#eafffb')
+        labTag(ctx, showPrior ? '当前显示：先验 p₀' : '当前显示：策略 π', x0 + 10, y0 + 42, showPrior ? '#f0cf9d' : '#8be8dd')
+        ctx.save()
+        ctx.fillStyle = 'rgba(201,231,227,.72)'
+        ctx.font = '500 11px sans-serif'
+        ctx.fillText('详略程度 →', x0 + size - 86, y0 + size - 10)
+        ctx.translate(x0 + 14, y0 + size - 14)
+        ctx.rotate(-Math.PI / 2)
+        ctx.fillText('抽象层级 →', 0, 0)
+        ctx.restore()
+      }
+      ctx.restore()
+    }
+
+    function labDrawTrace(ctx, w, h, history) {
+      ctx.clearRect(0, 0, w, h)
+      ctx.fillStyle = '#040b12'
+      ctx.fillRect(0, 0, w, h)
+      if (!history || history.length < 2) {
+        ctx.fillStyle = 'rgba(126,155,160,.72)'
+        ctx.font = '500 10px ui-monospace, monospace'
+        ctx.fillText('训练后出现趋势', 34, h / 2)
+        return
+      }
+      const left = 30
+      const right = 8
+      const top = 10
+      const bottom = 20
+      const plotW = w - left - right
+      const plotH = h - top - bottom
+      const xMax = Math.max(20, history[history.length - 1].t || 20)
+      const maxRight = Math.max(0.01, ...history.map((item) => item.pRight))
+      const X = (t) => left + plotW * Math.min(1, t / xMax)
+      const YG = (value) => top + plotH * (1 - labClamp(value, 0, 1))
+      const YR = (value) => top + plotH * (1 - labClamp(value / maxRight, 0, 1))
+      ctx.strokeStyle = 'rgba(125,227,212,.09)'
+      ctx.lineWidth = 1
+      for (let k = 0; k <= 4; k += 1) {
+        const y = top + (plotH * k) / 4
+        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke()
+      }
+      const line = (key, yOf, color) => {
+        ctx.strokeStyle = color
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        history.forEach((item, index) => {
+          const x = X(item.t)
+          const y = yOf(item[key])
+          if (index) ctx.lineTo(x, y)
+          else ctx.moveTo(x, y)
+        })
+        ctx.stroke()
+      }
+      line('pG', YG, '#8fe39b')
+      line('pRight', YR, '#f0b45e')
+      ctx.fillStyle = 'rgba(126,155,160,.85)'
+      ctx.font = '500 9px ui-monospace, monospace'
+      ctx.fillText('0', left - 12, top + plotH + 12)
+      ctx.fillText('100%', left, top - 1)
+      ctx.fillText(`t=${xMax}`, w - right - 34, h - 5)
+    }
+
+    function createLabChrome(host, kind, meta) {
+      ensureLabWindowStyles()
+      host.classList.add('rlw-experiment-lab')
+      const uid = `rlw-lab-${kind}-${Math.random().toString(36).slice(2, 8)}`
+      const titleId = `${uid}-title`
+      const chipsHtml = meta.prediction.options.map((option) => `<button type="button" class="rlw-lab-chip" data-predict="${labEsc(option.id)}" aria-pressed="false">${labEsc(option.label)}</button>`).join('')
+      host.innerHTML = `
+        <section class="rlw-lab-window" aria-label="实验观测窗 ${labEsc(meta.code)}：${labEsc(meta.title)}">
+          <div class="rlw-lab-frame">
+            <div class="rlw-lab-glass">
+              <div class="rlw-lab-bar">
+                <span class="rlw-lab-bar-left"><i class="rlw-lab-led" aria-hidden="true"></i><span>OBSERVATORY // ${labEsc(meta.code)}</span></span>
+                <span class="rlw-lab-bar-right"><span class="rlw-lab-mode">${labEsc(meta.instrument)}</span><span class="rlw-lab-state-text">待机</span></span>
+              </div>
+              <div class="rlw-lab-viewport">
+                <canvas class="rlw-lab-peek" aria-hidden="true"></canvas>
+                <div class="rlw-lab-veil" aria-hidden="true"></div>
+                <div class="rlw-lab-caption">
+                  <div class="rlw-lab-eyebrow">EXPERIMENT ${labEsc(meta.code)} · ${labEsc(meta.instrumentEn)}</div>
+                  <h3>${labEsc(meta.title)}</h3>
+                  <p><span class="rlw-lab-quote">被推翻的信念</span>${labEsc(meta.belief)}</p>
+                </div>
+              </div>
+              <div class="rlw-lab-console">
+                <div class="rlw-lab-predict">
+                  <div class="rlw-lab-predict-q">${labEsc(meta.prediction.question)}</div>
+                  <div class="rlw-lab-chips" role="group" aria-label="先猜一个">${chipsHtml}</div>
+                </div>
+                <div class="rlw-lab-actions">
+                  <span class="rlw-lab-stamp">${labEsc(meta.stamp)}</span>
+                  <button type="button" class="rlw-lab-enter">打开观测窗 <span class="rlw-lab-arrow" aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+      const dialog = document.createElement('dialog')
+      dialog.className = 'rlw-lab-dialog'
+      dialog.setAttribute('aria-labelledby', titleId)
+      dialog.innerHTML = `
+        <div class="rlw-lab-shell">
+          <header class="rlw-lab-head">
+            <div class="rlw-lab-heading">
+              <div class="rlw-lab-eyebrow">LAB DECK // ${labEsc(meta.code)} · ${labEsc(meta.instrumentEn)}</div>
+              <h2 id="${titleId}">${labEsc(meta.title)}</h2>
+            </div>
+            <div class="rlw-lab-head-right">
+              <span class="rlw-lab-prediction is-empty">未记录预测</span>
+              <button type="button" class="rlw-lab-close">× 返回书页</button>
+            </div>
+          </header>
+          <div class="rlw-lab-grid">
+            <section class="rlw-lab-panel rlw-lab-stage">
+              <div class="rlw-lab-panel-head"><span>${labEsc(meta.stageHead)}</span><span>${labEsc(meta.stageNote)}</span></div>
+              <div class="rlw-lab-panel-body" data-lab-stage></div>
+            </section>
+            <aside class="rlw-lab-panel rlw-lab-side">
+              <div class="rlw-lab-panel-head"><span>${labEsc(meta.sideHead)}</span><span>${labEsc(meta.sideNote)}</span></div>
+              <div class="rlw-lab-panel-body" data-lab-side></div>
+            </aside>
+          </div>
+          <footer class="rlw-lab-footer"><span>预测只用于这次对照 · 不保存</span><span>LAB WINDOW / ${labEsc(meta.code)}</span></footer>
+        </div>
+      `
+      document.body.appendChild(dialog)
+      const stateText = host.querySelector('.rlw-lab-state-text')
+      const predictionEl = dialog.querySelector('.rlw-lab-prediction')
+      const chips = [...host.querySelectorAll('[data-predict]')]
+      const predictionLabels = new Map(meta.prediction.options.map((option) => [option.id, option.label]))
+      let prediction = ''
+      const chrome = {
+        uid,
+        meta,
+        host,
+        dialog,
+        stage: dialog.querySelector('[data-lab-stage]'),
+        side: dialog.querySelector('[data-lab-side]'),
+        onPrediction: null,
+        getPrediction: () => prediction,
+        predictionLabel: () => (prediction ? predictionLabels.get(prediction) || '' : ''),
+        isOpen: () => dialog.open,
+      }
+      function updatePredictionUi() {
+        for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.getAttribute('data-predict') === prediction))
+        if (prediction) {
+          predictionEl.classList.remove('is-empty')
+          predictionEl.textContent = `预测 · ${predictionLabels.get(prediction) || prediction}`
+          if (!dialog.open) stateText.textContent = '预测已锁定'
+        } else {
+          predictionEl.classList.add('is-empty')
+          predictionEl.textContent = '未记录预测'
+          if (!dialog.open) stateText.textContent = '待机'
+        }
+        if (typeof chrome.onPrediction === 'function') chrome.onPrediction(prediction)
+      }
+      for (const chip of chips) {
+        chip.addEventListener('click', () => {
+          const id = chip.getAttribute('data-predict') || ''
+          prediction = prediction === id ? '' : id
+          updatePredictionUi()
+        })
+      }
+      dialog.querySelector('.rlw-lab-close').addEventListener('click', () => dialog.close())
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })
+      const scroller = host.closest('.rlw-main')
+      let previousOverflow = null
+      let locked = false
+      function lockScroll() {
+        if (!scroller || locked) return
+        previousOverflow = scroller.style.overflow
+        scroller.style.overflow = 'hidden'
+        locked = true
+      }
+      function unlockScroll() {
+        if (!scroller || !locked) return
+        scroller.style.overflow = previousOverflow || ''
+        locked = false
+      }
+      dialog.addEventListener('close', () => {
+        unlockScroll()
+        stateText.textContent = '已观测'
+      })
+      function open() {
+        if (dialog.open) return
+        lockScroll()
+        dialog.showModal()
+        stateText.textContent = '观测中'
+      }
+      host.querySelector('.rlw-lab-enter').addEventListener('click', open)
+      const stop = (event) => event.stopPropagation()
+      const stopEvents = ['mousedown', 'mouseup', 'click', 'pointerdown']
+      for (const name of stopEvents) host.addEventListener(name, stop)
+      chrome.open = open
+      chrome.setPrediction = (id) => {
+        prediction = id || ''
+        updatePredictionUi()
+      }
+      chrome.dispose = () => {
+        if (dialog.open) dialog.close()
+        unlockScroll()
+        for (const name of stopEvents) host.removeEventListener(name, stop)
+        if (dialog.parentNode) dialog.parentNode.removeChild(dialog)
+        host.innerHTML = ''
+      }
+      updatePredictionUi()
+      return chrome
+    }
+
+    function setupI1Peek(canvas, isOpen) {
+      const { ctx, w, h } = labCanvas(canvas, 600, 240)
+      const initial = LAB_I1_ITEMS.map((item) => Math.log(item.p))
+      let z = initial.slice()
+      let steps = 0
+      const advance = () => {
+        const p = labSoftmax(z)
+        const g = p.map((value, index) => value - (index === 0 ? 1 : 0))
+        z = z.map((value, index) => value - 0.3 * g[index])
+        steps += 1
+        if (steps >= 60) {
+          z = initial.slice()
+          steps = 0
+        }
+      }
+      const paint = () => {
+        labBackdrop(ctx, w, h)
+        const p = labSoftmax(z)
+        const x0 = 330
+        const x1 = w - 18
+        const yBase = 190
+        const yTop = 46
+        const slot = (x1 - x0) / 6
+        const maxP = Math.max(0.35, ...p)
+        ctx.font = '600 10px ui-monospace, monospace'
+        ctx.fillStyle = '#7de3d4'
+        ctx.fillText(`t=${String(steps).padStart(2, '0')} · κ=0`, x0, 28)
+        ctx.fillStyle = '#7e9ba0'
+        ctx.fillText('③ ≡ ⑤', x1 - 44, 28)
+        for (let i = 0; i < 6; i += 1) {
+          const barWidth = slot * 0.5
+          const x = x0 + i * slot + (slot - barWidth) / 2
+          ctx.fillStyle = 'rgba(255,255,255,.055)'
+          ctx.fillRect(x, yTop, barWidth, yBase - yTop)
+          const barHeight = (p[i] / maxP) * (yBase - yTop)
+          ctx.fillStyle = LAB_I1_ITEMS[i].tone === 'data' ? '#7de3d4' : LAB_I1_ITEMS[i].tone === 'good' ? '#8fe39b' : '#ff8f8f'
+          ctx.fillRect(x, yBase - barHeight, barWidth, barHeight)
+          ctx.fillStyle = '#8ea9aa'
+          ctx.font = '600 11px ui-monospace, monospace'
+          ctx.textAlign = 'center'
+          ctx.fillText(LAB_I1_ITEMS[i].mark, x + barWidth / 2, yBase + 17)
+          ctx.textAlign = 'left'
+        }
+      }
+      if (labReducedMotion()) {
+        for (let i = 0; i < 50; i += 1) advance()
+        paint()
+        return () => {}
+      }
+      let raf = 0
+      let alive = true
+      let last = 0
+      const loop = (now) => {
+        if (!alive) return
+        if (!isOpen() && now - last > 95) {
+          advance()
+          last = now
+          paint()
+        }
+        raf = window.requestAnimationFrame(loop)
+      }
+      paint()
+      raf = window.requestAnimationFrame(loop)
+      return () => {
+        alive = false
+        window.cancelAnimationFrame(raf)
+      }
+    }
+
+    function setupI2Peek(canvas, isOpen) {
+      const { ctx, w, h } = labCanvas(canvas, 600, 240)
+      const model = labFieldModel(28)
+      model.sigma = 1.7
+      model.alpha = 0.4
+      model.resetData()
+      const paint = () => {
+        labBackdrop(ctx, w, h)
+        labTag(ctx, 'POLICY π', 360, 18, '#8be8dd')
+        labDrawField(ctx, 360, 26, 196, model, { compact: true })
+      }
+      if (labReducedMotion()) {
+        for (let i = 0; i < 40; i += 1) model.step()
+        paint()
+        return () => {}
+      }
+      let raf = 0
+      let alive = true
+      let last = 0
+      const loop = (now) => {
+        if (!alive) return
+        if (!isOpen() && now - last > 110) {
+          last = now
+          model.step()
+          if (model.steps >= 55) model.reset()
+          paint()
+        }
+        raf = window.requestAnimationFrame(loop)
+      }
+      paint()
+      raf = window.requestAnimationFrame(loop)
+      return () => {
+        alive = false
+        window.cancelAnimationFrame(raf)
+      }
+    }
+
+    function setupI3Peek(canvas, isOpen) {
+      const { ctx, w, h } = labCanvas(canvas, 600, 240)
+      let seed = 11
+      const build = (seedValue) => {
+        const rng = labRng(seedValue)
+        const T = 42
+        const R = 22
+        const epsilon = 0.022
+        const mean = new Float64Array(T)
+        const shown = new Uint8Array(R * T)
+        for (let k = 0; k < R; k += 1) {
+          let off = 0
+          let cum = 0
+          for (let t = 0; t < T; t += 1) {
+            if (!off) {
+              if (rng() < epsilon) off = 1
+            } else if (rng() < 0) off = 0
+            cum += off
+            mean[t] += cum / R
+            shown[k * T + t] = off
+          }
+        }
+        const analytic = new Float64Array(T)
+        let p = 0
+        let c = 0
+        for (let t = 0; t < T; t += 1) {
+          p = (1 - p) * epsilon + p
+          c += p
+          analytic[t] = c
+        }
+        return { T, R, shown, mean, analytic }
+      }
+      const paint = (data) => {
+        labBackdrop(ctx, w, h)
+        const x0 = 332
+        const y0 = 28
+        const matrixW = 238
+        const matrixH = 112
+        const cellW = matrixW / data.T
+        const cellH = matrixH / data.R
+        for (let k = 0; k < data.R; k += 1) {
+          for (let t = 0; t < data.T; t += 1) {
+            ctx.fillStyle = data.shown[k * data.T + t] ? '#ff8383' : '#4fd6a0'
+            ctx.fillRect(x0 + t * cellW, y0 + k * cellH, Math.ceil(cellW), Math.ceil(cellH))
+          }
+        }
+        const curveX = 332
+        const curveY = 170
+        const curveW = 238
+        const curveH = 54
+        const ymax = Math.max(...data.analytic) * 1.1
+        ctx.strokeStyle = '#eafffb'
+        ctx.lineWidth = 1.4
+        ctx.beginPath()
+        for (let t = 0; t < data.T; t += 1) {
+          const x = curveX + (curveW * t) / (data.T - 1)
+          const y = curveY + curveH * (1 - data.analytic[t] / ymax)
+          if (t) ctx.lineTo(x, y)
+          else ctx.moveTo(x, y)
+        }
+        ctx.stroke()
+        ctx.fillStyle = '#7e9ba0'
+        ctx.font = '500 9px ui-monospace, monospace'
+        ctx.fillText('ROLLOUTS', x0, 20)
+        ctx.fillText('CUMULATIVE COST', x0, 164)
+      }
+      let data = build(seed)
+      paint(data)
+      if (labReducedMotion()) return () => {}
+      let raf = 0
+      let alive = true
+      let last = 0
+      const loop = (now) => {
+        if (!alive) return
+        if (!isOpen() && now - last > 1800) {
+          last = now
+          seed += 1
+          data = build(seed)
+          paint(data)
+        }
+        raf = window.requestAnimationFrame(loop)
+      }
+      raf = window.requestAnimationFrame(loop)
+      return () => {
+        alive = false
+        window.cancelAnimationFrame(raf)
+      }
+    }
+
+    function mountI1Experiment(host) {
+      const meta = LAB_META.i1
+      const lab = createLabChrome(host, 'i1', meta)
+      const q = (name) => lab.dialog.querySelector(`[data-i1="${name}"]`)
+      lab.stage.innerHTML = `
+        <div class="rlw-lab-readline">
+          <span>训练步数 <b data-i1="steps">0</b></span>
+          <span>κ = <b data-i1="kappa">0.00</b></span>
+          <span>步长 η = 0.30</span>
+          <span>损失 = −log π(①)</span>
+        </div>
+        <div class="rlw-lab-spectrum" data-i1="channels"></div>
+        <div class="rlw-lab-legend">
+          <span><i style="background:#7de3d4"></i>数据回答</span>
+          <span><i style="background:#8fe39b"></i>好答案</span>
+          <span><i style="background:#ff8f8f"></i>坏答案</span>
+          <span>κ &gt; 0 时，②④ 与 ① 共享参数</span>
+        </div>
+        <div class="rlw-lab-note" style="margin-top:8px">候选答案各有独立 logit；损失里只有 ①。κ 是手工设定的耦合演示，不是从真实模型测得。</div>
+      `
+      lab.side.innerHTML = `
+        <div class="rlw-lab-metrics">
+          <div class="rlw-lab-metric" data-tone="data"><span>数据回答</span><b data-i1="mData">--</b><small>初始 30.0%</small></div>
+          <div class="rlw-lab-metric" data-tone="good"><span>数据外好答案</span><b data-i1="mGood">--</b><small>初始 30.0%</small></div>
+          <div class="rlw-lab-metric" data-tone="bad"><span>坏答案</span><b data-i1="mBad">--</b><small>初始 40.0%</small></div>
+        </div>
+        <div class="rlw-lab-coupling">
+          <div class="rlw-lab-coupling-head"><span>参数共享 / COUPLING</span><span data-i1="couplingLabel">κ = 0.00</span></div>
+          <svg viewBox="0 0 280 112" role="img" aria-label="数据回答与相似候选之间的参数共享示意">
+            <line class="rlw-lab-edge" data-i1="edge1" x1="92" y1="54" x2="172" y2="28"></line>
+            <line class="rlw-lab-edge" data-i1="edge2" x1="92" y1="54" x2="172" y2="80"></line>
+            <g class="rlw-lab-node" data-node="data"><circle cx="66" cy="54" r="21"></circle><text x="66" y="54">①</text></g>
+            <g class="rlw-lab-node" data-node="good"><circle cx="198" cy="26" r="18"></circle><text x="198" y="26">②</text></g>
+            <g class="rlw-lab-node" data-node="bad"><circle cx="198" cy="82" r="18"></circle><text x="198" y="82">④</text></g>
+            <text class="rlw-lab-node-label" x="66" y="94">数据回答</text>
+            <text class="rlw-lab-node-label" x="236" y="26">好 · 像①</text>
+            <text class="rlw-lab-node-label" x="236" y="82">错 · 像①</text>
+            <text class="rlw-lab-node-label" data-i1="edgeText" x="138" y="60">κ=0.00</text>
+          </svg>
+        </div>
+        <div class="rlw-lab-controls">
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-kappa">参数共享强度 κ <b data-i1="kappaText">0.00</b></label>
+            <input id="${lab.uid}-kappa" data-i1="kappaInput" type="range" min="0" max="0.7" step="0.05" value="0">
+          </div>
+          <div class="rlw-lab-btnrow">
+            <button type="button" class="rlw-lab-btn" data-i1="step1">训练 1 步</button>
+            <button type="button" class="rlw-lab-btn" data-i1="step10">训练 10 步</button>
+            <button type="button" class="rlw-lab-btn" data-i1="step50">训练 50 步</button>
+            <button type="button" class="rlw-lab-btn" data-i1="auto" aria-pressed="false">自动训练</button>
+            <button type="button" class="rlw-lab-btn ghost" data-i1="reset">重置</button>
+          </div>
+        </div>
+        <div class="rlw-lab-hint" data-i1="hint"></div>
+        <div class="rlw-lab-prednote" data-i1="predNote"></div>
+        <div class="rlw-lab-note">表格式极限：每个答案独立参数。κ &gt; 0 只是对参数共享的示意；步数不等于真实训练步数。</div>
+      `
+      const channelsEl = q('channels')
+      const channels = LAB_I1_ITEMS.map((item) => {
+        const row = document.createElement('div')
+        row.className = 'rlw-lab-channel'
+        row.setAttribute('data-tone', item.tone)
+        row.innerHTML = `
+          <span class="rlw-lab-channel-idx">${item.mark}</span>
+          <span class="rlw-lab-channel-label">${labEsc(item.label)}<small>${labEsc(item.sub)}</small></span>
+          <span class="rlw-lab-channel-track"><i></i></span>
+          <span class="rlw-lab-channel-pct">${labPct(item.p)}</span>
+          <span class="rlw-lab-channel-ratio">×1.00</span>
+          <span class="rlw-lab-channel-grad">0.000</span>
+        `
+        channelsEl.appendChild(row)
+        return {
+          item,
+          row,
+          fill: row.querySelector('i'),
+          pct: row.querySelector('.rlw-lab-channel-pct'),
+          ratio: row.querySelector('.rlw-lab-channel-ratio'),
+          grad: row.querySelector('.rlw-lab-channel-grad'),
+        }
+      })
+      const initial = LAB_I1_ITEMS.map((item) => Math.log(item.p))
+      const eta = 0.3
+      let z = initial.slice()
+      let steps = 0
+      let kappa = 0
+      let autoTimer = null
+      const el = {
+        steps: q('steps'),
+        kappa: q('kappa'),
+        kappaText: q('kappaText'),
+        kappaInput: q('kappaInput'),
+        mData: q('mData'),
+        mGood: q('mGood'),
+        mBad: q('mBad'),
+        hint: q('hint'),
+        predNote: q('predNote'),
+        couplingLabel: q('couplingLabel'),
+        edgeText: q('edgeText'),
+        edge1: q('edge1'),
+        edge2: q('edge2'),
+        auto: q('auto'),
+      }
+      const stepOnce = () => {
+        const p = labSoftmax(z)
+        const g = p.map((value, index) => value - (index === 0 ? 1 : 0))
+        const h = g.map((value, index) => {
+          if (index === 0) return value + kappa * (g[1] + g[3])
+          if (index === 1 || index === 3) return value + kappa * g[0]
+          return value
+        })
+        z = z.map((value, index) => value - eta * h[index])
+        steps += 1
+      }
+      const drawPrediction = (p) => {
+        const label = lab.predictionLabel()
+        if (!label) {
+          el.predNote.textContent = '先选一个预测，再打开观测窗。训练后这里会与观测对照。'
+          return
+        }
+        if (steps === 0) {
+          el.predNote.textContent = `你的预测：${label} · 50 步后回来对照。`
+          return
+        }
+        const current = p[2]
+        const start = LAB_I1_ITEMS[2].p
+        const dir = current < start - 0.005 ? '下降' : current > start + 0.005 ? '上升' : '几乎不变'
+        el.predNote.textContent = `你的预测：${label} · 当前 ③：${labPct(current)}（初始 5.0%，${dir}）`
+      }
+      const draw = () => {
+        const p = labSoftmax(z)
+        const p0 = LAB_I1_ITEMS.map((item) => item.p)
+        channels.forEach((channel, index) => {
+          channel.fill.style.width = `${Math.max(0, Math.min(100, p[index] * 100))}%`
+          channel.pct.textContent = labPct(p[index])
+          channel.ratio.textContent = `×${(p[index] / p0[index]).toFixed(2)}`
+          channel.grad.textContent = (p[index] - (index === 0 ? 1 : 0)).toFixed(3)
+          channel.row.classList.toggle('is-coupled', kappa > 0 && (index === 1 || index === 3))
+        })
+        const sum = (tone) => p.reduce((acc, value, index) => acc + (LAB_I1_ITEMS[index].tone === tone ? value : 0), 0)
+        el.mData.textContent = labPct(sum('data'))
+        el.mGood.textContent = labPct(sum('good'))
+        el.mBad.textContent = labPct(sum('bad'))
+        el.steps.textContent = String(steps)
+        el.kappa.textContent = kappa.toFixed(2)
+        el.kappaText.textContent = kappa.toFixed(2)
+        el.couplingLabel.textContent = `κ = ${kappa.toFixed(2)}`
+        el.edgeText.textContent = `κ=${kappa.toFixed(2)}`
+        for (const edge of [el.edge1, el.edge2]) {
+          edge.setAttribute('stroke-opacity', kappa > 0 ? '1' : '0.25')
+          edge.setAttribute('stroke-width', kappa > 0 ? String(1.4 + kappa * 2.2) : '1')
+          edge.setAttribute('stroke-dasharray', kappa > 0 ? 'none' : '4 4')
+        }
+        let hint
+        if (steps === 0) hint = '先预测，再训练。κ=0 时比较 ③ 与 ⑤：它们起点概率相同、都不在数据里。'
+        else if (kappa === 0) hint = `κ=0：③ 与 ⑤ 都从 5.0% 出发，现在分别是 ${labPct(p[2])} 与 ${labPct(p[4])}。每一步都被完全相同地处理：损失只看见概率，看不见好坏。`
+        else hint = `κ=${kappa.toFixed(2)}：②（好）和 ④（错）都因为“像①”而与 ① 共享参数，被一起拉向数据；③（好但不像①）没有。`
+        el.hint.textContent = hint
+        drawPrediction(p)
+      }
+      const go = (count) => {
+        for (let i = 0; i < count; i += 1) stepOnce()
+      }
+      const stopAuto = () => {
+        if (!autoTimer) return
+        window.clearInterval(autoTimer)
+        autoTimer = null
+        el.auto.setAttribute('aria-pressed', 'false')
+        el.auto.textContent = '自动训练'
+      }
+      const startAuto = () => {
+        if (autoTimer) return
+        el.auto.setAttribute('aria-pressed', 'true')
+        el.auto.textContent = '暂停自动'
+        autoTimer = window.setInterval(() => {
+          if (steps >= 240) {
+            stopAuto()
+            return
+          }
+          stepOnce()
+          draw()
+        }, 55)
+      }
+      const reset = () => {
+        stopAuto()
+        z = initial.slice()
+        steps = 0
+        draw()
+      }
+      q('step1').addEventListener('click', () => { stopAuto(); go(1); draw() })
+      q('step10').addEventListener('click', () => { stopAuto(); go(10); draw() })
+      q('step50').addEventListener('click', () => { stopAuto(); go(50); draw() })
+      el.auto.addEventListener('click', () => { if (autoTimer) stopAuto(); else startAuto() })
+      q('reset').addEventListener('click', reset)
+      el.kappaInput.addEventListener('input', () => {
+        kappa = Number(el.kappaInput.value) || 0
+        reset()
+      })
+      lab.onPrediction = () => drawPrediction(labSoftmax(z))
+      lab.dialog.addEventListener('close', stopAuto)
+      const stopPreview = setupI1Peek(lab.host.querySelector('.rlw-lab-peek'), lab.isOpen)
+      draw()
+      return () => {
+        stopAuto()
+        stopPreview()
+        lab.dispose()
+      }
+    }
+
+    function mountI2Experiment(host) {
+      const meta = LAB_META.i2
+      const lab = createLabChrome(host, 'i2', meta)
+      const q = (name) => lab.dialog.querySelector(`[data-i2="${name}"]`)
+      lab.stage.innerHTML = `
+        <div class="rlw-lab-field">
+          <canvas data-i2="field" aria-label="详略与抽象层级平面。点击放置或移除示范点。"></canvas>
+          <div class="rlw-lab-field-caption"><b>白线 = G（好区域，两块）</b><span>点击画布：放置 / 移除示范点（最多 9 个）</span></div>
+        </div>
+      `
+      lab.side.innerHTML = `
+        <div class="rlw-lab-metrics">
+          <div class="rlw-lab-metric" data-tone="data"><span>示范点质量</span><b data-i2="mDemo">--</b><small data-i2="initDemo"></small></div>
+          <div class="rlw-lab-metric" data-tone="good"><span>π(G) 好区域内</span><b data-i2="mG">--</b><small data-i2="initG"></small></div>
+          <div class="rlw-lab-metric" data-tone="warn"><span>右块 C · 可达质量</span><b data-i2="mR">--</b><small data-i2="initR"></small></div>
+        </div>
+        <div>
+          <div class="rlw-lab-statline">
+            <span>有效回答数 exp(H) <b data-i2="mEff">--</b></span>
+            <span>训练步数 <b data-i2="steps">0</b></span>
+            <span>示范点 <b data-i2="k">3</b></span>
+          </div>
+          <div class="rlw-lab-massbar" aria-hidden="true">
+            <i data-i2="segDemo" style="background:#f0b45e"></i>
+            <i data-i2="segLeft" style="background:#5fc9b8"></i>
+            <i data-i2="segRight" style="background:#9d8df5"></i>
+            <i data-i2="segOut" style="background:#5c6e73"></i>
+          </div>
+          <div class="rlw-lab-masslegend">
+            <span><i style="background:#f0b45e"></i>示范点</span>
+            <span><i style="background:#5fc9b8"></i>左块其余</span>
+            <span><i style="background:#9d8df5"></i>右块 C</span>
+            <span><i style="background:#5c6e73"></i>白线外（非示范点）</span>
+          </div>
+        </div>
+        <div class="rlw-lab-trace">
+          <div class="rlw-lab-trace-head"><span>质量去向 / TRACE</span><span>绿 π(G) · 琥珀 π(C)（各自刻度）</span></div>
+          <div class="rlw-lab-canvas-wrap"><canvas data-i2="trace"></canvas></div>
+        </div>
+        <div class="rlw-lab-controls">
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-sigma">核宽 σ（格）<b data-i2="sigmaText">2.0</b></label>
+            <input id="${lab.uid}-sigma" data-i2="sigma" type="range" min="0.3" max="5" step="0.1" value="2">
+          </div>
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-alpha">先验强度 α <b data-i2="alphaText">0.50</b></label>
+            <input id="${lab.uid}-alpha" data-i2="alpha" type="range" min="0" max="2" step="0.05" value="0.5">
+          </div>
+          <div class="rlw-lab-btnrow">
+            <button type="button" class="rlw-lab-btn" data-i2="step10">训练 10 步</button>
+            <button type="button" class="rlw-lab-btn" data-i2="step50">训练 50 步</button>
+            <button type="button" class="rlw-lab-btn" data-i2="auto" aria-pressed="false">自动运行</button>
+            <button type="button" class="rlw-lab-btn tiny" data-i2="prior" aria-pressed="false">看先验 p₀</button>
+            <button type="button" class="rlw-lab-btn ghost" data-i2="reset">重置训练</button>
+            <button type="button" class="rlw-lab-btn ghost" data-i2="defaults">默认示范点</button>
+          </div>
+        </div>
+        <div class="rlw-lab-hint" data-i2="hint"></div>
+        <div class="rlw-lab-prednote" data-i2="predNote"></div>
+        <div class="rlw-lab-note">模型：π = softmax(z)，核梯度流；单步 logit 变化上限 0.5。步数不对应真实训练步数。先验 p₀ 取平面上略偏左的宽分布（示意）。</div>
+      `
+      const model = labFieldModel(40)
+      model.sigma = 2
+      model.alpha = 0.5
+      model.resetData()
+      let sigma = 2
+      let alpha = 0.5
+      let showPrior = false
+      let autoTimer = null
+      const fieldView = labCanvas(q('field'), 640, 640)
+      const traceView = labCanvas(q('trace'), 300, 118)
+      const paintField = () => labDrawField(fieldView.ctx, 0, 0, fieldView.w, model, { showPrior, compact: false })
+      const paintTrace = () => labDrawTrace(traceView.ctx, traceView.w, traceView.h, model.history)
+      const updatePredictionNote = () => {
+        const label = lab.predictionLabel()
+        const current = model.metrics()
+        const start = model.history[0] || current
+        if (!label) {
+          q('predNote').textContent = '先选一个预测：右块 C 会怎样？'
+          return
+        }
+        if (model.steps === 0) {
+          q('predNote').textContent = `你的预测：${label} · 训练后对照右块 C 的质量。`
+          return
+        }
+        const dir = current.pRight < start.pRight * 0.98 ? '下降' : current.pRight > start.pRight * 1.02 ? '上升' : '几乎不变'
+        q('predNote').textContent = `你的预测：${label} · 右块 C：${labPct(start.pRight)} → ${labPct(current.pRight)}（${dir}）`
+      }
+      const updateHint = () => {
+        const current = model.metrics()
+        const start = model.history[0] || current
+        let text
+        if (model.steps === 0) text = '初始分布 = 先验 p₀。先预测：示范点都在左块，训练后右块（需求 C）的可达质量会怎样？'
+        else if (sigma < 0.6 && current.pG > 0.9) text = `σ 很小：质量被钉在示范点附近，π(G) = ${labPct(current.pG)} 很高，但有效回答数 exp(H) 只有 ${current.eff.toFixed(1)}——全对，只会少数几种。`
+        else if (current.pRight < start.pRight * 0.5) text = `右块 C 的可达质量从 ${labPct(start.pRight)} 降到 ${labPct(current.pRight)}。示范全在左块时，损失里没有任何一项为右块说话。`
+        else if (alpha >= 1) text = `先验强度 α = ${alpha.toFixed(2)} 把分布拉回宽而偏左的 p₀：覆盖变广，但质量更难集中。`
+        else if (sigma >= 3.5) text = 'σ 很大：核把梯度抹得更宽，覆盖变广；看 π(G) 和 exp(H) 是否一起变化。'
+        else text = '继续训练，或调整 σ / α，对照三个读数：示范点、π(G)、右块 C。'
+        if (showPrior) text = '当前画面显示先验 p₀（读数仍按策略 π 计算）。' + text
+        q('hint').textContent = text
+      }
+      const updateReadouts = () => {
+        const current = model.metrics()
+        const start = model.history[0] || current
+        q('mDemo').textContent = labPct(current.pDemo)
+        q('mG').textContent = labPct(current.pG)
+        q('mR').textContent = labPct(current.pRight)
+        q('initDemo').textContent = `初始 ${labPct(start.pDemo)}`
+        q('initG').textContent = `初始 ${labPct(start.pG)}`
+        q('initR').textContent = `初始 ${labPct(start.pRight)}`
+        q('mEff').textContent = current.eff >= 100 ? current.eff.toFixed(0) : current.eff.toFixed(1)
+        q('steps').textContent = String(model.steps)
+        q('k').textContent = String(model.data.size)
+        q('sigmaText').textContent = sigma.toFixed(1)
+        q('alphaText').textContent = alpha.toFixed(2)
+        const segments = [
+          ['segDemo', current.pDemo],
+          ['segLeft', current.pLeftNonDemo],
+          ['segRight', current.pRightNonDemo],
+          ['segOut', current.pOutNonDemo],
+        ]
+        for (const [name, value] of segments) q(name).style.width = `${(value * 100).toFixed(3)}%`
+      }
+      const paint = () => {
+        paintField()
+        paintTrace()
+        updateReadouts()
+        updateHint()
+        updatePredictionNote()
+      }
+      const stopAuto = () => {
+        if (!autoTimer) return
+        window.clearInterval(autoTimer)
+        autoTimer = null
+        q('auto').setAttribute('aria-pressed', 'false')
+        q('auto').textContent = '自动运行'
+      }
+      const startAuto = () => {
+        if (autoTimer) return
+        q('auto').setAttribute('aria-pressed', 'true')
+        q('auto').textContent = '暂停自动'
+        autoTimer = window.setInterval(() => {
+          if (model.steps >= 300) {
+            stopAuto()
+            return
+          }
+          for (let i = 0; i < 2; i += 1) model.step()
+          paint()
+        }, 55)
+      }
+      const stepMany = (count) => {
+        stopAuto()
+        for (let i = 0; i < count; i += 1) model.step()
+        paint()
+      }
+      q('sigma').addEventListener('input', () => {
+        sigma = Number(q('sigma').value) || 2
+        model.sigma = sigma
+        stopAuto()
+        model.reset()
+        paint()
+      })
+      q('alpha').addEventListener('input', () => {
+        alpha = Number(q('alpha').value) || 0
+        model.alpha = alpha
+        stopAuto()
+        model.reset()
+        paint()
+      })
+      q('step10').addEventListener('click', () => stepMany(10))
+      q('step50').addEventListener('click', () => stepMany(50))
+      q('auto').addEventListener('click', () => { if (autoTimer) stopAuto(); else startAuto() })
+      q('prior').addEventListener('click', () => {
+        showPrior = !showPrior
+        q('prior').setAttribute('aria-pressed', String(showPrior))
+        paint()
+      })
+      q('reset').addEventListener('click', () => {
+        stopAuto()
+        model.reset()
+        paint()
+      })
+      q('defaults').addEventListener('click', () => {
+        stopAuto()
+        model.resetData()
+        paint()
+      })
+      q('field').addEventListener('click', (event) => {
+        const rect = event.currentTarget.getBoundingClientRect()
+        const u = (event.clientX - rect.left) / rect.width
+        const v = 1 - (event.clientY - rect.top) / rect.height
+        if (u < 0 || u > 1 || v < 0 || v > 1) return
+        const cell = model.cellOf(u, v)
+        if (model.data.has(cell)) {
+          if (model.data.size <= 1) {
+            q('hint').textContent = '至少保留一个示范点。'
+            return
+          }
+          model.data.delete(cell)
+        } else {
+          if (model.data.size >= 9) {
+            q('hint').textContent = '示范点最多 9 个。'
+            return
+          }
+          model.data.add(cell)
+        }
+        stopAuto()
+        model.reset()
+        paint()
+      })
+      lab.onPrediction = () => updatePredictionNote()
+      lab.dialog.addEventListener('close', stopAuto)
+      const stopPreview = setupI2Peek(lab.host.querySelector('.rlw-lab-peek'), lab.isOpen)
+      paint()
+      return () => {
+        stopAuto()
+        stopPreview()
+        lab.dispose()
+      }
+    }
+
+    function mountI3Experiment(host) {
+      const meta = LAB_META.i3
+      const lab = createLabChrome(host, 'i3', meta)
+      const q = (name) => lab.dialog.querySelector(`[data-i3="${name}"]`)
+      lab.stage.innerHTML = `
+        <div class="rlw-lab-stack">
+          <div>
+            <div class="rlw-lab-trace-head"><span>生成轨迹 / ROLLOUTS</span><span>每行一条，绿=示范者分布内，红=已走偏</span></div>
+            <div class="rlw-lab-canvas-wrap"><canvas data-i3="grid"></canvas></div>
+          </div>
+          <div>
+            <div class="rlw-lab-trace-head"><span>累计代价 / CUMULATIVE COST</span><span>白=解析 · 琥珀=模拟 · 灰虚线=错误不传播</span></div>
+            <div class="rlw-lab-canvas-wrap"><canvas data-i3="curve"></canvas></div>
+          </div>
+        </div>
+      `
+      lab.side.innerHTML = `
+        <div class="rlw-lab-big">
+          <div class="rlw-lab-metric" data-tone="data"><span>解析累计代价</span><b data-i3="mAnalytic">--</b></div>
+          <div class="rlw-lab-metric" data-tone="warn"><span>模拟平均</span><b data-i3="mSim">--</b></div>
+          <div class="rlw-lab-metric"><span>错误不传播 εT</span><b data-i3="mNaive">--</b></div>
+          <div class="rlw-lab-metric" data-tone="good"><span>放大倍数</span><b data-i3="mRatio">--</b></div>
+        </div>
+        <div class="rlw-lab-statline">
+          <span>T 翻倍 → 代价 × <b data-i3="mDouble">--</b></span>
+          <span>r = <b data-i3="rVal">0.00</b></span>
+        </div>
+        <div class="rlw-lab-controls">
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-T">长度 T <b data-i3="tText">100</b></label>
+            <input id="${lab.uid}-T" data-i3="T" type="range" min="20" max="200" step="10" value="100">
+          </div>
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-e">单步错误率 ε <b data-i3="eText">0.010</b></label>
+            <input id="${lab.uid}-e" data-i3="e" type="range" min="0.002" max="0.05" step="0.002" value="0.01">
+          </div>
+          <div class="rlw-lab-control">
+            <label for="${lab.uid}-r">自恢复率 r <b data-i3="rText">0.00</b></label>
+            <input id="${lab.uid}-r" data-i3="r" type="range" min="0" max="0.2" step="0.01" value="0">
+          </div>
+          <div class="rlw-lab-btnrow">
+            <button type="button" class="rlw-lab-btn" data-i3="resample">重新采样</button>
+          </div>
+        </div>
+        <div class="rlw-lab-hint" data-i3="hint"></div>
+        <div class="rlw-lab-prednote" data-i3="predNote"></div>
+        <div class="rlw-lab-note">r=0 是 Ross 的最坏情形；r 调高抽象地对应“模型在自己的前缀上被训练过”。解析曲线是期望，模拟会抖动。</div>
+      `
+      const gridView = labCanvas(q('grid'), 720, 250)
+      const curveView = labCanvas(q('curve'), 720, 220)
+      let last = null
+      const updatePredictionNote = () => {
+        const label = lab.predictionLabel()
+        if (!label) {
+          q('predNote').textContent = '先猜：长度 T 翻倍，累计代价大约翻几倍？'
+          return
+        }
+        if (!last) {
+          q('predNote').textContent = `你的预测：${label}`
+          return
+        }
+        q('predNote').textContent = `你的预测：${label} · 当前 T 翻倍 → 代价 ×${last.doubling.toFixed(1)}（r=${last.r.toFixed(2)}）`
+      }
+      const drawCurve = (stats) => {
+        const { ctx, w, h } = curveView
+        ctx.clearRect(0, 0, w, h)
+        ctx.fillStyle = '#040b12'
+        ctx.fillRect(0, 0, w, h)
+        const left = 48
+        const right = 14
+        const top = 22
+        const bottom = 30
+        const plotW = w - left - right
+        const plotH = h - top - bottom
+        const ymax = Math.max(stats.lastAnalytic, stats.lastSim, stats.lastNaive) * 1.12
+        const X = (t) => left + (plotW * t) / (stats.T - 1)
+        const Y = (value) => top + plotH * (1 - value / ymax)
+        ctx.strokeStyle = 'rgba(125,227,212,.1)'
+        ctx.lineWidth = 1
+        for (let i = 0; i <= 4; i += 1) {
+          const y = top + (plotH * i) / 4
+          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke()
+        }
+        ctx.strokeStyle = 'rgba(125,227,212,.28)'
+        ctx.beginPath()
+        ctx.moveTo(left, top)
+        ctx.lineTo(left, top + plotH)
+        ctx.lineTo(w - right, top + plotH)
+        ctx.stroke()
+        const line = (getValue, color, width, dash) => {
+          ctx.strokeStyle = color
+          ctx.lineWidth = width
+          ctx.setLineDash(dash || [])
+          ctx.beginPath()
+          for (let t = 0; t < stats.T; t += 1) {
+            const x = X(t)
+            const y = Y(getValue(t))
+            if (t) ctx.lineTo(x, y)
+            else ctx.moveTo(x, y)
+          }
+          ctx.stroke()
+          ctx.setLineDash([])
+        }
+        line((t) => stats.naive(t), 'rgba(145,165,168,.8)', 1.2, [4, 4])
+        line((t) => stats.mean[t], '#f0b45e', 2.2)
+        line((t) => stats.analytic[t], '#eafffb', 1.5)
+        ctx.fillStyle = '#8ea9aa'
+        ctx.font = '500 11px ui-monospace, monospace'
+        ctx.fillText('位置 t →', w - 90, h - 8)
+        ctx.fillText(ymax.toFixed(1), 8, top + 8)
+        ctx.fillStyle = '#eafffb'
+        ctx.fillText('解析', left + 8, 14)
+        ctx.fillStyle = '#f0b45e'
+        ctx.fillText('模拟', left + 50, 14)
+        ctx.fillStyle = '#8ea9aa'
+        ctx.fillText('εt', left + 92, 14)
+      }
+      const drawGrid = (stats) => {
+        const { ctx, w, h } = gridView
+        ctx.clearRect(0, 0, w, h)
+        ctx.fillStyle = '#040b12'
+        ctx.fillRect(0, 0, w, h)
+        const cellW = w / stats.T
+        const cellH = h / stats.show
+        for (let k = 0; k < stats.show; k += 1) {
+          for (let t = 0; t < stats.T; t += 1) {
+            ctx.fillStyle = stats.shown[k * stats.T + t] ? '#ff8383' : '#4fd6a0'
+            ctx.fillRect(t * cellW, k * cellH, Math.ceil(cellW), Math.ceil(cellH))
+          }
+        }
+      }
+      const compute = () => {
+        const T = Number(q('T').value) || 100
+        const e = Number(q('e').value) || 0.01
+        const r = Number(q('r').value) || 0
+        q('tText').textContent = String(T)
+        q('eText').textContent = e.toFixed(3)
+        q('rText').textContent = r.toFixed(2)
+        q('rVal').textContent = r.toFixed(2)
+        const R = 320
+        const show = 80
+        const mean = new Float64Array(T)
+        const shown = new Uint8Array(show * T)
+        for (let k = 0; k < R; k += 1) {
+          let off = 0
+          let cum = 0
+          for (let t = 0; t < T; t += 1) {
+            if (!off) {
+              if (Math.random() < e) off = 1
+            } else if (Math.random() < r) off = 0
+            cum += off
+            mean[t] += cum / R
+            if (k < show) shown[k * T + t] = off
+          }
+        }
+        const analytic = new Float64Array(T)
+        let p = 0
+        let c = 0
+        for (let t = 0; t < T; t += 1) {
+          p = (1 - p) * e + p * (1 - r)
+          c += p
+          analytic[t] = c
+        }
+        const naive = (t) => e * (t + 1)
+        const lastAnalytic = analytic[T - 1]
+        const lastSim = mean[T - 1]
+        const lastNaive = e * T
+        const halfIndex = Math.max(0, Math.floor(T / 2) - 1)
+        const doubling = lastAnalytic / Math.max(1e-12, analytic[halfIndex])
+        last = { T, e, r, show, shown, mean, analytic, naive, lastAnalytic, lastSim, lastNaive, doubling }
+        q('mAnalytic').textContent = lastAnalytic.toFixed(2)
+        q('mSim').textContent = lastSim.toFixed(2)
+        q('mNaive').textContent = lastNaive.toFixed(2)
+        q('mRatio').textContent = `×${(lastAnalytic / Math.max(1e-9, lastNaive)).toFixed(1)}`
+        q('mDouble').textContent = doubling.toFixed(1)
+        let hint
+        if (r < 0.005) hint = 'r=0：走偏后永远不回来，这是 Ross 的最坏情形。εT≪1 时累计代价≈εT²/2，放大倍数≈(T+1)/2；εT 较大时曲线会饱和（代价不超过 T）。'
+        else hint = `r=${r.toFixed(2)}：走偏后每步有 ${(r * 100).toFixed(0)}% 概率被拉回。曲线从二次增长开始变回近似线性。`
+        q('hint').textContent = hint
+        drawGrid(last)
+        drawCurve(last)
+        updatePredictionNote()
+      }
+      q('T').addEventListener('input', compute)
+      q('e').addEventListener('input', compute)
+      q('r').addEventListener('input', compute)
+      q('resample').addEventListener('click', compute)
+      lab.onPrediction = () => updatePredictionNote()
+      const stopPreview = setupI3Peek(lab.host.querySelector('.rlw-lab-peek'), lab.isOpen)
+      compute()
+      return () => {
+        stopPreview()
+        lab.dispose()
+      }
+    }
+
+
+    function mountLearningExperiment(host) {
+      const kind = host.getAttribute('data-rlw-experiment') || ''
+      if (kind === 'i5') return mountI5Experiment(host)
+      if (kind === 'i1') return mountI1Experiment(host)
+      if (kind === 'i2') return mountI2Experiment(host)
+      if (kind === 'i3') return mountI3Experiment(host)
+      return undefined
+    }
+
+    const TREE_TYPE_LABELS = {
+      prerequisite: '前置',
+      part_of: '组成',
+      contrast: '对比',
+      proposes: '提出',
+      supports: '支撑',
+      critiques: '批评',
+      implements: '实现',
+    }
+    const TREE_ROLE_LABELS = {
+      definition: '定义',
+      mechanism: '机制',
+      example: '例子',
+      failure: '失效',
+      contrast: '对比',
+      practice: '练习',
+    }
+
+    function treeEdgeKey(from, type, to) {
+      if (type === 'contrast' && String(from) > String(to)) return `${to}|${type}|${from}`
+      return `${from}|${type}|${to}`
+    }
+
+    function treeTargetKey(target) {
+      if (target?.kind === 'concept') return target.id
+      if (target?.kind === 'edge') return treeEdgeKey(target.from, target.type, target.to)
+      return ''
+    }
+
+    /**
+     * 焦点 + 展开的图布局。节点位置用百分比，SVG 线和 HTML 节点共用同一套坐标；
+     * 不做默认铺满的力导向线团（docs/design/20 §5.1）。
+     */
+    function buildTreeGraph({ nodes, edges, focusId, expanded }) {
+      const list = Array.isArray(nodes) ? nodes : []
+      const edgeList = Array.isArray(edges) ? edges : []
+      const nodeMap = new Map(list.map((node) => [node.id, node]))
+      if (!list.length) return { focusId: '', nodes: [], edges: [], positions: new Map() }
+      let focus = nodeMap.get(focusId) || null
+      if (!focus) {
+        // 默认落在有关联论文的概念上，让“概念—论文”的关系一眼可见。
+        const paperIds = new Set(list.filter((node) => node.type === 'paper').map((node) => node.id))
+        const hasPaperEdge = (node) => edgeList.some((edge) => (
+          (edge.from === node.id && paperIds.has(edge.to)) || (edge.to === node.id && paperIds.has(edge.from))
+        ))
+        focus = list.find((node) => node.type === 'concept' && node.status === 'proposed' && hasPaperEdge(node))
+          || list.find((node) => node.type === 'concept' && hasPaperEdge(node))
+          || list.find((node) => node.type === 'concept' && node.status === 'proposed')
+          || list.find((node) => node.type === 'concept')
+          || list.find((node) => node.status === 'proposed')
+          || list[0]
+      }
+      const adjacency = new Map()
+      const link = (a, b) => {
+        if (!adjacency.has(a)) adjacency.set(a, new Set())
+        adjacency.get(a).add(b)
+      }
+      for (const edge of edgeList) {
+        if (!nodeMap.has(edge.from) || !nodeMap.has(edge.to)) continue
+        link(edge.from, edge.to)
+        link(edge.to, edge.from)
+      }
+      const ring1Ids = [...(adjacency.get(focus.id) || [])].filter((id) => nodeMap.has(id) && id !== focus.id).slice(0, 10)
+      const ring1 = new Set(ring1Ids)
+      const expandedIds = new Set([focus.id, ...(Array.isArray(expanded) ? expanded : [])].filter((id) => nodeMap.has(id)))
+      const ring2Ids = []
+      for (const id of expandedIds) {
+        for (const other of adjacency.get(id) || []) {
+          if (other === focus.id || ring1.has(other) || ring2Ids.includes(other)) continue
+          if (!nodeMap.has(other)) continue
+          ring2Ids.push(other)
+          if (ring2Ids.length >= 14) break
+        }
+        if (ring2Ids.length >= 14) break
+      }
+      const positions = new Map()
+      positions.set(focus.id, { x: 50, y: 50 })
+      const place = (ids, rx, ry, offset) => {
+        if (!ids.length) return
+        if (ids.length === 1) {
+          positions.set(ids[0], { x: 50, y: offset === 0 ? 18 : 82 })
+          return
+        }
+        ids.forEach((id, index) => {
+          const angle = -Math.PI / 2 + offset + (index * Math.PI * 2) / ids.length
+          const x = 50 + rx * Math.cos(angle)
+          const y = 50 + ry * Math.sin(angle)
+          positions.set(id, { x: Math.max(10, Math.min(90, x)), y: Math.max(12, Math.min(88, y)) })
+        })
+      }
+      place(ring1Ids, 31, 34, 0)
+      place(ring2Ids, 41, 40, Math.PI / 8)
+      const visibleNodes = [focus, ...ring1Ids.map((id) => nodeMap.get(id)), ...ring2Ids.map((id) => nodeMap.get(id))]
+      const visibleEdges = edgeList.filter((edge) => positions.has(edge.from) && positions.has(edge.to))
+      return { focusId: focus.id, nodes: visibleNodes, edges: visibleEdges, positions }
     }
 
     function App() {
@@ -565,10 +2924,9 @@ window.__ModuleLoader__.load({
       const rootRef = React.useRef(null)
       const articleRef = React.useRef(null)
       const [status, setStatus] = React.useState(null)
-      const [pages, setPages] = React.useState([])
-      const [pageQuery, setPageQuery] = React.useState('')
       const [chapters, setChapters] = React.useState([])
       const [tree, setTree] = React.useState(null)
+      const [treeState, setTreeState] = React.useState(null)
       const [chapter, setChapter] = React.useState(null)
       const [chapterNotes, setChapterNotes] = React.useState([])
       const [chapterId, setChapterId] = React.useState('')
@@ -576,24 +2934,25 @@ window.__ModuleLoader__.load({
       const [noteQuote, setNoteQuote] = React.useState('')
       const [noteBody, setNoteBody] = React.useState('')
       const [noteSection, setNoteSection] = React.useState('')
-      const [ingesting, setIngesting] = React.useState(false)
       const [ingestResult, setIngestResult] = React.useState('')
-      const [slug, setSlug] = React.useState('')
-      const [page, setPage] = React.useState(null)
       const [error, setError] = React.useState('')
       const [notice, setNotice] = React.useState('')
       const [loading, setLoading] = React.useState(false)
-      const [editing, setEditing] = React.useState(false)
-      const [draft, setDraft] = React.useState('')
-      const [creating, setCreating] = React.useState(false)
-      const [newSlug, setNewSlug] = React.useState('')
-      const [newTitle, setNewTitle] = React.useState('')
-      const [lint, setLint] = React.useState(null)
-      const [addingReview, setAddingReview] = React.useState(false)
-      const [rvQuestion, setRvQuestion] = React.useState('')
-      const [rvPoints, setRvPoints] = React.useState('')
-      const [rvSources, setRvSources] = React.useState('')
-      const [rvReason, setRvReason] = React.useState('')
+      const [treeFocus, setTreeFocus] = React.useState('')
+      const [treeExpanded, setTreeExpanded] = React.useState([])
+      const [treeSelection, setTreeSelection] = React.useState('')
+      const [treeDefEditing, setTreeDefEditing] = React.useState(false)
+      const [treeDefDraft, setTreeDefDraft] = React.useState('')
+      const [treeMergeTarget, setTreeMergeTarget] = React.useState('')
+      const [treePendingOpen, setTreePendingOpen] = React.useState(true)
+      const [treeFilterChapter, setTreeFilterChapter] = React.useState('')
+      const [treeFilterType, setTreeFilterType] = React.useState('')
+      const [treeShowPapers, setTreeShowPapers] = React.useState(true)
+      const [treeShowProposed, setTreeShowProposed] = React.useState(true)
+      const [treeWeakOnly, setTreeWeakOnly] = React.useState(false)
+      const [treeQuery, setTreeQuery] = React.useState('')
+      const [treeReaderError, setTreeReaderError] = React.useState('')
+      const [pendingBlockTarget, setPendingBlockTarget] = React.useState(null)
       const [reviewOpen, setReviewOpen] = React.useState(false)
       const [reviewItems, setReviewItems] = React.useState([])
       const [reviewIndex, setReviewIndex] = React.useState(0)
@@ -627,14 +2986,17 @@ window.__ModuleLoader__.load({
       const petAskAbortRef = React.useRef(null)
       const petAskSeqRef = React.useRef(0)
       const refTriggerRef = React.useRef(null)
+      const treeReportRef = React.useRef({ key: '', chapterId: '' })
+      const reportTreeRef = React.useRef(null)
+      const treeSeenBatchRef = React.useRef('')
       chapterNotesRef.current = chapterNotes
       deleteNoteRef.current = deleteNote
       currentChapterIdRef.current = chapterId
       chapterEditingRef.current = chapterEditing
       const petStep = Math.max(1, Math.min(100, Math.round(Number(status?.pet?.everyPercent) || 10)))
       petBusyRef.current = Boolean(
-        petBubble || reviewOpen || chapterEditing || noteOpen || formulaEdit || selection || editing || creating || addingReview
-        || ingesting || loading || referenceSheet || blockMenu || mapOpen || mode !== 'reader'
+        petBubble || reviewOpen || chapterEditing || noteOpen || formulaEdit || selection
+        || loading || referenceSheet || blockMenu || mapOpen || mode !== 'reader'
       )
 
 
@@ -642,9 +3004,8 @@ window.__ModuleLoader__.load({
         setLoading(true)
         setError('')
         try {
-          let [s, p, c, t] = await Promise.all([
+          let [s, c, t] = await Promise.all([
             api('/status'),
-            api('/wiki/pages'),
             api('/chapters'),
             api('/tree'),
           ])
@@ -659,27 +3020,22 @@ window.__ModuleLoader__.load({
             s = { ...s, recentNotes: recent }
           }
           setStatus(s)
-          setPages(p.pages || [])
           setChapters(c.chapters || [])
-          setTree(t.tree || null)
-          if (!slug && p.pages && p.pages.length) setSlug(p.pages[0].slug)
+          setTree(t)
+          setTreeState({ stats: t.stats, extraction: t.extraction, chapters: t.chapters, weakTargets: t.weakTargets, jobs: t.jobs })
           if (!chapterId && c.chapters && c.chapters.length) setChapterId(c.chapters[0].id)
         } catch (e) {
           setError(e.message)
         } finally {
           setLoading(false)
         }
-      }, [slug])
+      }, [chapterId])
 
-      const openPage = React.useCallback(async (nextSlug) => {
-        if (!nextSlug) return
-        setSlug(nextSlug)
-        setEditing(false)
-        setError('')
+      const refreshTree = React.useCallback(async () => {
         try {
-          const data = await api(`/wiki/page?slug=${encodeURIComponent(nextSlug)}`)
-          setPage(data.page)
-          setDraft(data.page.content)
+          const data = await api('/tree')
+          setTree(data)
+          setTreeState({ stats: data.stats, extraction: data.extraction, chapters: data.chapters, weakTargets: data.weakTargets, jobs: data.jobs })
         } catch (e) {
           setError(e.message)
         }
@@ -728,6 +3084,10 @@ window.__ModuleLoader__.load({
           setReferenceSheet(null)
           setTocOpen(false)
           setActiveSection('')
+          setIngestResult('')
+          setTreeReaderError('')
+          treeReportRef.current = { key: '', chapterId: '' }
+          treeSeenBatchRef.current = ''
         }
         setChapterId(id)
         setError('')
@@ -739,6 +3099,7 @@ window.__ModuleLoader__.load({
             html: data.html || null,
             edited: Boolean(data.edited),
             editedAt: data.editedAt || null,
+            lastBlockId: data.lastBlockId || null,
           })
           setChapterNotes(data.notes || [])
           rememberChapter(id)
@@ -779,6 +3140,9 @@ window.__ModuleLoader__.load({
           })
           setChapters((prev) => prev.map((item) => item.id === chapter.id ? { ...item, read: true } : item))
           setJustFinishedChapter(chapter.id)
+          const domLastId = articleRef.current ? [...articleRef.current.querySelectorAll('[data-block-id]')].pop()?.getAttribute('data-block-id') || '' : ''
+          const lastBlockId = chapter.lastBlockId || domLastId
+          if (lastBlockId) reportTreeRef.current?.(chapter.id, lastBlockId, 'chapter')
           setNotice('这一章，收下了。')
           petReact('love', '这一章，收下啦。')
           await refresh()
@@ -857,26 +3221,139 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function ingestChapter() {
-        if (!chapter) return
-        setIngesting(true)
+      async function organizeChapter(id, force = false) {
+        if (!id) return
         setError('')
-        setIngestResult('')
         try {
-          const data = await api('/ingest', {
+          const data = await api('/tree/retry', {
             method: 'POST',
-            body: JSON.stringify({ chapterId: chapter.id }),
+            body: JSON.stringify({ chapterId: id, force }),
           })
-          setIngestResult(`已整理：${data.pages.length} 页 Wiki，${data.reviewIds.length} 张回顾卡`)
-          setNotice(`本章已整理：${data.pages.length} 页 / ${data.reviewIds.length} 张卡`)
-          petReact('spin', '整理好了，我把它们收进 Wiki。')
-          await refresh()
-          setMode('wiki')
-          if (data.pages && data.pages[0]) setSlug(data.pages[0])
+          setTreeState((prev) => ({
+            ...(prev || {}),
+            jobs: { ...((prev && prev.jobs) || {}), ...(data.jobs || {}) },
+          }))
+          setTreeReaderError('')
+          const baseline = (treeState?.chapters || []).find((item) => item.id === id)
+          treeSeenBatchRef.current = baseline?.lastSummary?.batchId || ''
+          treeReportRef.current = { key: '', chapterId: id }
+          setNotice(force ? '正在重新整理这一章…' : '正在整理这一章…')
+        } catch (e) {
+          setTreeReaderError(e.message || '这一节还没整理好')
+          setError(e.message)
+        }
+      }
+
+      async function reportTreeBoundary(id, throughBlockId, reason = 'section') {
+        if (!id || !throughBlockId) return
+        const key = `${id}:${throughBlockId}:${reason}`
+        if (treeReportRef.current.key === key) return
+        const baseline = (treeState?.chapters || []).find((item) => item.id === id)
+        treeSeenBatchRef.current = baseline?.lastSummary?.batchId || ''
+        treeReportRef.current = { key, chapterId: id }
+        try {
+          const data = await api('/tree/ingest', {
+            method: 'POST',
+            body: JSON.stringify({ chapterId: id, throughBlockId, reason }),
+          })
+          setTreeReaderError('')
+          setTreeState((prev) => ({
+            ...(prev || {}),
+            jobs: { ...((prev && prev.jobs) || {}), ...(data.jobs || {}) },
+          }))
+        } catch (e) {
+          // 阅读不受影响：失败只在章节入口 / 树页提示，可重试。
+          setTreeReaderError(e.message || '这一节还没整理好')
+        }
+      }
+      reportTreeRef.current = reportTreeBoundary
+
+      async function confirmTreeTarget(payload) {
+        setError('')
+        try {
+          const data = await api('/tree/confirm', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          })
+          setNotice(data.activatedQuestions && data.activatedQuestions.length ? '已确认；相关回顾题进入复习队列' : '已确认')
+          await refreshTree()
         } catch (e) {
           setError(e.message)
-        } finally {
-          setIngesting(false)
+        }
+      }
+
+      async function rejectTreeTarget(payload) {
+        setError('')
+        try {
+          await api('/tree/reject', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          })
+          setNotice('已忽略；以后不再提议同一项')
+          setTreeSelection('')
+          await refreshTree()
+        } catch (e) {
+          setError(e.message)
+        }
+      }
+
+      async function mergeTreeConcepts(fromId, toId) {
+        if (!fromId || !toId || fromId === toId) return
+        setError('')
+        try {
+          await api('/tree/merge', {
+            method: 'POST',
+            body: JSON.stringify({ fromId, toId }),
+          })
+          setNotice('已合并到目标概念')
+          setTreeSelection(`node:${toId}`)
+          setTreeFocus(toId)
+          setTreeMergeTarget('')
+          await refreshTree()
+        } catch (e) {
+          setError(e.message)
+        }
+      }
+
+      async function saveTreeDefinition(id, definition) {
+        const text = definition.trim()
+        if (!text) { setError('定义不能为空'); return }
+        setError('')
+        try {
+          await api('/tree/definition', {
+            method: 'POST',
+            body: JSON.stringify({ id, definition: text }),
+          })
+          setTreeDefEditing(false)
+          setNotice('定义已更新')
+          await refreshTree()
+        } catch (e) {
+          setError(e.message)
+        }
+      }
+
+      async function practiceTreeTarget(targetKind, targetId, question, expectedPoints, sourceBlockId, label) {
+        setError('')
+        try {
+          await api('/review/add', {
+            method: 'POST',
+            body: JSON.stringify({
+              items: [{
+                targetKind,
+                targetId,
+                question,
+                expectedPoints,
+                sourceBlockIds: sourceBlockId ? [sourceBlockId] : ['tree'],
+                reason: '知识树练习',
+                type: targetKind === 'edge' ? 'why' : 'recall',
+                dueAt: Date.now(),
+              }],
+            }),
+          })
+          setNotice(`已为「${label}」加一张回顾卡`)
+          await startReview()
+        } catch (e) {
+          setError(e.message)
         }
       }
 
@@ -1112,9 +3589,13 @@ window.__ModuleLoader__.load({
         setMapOpen(false)
       }
 
-      function openWikiPage(slug) {
-        setSlug(slug)
-        setMode('wiki')
+      function openChapterAtBlock(id, blockId) {
+        if (!id) return
+        if (!canLeaveEdit(id)) return
+        setChapterId(id)
+        setMode('reader')
+        setMapOpen(false)
+        if (blockId) setPendingBlockTarget({ chapterId: id, blockId, at: Date.now() })
       }
 
       function openReferenceSheet(item, event) {
@@ -1606,7 +4087,7 @@ window.__ModuleLoader__.load({
 
       function decorateBlock(block, root = articleRef.current) {
         if (!block || !root || block.classList.contains('rlw-block')) return
-        if (block.matches?.('.rlw-refs, [data-rlw-inline-notes]')) return
+        if (block.matches?.('.rlw-refs, [data-rlw-inline-notes], [data-rlw-experiment]')) return
         block.classList.add('rlw-block')
         const isFormula = block.tagName === 'MATH' || Boolean(block.querySelector('math[display="block"]'))
         block.setAttribute('contenteditable', isFormula ? 'false' : 'true')
@@ -1691,8 +4172,8 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         if (!tocOpen) return
-        const list = document.getElementById('rlw-toc')?.querySelector('.rlw-toc-list')
-        const active = list?.querySelector('.rlw-toc-item.is-active')
+        const list = document.getElementById('rlw-toc-drawer')?.querySelector('.rlw-d-toc-panel-list')
+        const active = list?.querySelector('.rlw-d-toc-panel-item.is-active')
         if (!list || !active) return
         const listRect = list.getBoundingClientRect()
         const itemRect = active.getBoundingClientRect()
@@ -1700,8 +4181,18 @@ window.__ModuleLoader__.load({
         else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom
       }, [tocOpen, activeSection])
 
+      React.useEffect(() => {
+        if (mode !== 'reader') return
+        const active = document.querySelector('.rlw-d-chapter.is-active')
+        const box = active?.parentElement
+        if (!active || !box || box.scrollHeight <= box.clientHeight) return
+        const itemRect = active.getBoundingClientRect()
+        const boxRect = box.getBoundingClientRect()
+        if (itemRect.top < boxRect.top) box.scrollTop += itemRect.top - boxRect.top
+        else if (itemRect.bottom > boxRect.bottom) box.scrollTop += itemRect.bottom - boxRect.bottom
+      }, [mode, chapter?.id])
+
       React.useEffect(() => { refresh() }, [])
-      React.useEffect(() => { if (slug) openPage(slug) }, [slug])
       React.useEffect(() => {
         if (mode !== 'reader' || !chapterId) return
         if (chapter && chapter.id === chapterId) return
@@ -1843,6 +4334,8 @@ window.__ModuleLoader__.load({
         const scroller = root.closest('.rlw-main')
         if (!scroller) return
         const headings = [...root.querySelectorAll('h2[id], h3[id]')]
+        const topBlocks = [...root.children].filter((node) => node.nodeType === 1 && node.hasAttribute('data-block-id'))
+        const h2Blocks = topBlocks.filter((node) => node.tagName === 'H2')
         let frame = 0
         let lastSavedAt = 0
         const read = () => {
@@ -1851,14 +4344,29 @@ window.__ModuleLoader__.load({
           const percent = max > 0 ? Math.min(100, Math.max(0, (scroller.scrollTop / max) * 100)) : 100
           const rounded = Math.round(percent)
           setReaderProgress((current) => (current === rounded ? current : rounded))
+          const line = scroller.getBoundingClientRect().top + 148
           if (headings.length) {
-            const line = scroller.getBoundingClientRect().top + 148
             let currentId = headings[0].id
             for (const heading of headings) {
               if (heading.getBoundingClientRect().top <= line) currentId = heading.id
               else break
             }
             setActiveSection((previous) => (previous === currentId ? previous : currentId))
+          }
+          // 读完一节 = 越过下一节标题；到达章末时把最后一块交出去（设计 §3.2）。
+          let completedThrough = ''
+          for (let index = 0; index < h2Blocks.length - 1; index += 1) {
+            if (h2Blocks[index + 1].getBoundingClientRect().top <= line) {
+              const nextIndex = topBlocks.indexOf(h2Blocks[index + 1])
+              const previousBlock = nextIndex > 0 ? topBlocks[nextIndex - 1] : null
+              if (previousBlock) completedThrough = previousBlock.getAttribute('data-block-id') || ''
+            }
+          }
+          if (percent >= 99.5 && topBlocks.length) {
+            completedThrough = topBlocks[topBlocks.length - 1].getAttribute('data-block-id') || ''
+          }
+          if (completedThrough && !chapterEditing) {
+            reportTreeRef.current?.(chapter.id, completedThrough, 'section')
           }
           const state = readProgressRef.current
           if (state.chapterId !== chapter.id) {
@@ -1888,6 +4396,23 @@ window.__ModuleLoader__.load({
           observer.disconnect()
           window.removeEventListener('resize', schedule)
           savePosition(chapter.id, scroller.scrollTop, readProgressRef.current.percent || 0)
+        }
+      }, [mode, chapter?.id, htmlNonce, chapterEditing])
+
+      React.useEffect(() => {
+        const root = articleRef.current
+        if (!root) return
+        const hosts = [...root.querySelectorAll('[data-rlw-experiment]')]
+        for (const host of hosts) host.innerHTML = ''
+        if (mode !== 'reader' || chapterEditing) return
+        const cleanups = []
+        for (const host of hosts) {
+          const cleanup = mountLearningExperiment(host)
+          if (typeof cleanup === 'function') cleanups.push(cleanup)
+        }
+        return () => {
+          for (const cleanup of cleanups) { try { cleanup() } catch { /* ignore */ } }
+          for (const host of hosts) host.innerHTML = ''
         }
       }, [mode, chapter?.id, htmlNonce, chapterEditing])
 
@@ -2102,157 +4627,6 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [justFinishedChapter])
 
-      async function save() {
-        if (!page) return
-        setLoading(true)
-        setError('')
-        try {
-          const data = await api('/wiki/page', {
-            method: 'POST',
-            body: JSON.stringify({
-              slug: page.slug,
-              content: draft,
-              reason: 'ui-edit',
-              allowHumanEdit: true,
-            }),
-          })
-          setPage(data.page)
-          setDraft(data.page.content)
-          setEditing(false)
-          setNotice('已保存；写入前快照已留')
-          await refresh()
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
-      async function undo() {
-        if (!page) return
-        setLoading(true)
-        setError('')
-        try {
-          const data = await api('/wiki/restore', {
-            method: 'POST',
-            body: JSON.stringify({ slug: page.slug }),
-          })
-          setPage(data.page)
-          setDraft(data.page.content)
-          setEditing(false)
-          setNotice('已恢复到上一版')
-          await refresh()
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
-      async function runLint() {
-        setLoading(true)
-        setError('')
-        try {
-          const data = await api('/wiki/lint', { method: 'POST', body: '{}' })
-          setLint(data)
-          setNotice(data.issues && data.issues.length ? `检查到 ${data.issues.length} 个问题` : '没有发现问题')
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
-      async function deletePage() {
-        if (!page || !window.confirm(`删除页面「${page.title || page.slug}」？`)) return
-        setLoading(true)
-        setError('')
-        try {
-          await api('/wiki/delete', { method: 'POST', body: JSON.stringify({ slug: page.slug }) })
-          setPage(null)
-          setSlug('')
-          setNotice('页面已删除')
-          await refresh()
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
-      async function createPage() {
-        const cleanSlug = newSlug.trim().toLowerCase()
-        const title = newTitle.trim() || cleanSlug
-        if (!/^[a-z0-9][a-z0-9-]*$/.test(cleanSlug)) {
-          setError('slug 只能用小写字母、数字、连字符')
-          return
-        }
-        const content = `# ${title}\n\n> 一句话：\n\n## 它解决什么问题\n\n\n## 关键机制\n\n\n## 我的理解\n\n<!-- 这一节只写你自己的话 -->\n\n## 还没想通\n\n\n## 来源\n\n`
-        setLoading(true)
-        setError('')
-        try {
-          const data = await api('/wiki/page', {
-            method: 'POST',
-            body: JSON.stringify({
-              slug: cleanSlug,
-              content,
-              reason: 'create',
-              allowHumanEdit: true,
-            }),
-          })
-          setPage(data.page)
-          setSlug(cleanSlug)
-          setDraft(data.page.content)
-          setCreating(false)
-          setNewSlug('')
-          setNewTitle('')
-          setNotice('页面已创建')
-          await refresh()
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
-      async function addReview() {
-        if (!page) return
-        const points = rvPoints.split(/[,，\n]/).map((v) => v.trim()).filter(Boolean)
-        const sources = rvSources.split(/[,，\n]/).map((v) => v.trim()).filter(Boolean)
-        if (!rvQuestion.trim() || points.length < 2 || sources.length < 1) {
-          setError('回顾卡需要：问题、至少 2 个期望要点、至少 1 个来源块')
-          return
-        }
-        setLoading(true)
-        setError('')
-        try {
-          await api('/review/add', {
-            method: 'POST',
-            body: JSON.stringify({
-              items: [{
-                pageSlug: page.slug,
-                question: rvQuestion.trim(),
-                expectedPoints: points,
-                sourceBlockIds: sources,
-                reason: rvReason.trim() || '手动添加',
-                dueAt: Date.now(),
-              }],
-            }),
-          })
-          setAddingReview(false)
-          setRvQuestion('')
-          setRvPoints('')
-          setRvSources('')
-          setRvReason('')
-          setNotice('已加一张回顾卡，点右上「回顾」即可自测')
-          await refresh()
-        } catch (e) {
-          setError(e.message)
-        } finally {
-          setLoading(false)
-        }
-      }
-
       async function startReview() {
         setReviewOpen(true)
         setReviewDone(false)
@@ -2290,30 +4664,120 @@ window.__ModuleLoader__.load({
 
       const current = reviewItems[reviewIndex]
       const due = status ? status.due : 0
-      const pageCount = pages.length
       const noteCount = status?.reviews?.notes || 0
       const latestNote = status?.recentNotes?.[0] || null
       const latestNoteChapterIndex = latestNote ? chapters.findIndex((item) => item.id === latestNote.chapterId) : -1
-      const latestPage = pages[0] || null
-      const personalSummary = [noteCount ? `${noteCount} 条边注` : null, pageCount ? `${pageCount} 页 Wiki` : null].filter(Boolean).join(' · ') || '还空着，等你写一句'
-      const filteredPages = pageQuery.trim()
-        ? pages.filter((item) => `${item.title} ${item.summary} ${item.slug}`.toLowerCase().includes(pageQuery.trim().toLowerCase()))
-        : pages
-      const readCount = chapters.filter((item) => item.read).length
-      const pagesByChapter = {}
-      for (const node of (tree?.nodes || [])) {
-        if (node.kind !== 'page') continue
-        for (const id of (node.chapters || [])) pagesByChapter[id] = (pagesByChapter[id] || 0) + 1
+      const treeData = tree?.tree || null
+      const treeNodesAll = treeData?.nodes || []
+      const treeEdgesAll = treeData?.edges || []
+      const treeQuestionsAll = treeData?.questions || []
+      const treeStats = tree?.stats || { concepts: 0, papers: 0, edges: 0, pending: 0, pendingQuestions: 0 }
+      const treeChapterStates = tree?.chapters || treeState?.chapters || []
+      const treeWeakTargets = tree?.weakTargets || treeState?.weakTargets || []
+      const weakKeySet = new Set(treeWeakTargets.map((entry) => `${entry.targetKind}:${entry.targetId}`))
+      const activeTreeNodes = treeNodesAll.filter((node) => node.status !== 'archived')
+      const activeTreeEdges = treeEdgesAll.filter((edge) => edge.status !== 'archived')
+      const latestConcept = activeTreeNodes
+        .filter((node) => node.type === 'concept')
+        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0] || null
+      const pendingTreeNodes = activeTreeNodes.filter((node) => node.status === 'proposed')
+      const pendingTreeEdges = activeTreeEdges.filter((edge) => edge.status === 'proposed')
+      const treeByChapter = {}
+      for (const node of activeTreeNodes) {
+        const chapterIds = new Set((node.sources || []).map((source) => source.chapterId).filter(Boolean))
+        for (const id of chapterIds) treeByChapter[id] = (treeByChapter[id] || 0) + 1
       }
+      const personalSummary = [noteCount ? `${noteCount} 条边注` : null, treeStats.concepts ? `${treeStats.concepts} 个概念` : null].filter(Boolean).join(' · ') || '还空着，等你写一句'
+      const readCount = chapters.filter((item) => item.read).length
       const chapterCoins = chapters.map((item) => ({
         id: item.id,
-        lights: [Boolean(item.read), (item.notes || 0) > 0, (pagesByChapter[item.id] || 0) > 0],
+        lights: [Boolean(item.read), (item.notes || 0) > 0, (treeByChapter[item.id] || 0) > 0],
       }))
       const totalCoins = chapters.length * 3
       const coinsLit = chapterCoins.reduce((sum, item) => sum + item.lights.filter(Boolean).length, 0)
       const currentChapterMeta = chapters.find((item) => item.id === chapter?.id)
       const chapterRead = Boolean(currentChapterMeta?.read)
-      const chapterPageCount = chapter ? (pagesByChapter[chapter.id] || 0) : 0
+      const chapterConceptCount = chapter ? (treeByChapter[chapter.id] || 0) : 0
+      const treeChapterState = chapterId ? treeChapterStates.find((item) => item.id === chapterId) : null
+      const treeBusy = Object.values((treeState && treeState.jobs) || {}).some((job) => job.running || job.pendingThrough)
+      const treeChapterRunning = Boolean(treeChapterState?.running || (treeState && treeState.jobs && treeState.jobs[chapterId] && treeState.jobs[chapterId].running))
+      const treeNodeById = new Map(activeTreeNodes.map((node) => [node.id, node]))
+      const treeEdgeByKey = new Map(activeTreeEdges.map((edge) => [edge.key, edge]))
+      const selectedTreeNodeId = treeSelection.startsWith('node:') ? treeSelection.slice('node:'.length) : ''
+      const selectedTreeEdgeKey = treeSelection.startsWith('edge:') ? treeSelection.slice('edge:'.length) : ''
+      const selectedTreeNode = treeNodeById.get(selectedTreeNodeId) || null
+      const selectedTreeEdge = treeEdgeByKey.get(selectedTreeEdgeKey) || null
+      const treeFilteredEdges = activeTreeEdges.filter((edge) => {
+        if (treeFilterType && edge.type !== treeFilterType) return false
+        if (!treeShowProposed && edge.status === 'proposed') return false
+        if (treeFilterChapter && !(edge.evidence || []).some((item) => item.chapterId === treeFilterChapter)) return false
+        if (!treeShowPapers) {
+          if (treeNodeById.get(edge.from)?.type === 'paper' || treeNodeById.get(edge.to)?.type === 'paper') return false
+        }
+        return true
+      })
+      let treeGraphNodes = activeTreeNodes.filter((node) => {
+        if (treeFilterChapter && !(node.sources || []).some((source) => source.chapterId === treeFilterChapter)) return false
+        if (!treeShowPapers && node.type === 'paper') return false
+        if (!treeShowProposed && node.status === 'proposed') return false
+        return true
+      })
+      let treeGraphEdges = treeFilteredEdges
+      if (treeWeakOnly) {
+        const weakEdgeKeys = new Set(treeGraphEdges.filter((edge) => weakKeySet.has(`edge:${edge.key}`)).map((edge) => edge.key))
+        const weakNodeIds = new Set(treeGraphNodes.filter((node) => weakKeySet.has(`${node.type}:${node.id}`)).map((node) => node.id))
+        for (const edge of treeGraphEdges) {
+          if (!weakEdgeKeys.has(edge.key)) continue
+          weakNodeIds.add(edge.from)
+          weakNodeIds.add(edge.to)
+        }
+        treeGraphNodes = treeGraphNodes.filter((node) => weakNodeIds.has(node.id))
+        treeGraphEdges = treeGraphEdges.filter((edge) => weakEdgeKeys.has(edge.key) && weakNodeIds.has(edge.from) && weakNodeIds.has(edge.to))
+      }
+      const treeQueryText = treeQuery.trim().toLowerCase()
+      const treeIndexNodes = treeGraphNodes
+        .filter((node) => !treeQueryText || `${node.title} ${(node.aliases || []).join(' ')} ${node.definition || ''}`.toLowerCase().includes(treeQueryText))
+        .slice()
+        .sort((a, b) => {
+          if ((a.status === 'proposed') !== (b.status === 'proposed')) return a.status === 'proposed' ? -1 : 1
+          return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN')
+        })
+      const treeGraphFocusId = (selectedTreeEdge ? selectedTreeEdge.from : '') || (selectedTreeNode ? selectedTreeNode.id : '') || treeFocus
+      const treeGraph = buildTreeGraph({
+        nodes: treeGraphNodes,
+        edges: treeGraphEdges,
+        focusId: treeGraphFocusId,
+        expanded: treeExpanded,
+      })
+      const treeGraphFocusNode = treeNodeById.get(treeGraph.focusId) || null
+      const treePendingBatches = (() => {
+        const batches = new Map()
+        const ensure = (batchId) => {
+          if (!batches.has(batchId)) batches.set(batchId, { batchId, nodes: [], edges: [] })
+          return batches.get(batchId)
+        }
+        for (const node of pendingTreeNodes) ensure(node.batchId || 'single').nodes.push(node)
+        for (const edge of pendingTreeEdges) ensure(edge.batchId || 'single').edges.push(edge)
+        return [...batches.values()].map((batch) => {
+          const chapterIdForBatch = batch.nodes.map((node) => node.sources?.[0]?.chapterId).find(Boolean)
+            || batch.edges.map((edge) => edge.evidence?.[0]?.chapterId).find(Boolean)
+            || ''
+          const chapterIndex = chapters.findIndex((item) => item.id === chapterIdForBatch)
+          const conceptCount = batch.nodes.filter((node) => node.type === 'concept').length
+          const paperCount = batch.nodes.filter((node) => node.type === 'paper').length
+          const sectionRef = batch.nodes.map((node) => node.sources?.[0]?.sectionId).find(Boolean)
+            || batch.edges.map((edge) => edge.evidence?.[0]?.blockId).find(Boolean)
+            || ''
+          const sectionTitle = (treeChapterStates.find((item) => item.id === chapterIdForBatch)?.sections || [])
+            .find((item) => item.id === sectionRef)?.text || sectionRef
+          return {
+            ...batch,
+            chapterId: chapterIdForBatch,
+            title: `${chapterIndex >= 0 ? `第 ${chapterIndex + 1} 章` : '未标章节'}${sectionTitle ? ` · ${sectionTitle}` : ''}`,
+            summary: [conceptCount ? `新增 ${conceptCount} 个概念` : null, paperCount ? `${paperCount} 篇论文` : null, batch.edges.length ? `${batch.edges.length} 条关系` : null].filter(Boolean).join('、') || '新增内容',
+          }
+        }).sort((a, b) => String(b.batchId || '').localeCompare(String(a.batchId || '')))
+      })()
       const chapterOrder = chapter ? chapters.findIndex((item) => item.id === chapter.id) : -1
       const nextChapterForEnd = chapter
         ? (chapters.slice(chapterOrder + 1).find((item) => !item.read) || chapters.find((item) => !item.read) || null)
@@ -2327,6 +4791,9 @@ window.__ModuleLoader__.load({
       const mapCompact = panelWidth > 0 && panelWidth < 940
       const hideMargins = panelWidth > 0 && panelWidth < 1080
       const narrow = panelWidth > 0 && panelWidth < 760
+      const readerCompact = panelWidth > 0 && panelWidth < 1060
+      const readerTight = panelWidth > 0 && panelWidth < 810
+      const readerSmall = panelWidth > 0 && panelWidth < 600
       const petAnimMeta = PET_ACTIONS.find((item) => item.id === petAnim)
       const chapterView = React.useMemo(() => {
         if (!chapter?.html) return { html: '', refs: [], toc: [] }
@@ -2334,13 +4801,332 @@ window.__ModuleLoader__.load({
         const withToc = extractChapterToc(view.html)
         return { ...view, html: withToc.html, toc: withToc.toc }
       }, [chapter?.id, chapter?.html])
+      const readerHtml = React.useMemo(
+        () => (chapterEditing ? chapterView.html : decorateReaderHtml(chapterView.html)),
+        [chapterView.html, chapterEditing],
+      )
       const chapterNo = /^第\s*(\d+)\s*章/.exec(chapter?.title || '')?.[1]?.padStart(2, '0') || ''
       const chapterTitle = chapterShortTitle(chapter?.title || '')
       const sectionCount = chapterView.toc.filter((item) => item.level === 2).length
+      const chapterTitleLines = (() => {
+        const title = String(chapterTitle || chapter?.title || '')
+        const cut = title.indexOf('：')
+        if (cut > 0 && cut < title.length - 1) return [title.slice(0, cut + 1), title.slice(cut + 1).trim()]
+        return [title]
+      })()
+      const activeTopSection = (() => {
+        let current = ''
+        for (const item of chapterView.toc) {
+          if (item.level === 2) current = item.id
+          if (item.id === activeSection) return current
+        }
+        return chapterView.toc.find((item) => item.level === 2)?.id || ''
+      })()
+      const nextPetMilestone = Math.min(100, (Math.floor(readerProgress / petStep) + 1) * petStep)
+      const ribbonSequence = ['LLM RL', '✳', chapterShortTitle(chapter?.title || ''), '✳', 'READ THE PAPER · LEAVE A NOTE · ASK THE LADDER', '✳']
+
+      function selectTreeNode(id) {
+        if (!id) return
+        const previous = treeFocus
+        if (previous && previous !== id) {
+          setTreeExpanded((prev) => [...new Set([...prev, previous])].slice(-4))
+        }
+        setTreeFocus(id)
+        setTreeSelection(`node:${id}`)
+        setTreeDefEditing(false)
+        setTreeMergeTarget('')
+      }
+
+      function selectTreeEdge(edge) {
+        if (!edge) return
+        setTreeSelection(`edge:${edge.key}`)
+        setTreeDefEditing(false)
+        setTreeMergeTarget('')
+        if (treeNodeById.has(edge.from)) setTreeFocus(edge.from)
+      }
+
+      function treeNodeTitle(id) {
+        return treeNodeById.get(id)?.title || id
+      }
+
+      function treeSectionTitle(chapterIdForKey, sectionId) {
+        if (!sectionId) return ''
+        const state = treeChapterStates.find((item) => item.id === chapterIdForKey)
+        return state?.sections?.find((item) => item.id === sectionId)?.text || sectionId
+      }
+
+      function reviewItemSourceLabel(item) {
+        if (!item) return ''
+        const blocks = (item.sourceBlockIds || []).join(' · ')
+        if (item.targetKind === 'concept') return `概念 · ${treeNodeTitle(item.targetId)}${blocks ? ` · ${blocks}` : ''}`
+        if (item.targetKind === 'edge') {
+          const edge = treeEdgeByKey.get(item.targetId)
+          return `关系 · ${edge ? edge.claim : item.targetId}${blocks ? ` · ${blocks}` : ''}`
+        }
+        return `来自 ${item.pageSlug}${blocks ? ` · ${blocks}` : ''}`
+      }
+
+      function renderTreeNodeInspector(node) {
+        const isConcept = node.type === 'concept'
+        const sources = node.sources || []
+        const relatedEdges = activeTreeEdges.filter((edge) => edge.from === node.id || edge.to === node.id)
+        const grouped = {}
+        for (const edge of relatedEdges) {
+          if (!grouped[edge.type]) grouped[edge.type] = []
+          grouped[edge.type].push(edge)
+        }
+        const nodeQuestions = treeQuestionsAll.filter((question) => question.status !== 'dropped'
+          && question.target?.kind === 'concept' && question.target.id === node.id)
+        const weak = weakKeySet.has(`${node.type}:${node.id}`)
+        const notes = (tree?.notes || []).filter((note) => sources.some((source) => source.blockId === note.sectionId && source.chapterId === note.chapterId))
+        const otherConcepts = activeTreeNodes.filter((item) => item.type === 'concept' && item.id !== node.id)
+        const activeQuestion = nodeQuestions.find((question) => question.status === 'active')
+        return h('div', { className: 'rlw-tree-card' },
+          h('div', { className: 'rlw-tree-card-top' },
+            h('span', { className: 'rlw-tree-kind' }, isConcept ? '概念' : '论文', node.status === 'proposed' ? ' · 待确认' : '', weak ? ' · 薄弱' : ''),
+            h('button', { type: 'button', className: 'rlw-tree-iconclose', onClick: () => setTreeSelection(''), title: '取消选中', 'aria-label': '取消选中' }, h(Icon, { name: 'close', size: 14 })),
+          ),
+          h('h2', null, node.title),
+          isConcept ? h('div', { className: 'rlw-tree-def' },
+            treeDefEditing
+              ? h(React.Fragment, null,
+                  h('textarea', { className: 'rlw-tree-def-input', rows: 3, value: treeDefDraft, onChange: (event) => setTreeDefDraft(event.target.value), autoFocus: true }),
+                  h('div', { className: 'rlw-tree-inline-actions' },
+                    h('button', { type: 'button', className: 'rlw-tree-btn primary', onClick: () => saveTreeDefinition(node.id, treeDefDraft) }, '保存定义'),
+                    h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => setTreeDefEditing(false) }, '取消'),
+                  ),
+                )
+              : h(React.Fragment, null,
+                  h('p', null, node.definition || '（还没有定义）'),
+                  h('button', { type: 'button', className: 'rlw-tree-link', onClick: () => { setTreeDefDraft(node.definition || ''); setTreeDefEditing(true) } }, node.definitionOrigin === 'user' ? '改定义（你写的）' : '改定义'),
+                ),
+          ) : null,
+          isConcept && (node.aliases || []).length ? h('div', { className: 'rlw-tree-aliases' }, node.aliases.map((alias) => h('span', { key: alias }, alias))) : null,
+          !isConcept ? h('div', { className: 'rlw-tree-paper-meta' },
+            h('p', null, [Array.isArray(node.authors) ? node.authors.join(', ') : node.authors, node.year, node.venue].filter(Boolean).join(' · ')),
+            h('div', { className: 'rlw-tree-inline-actions' },
+              node.url ? h('a', { className: 'rlw-tree-btn', href: node.url, target: '_blank', rel: 'noopener noreferrer' }, '原站') : null,
+              node.localMaterialId ? h('button', {
+                type: 'button',
+                className: 'rlw-tree-btn',
+                onClick: (event) => openReferenceSheet({
+                  type: 'external',
+                  kind: 'paper',
+                  id: node.localMaterialId,
+                  localMaterial: node.localMaterialId,
+                  title: node.title,
+                  href: node.url,
+                  page: sources[0]?.page || '',
+                  highlight: sources[0]?.highlight || '',
+                }, event),
+              }, '打开本地 PDF') : null,
+            ),
+          ) : null,
+          node.status === 'proposed' ? h('div', { className: 'rlw-tree-proposal' },
+            h('div', { className: 'rlw-tree-inline-actions' },
+              h('button', { type: 'button', className: 'rlw-tree-btn primary', onClick: () => confirmTreeTarget({ kind: node.type === 'paper' ? 'paper' : 'concept', id: node.id }) }, '确认'),
+              h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => rejectTreeTarget({ kind: node.type === 'paper' ? 'paper' : 'concept', id: node.id }) }, '拒绝'),
+            ),
+            isConcept ? h('div', { className: 'rlw-tree-merge' },
+              h('select', { value: treeMergeTarget, onChange: (event) => setTreeMergeTarget(event.target.value), 'aria-label': '合并到已有概念' },
+                h('option', { value: '' }, '合并到已有概念…'),
+                otherConcepts.map((item) => h('option', { key: item.id, value: item.id }, item.title)),
+              ),
+              h('button', { type: 'button', className: 'rlw-tree-btn', disabled: !treeMergeTarget, onClick: () => mergeTreeConcepts(node.id, treeMergeTarget) }, '合并'),
+            ) : null,
+          ) : null,
+          h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '出现在 ', h('em', null, String(sources.length))),
+            sources.length
+              ? h('div', { className: 'rlw-tree-sources' }, sources.map((source, index) => h('button', {
+                  key: `${source.blockId}:${source.role || ''}:${index}`,
+                  type: 'button',
+                  className: `rlw-tree-source${source.stale ? ' is-stale' : ''}`,
+                  onClick: () => openChapterAtBlock(source.chapterId, source.blockId),
+                  title: '回到原文这一块',
+                },
+                  h('span', { className: 'rlw-tree-source-meta' }, `${source.chapterId}${source.sectionId ? ` · ${treeSectionTitle(source.chapterId, source.sectionId)}` : ''}${source.role ? ` · ${TREE_ROLE_LABELS[source.role] || source.role}` : ''}${source.stale ? ' · 出处已更新' : ''}${source.page ? ` · p.${source.page}` : ''}`),
+                  h('span', { className: 'rlw-tree-source-quote' }, source.highlight || source.quote || source.loc || source.blockId),
+                )))
+              : h('p', { className: 'rlw-tree-muted' }, '还没有来源块。'),
+          ),
+          isConcept ? h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '关系 ', h('em', null, String(relatedEdges.length))),
+            Object.keys(grouped).length
+              ? Object.entries(grouped).map(([type, edges]) => h('div', { key: type, className: 'rlw-tree-edge-group' },
+                  h('span', { className: 'rlw-tree-edge-type' }, TREE_TYPE_LABELS[type] || type),
+                  edges.map((edge) => {
+                    const otherId = edge.from === node.id ? edge.to : edge.from
+                    return h('button', { key: edge.key, type: 'button', className: `rlw-tree-relation${weakKeySet.has(`edge:${edge.key}`) ? ' is-weak' : ''}`, onClick: () => selectTreeEdge(edge) },
+                      h('b', null, `${edge.from === node.id ? '→' : '←'} ${treeNodeTitle(otherId)}`),
+                      h('span', null, edge.claim),
+                    )
+                  }),
+                ))
+              : h('p', { className: 'rlw-tree-muted' }, '还没有关系。'),
+          ) : null,
+          notes.length ? h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '相关边注 ', h('em', null, String(notes.length))),
+            notes.map((note) => h('p', { key: note.id, className: 'rlw-tree-note' }, note.body)),
+          ) : null,
+          nodeQuestions.length ? h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '复习题 ', h('em', null, String(nodeQuestions.length))),
+            nodeQuestions.map((question) => h('div', { key: question.id, className: 'rlw-tree-question' },
+              h('span', { className: `rlw-tree-qstatus is-${question.status}` }, question.status === 'active' ? '已生效' : question.status === 'pending' ? '待确认' : '已作废'),
+              h('p', null, question.question),
+            )),
+          ) : null,
+          isConcept ? h('div', { className: 'rlw-tree-card-foot' },
+            h('button', {
+              type: 'button',
+              className: 'rlw-tree-btn',
+              onClick: () => practiceTreeTarget(
+                'concept',
+                node.id,
+                activeQuestion?.question || `不看笔记，用自己的话解释「${node.title}」，并说出它和至少一个相邻概念的关系。`,
+                activeQuestion?.expectedPoints || [node.definition || node.title, '和一个相邻概念的关系'],
+                sources[0]?.blockId,
+                node.title,
+              ),
+            }, '用这个概念考我'),
+          ) : null,
+        )
+      }
+
+      function renderTreeEdgeInspector(edge) {
+        const fromNode = treeNodeById.get(edge.from)
+        const toNode = treeNodeById.get(edge.to)
+        const weak = weakKeySet.has(`edge:${edge.key}`)
+        const evidence = edge.evidence || []
+        const edgeQuestions = treeQuestionsAll.filter((question) => question.status !== 'dropped'
+          && question.target?.kind === 'edge' && treeTargetKey(question.target) === edge.key)
+        const activeQuestion = edgeQuestions.find((question) => question.status === 'active')
+        const fromTitle = fromNode?.title || edge.from
+        const toTitle = toNode?.title || edge.to
+        return h('div', { className: 'rlw-tree-card' },
+          h('div', { className: 'rlw-tree-card-top' },
+            h('span', { className: 'rlw-tree-kind' }, `关系 · ${TREE_TYPE_LABELS[edge.type] || edge.type}`, edge.status === 'proposed' ? ' · 待确认' : '', weak ? ' · 薄弱' : ''),
+            h('button', { type: 'button', className: 'rlw-tree-iconclose', onClick: () => setTreeSelection(''), title: '取消选中', 'aria-label': '取消选中' }, h(Icon, { name: 'close', size: 14 })),
+          ),
+          h('h2', null, edge.claim),
+          h('div', { className: 'rlw-tree-endpoints' },
+            h('button', { type: 'button', className: `rlw-tree-endpoint${fromNode?.status === 'proposed' ? ' is-proposed' : ''}`, onClick: () => fromNode && selectTreeNode(fromNode.id) }, fromTitle),
+            h('span', { 'aria-hidden': true }, '→'),
+            h('button', { type: 'button', className: `rlw-tree-endpoint${toNode?.status === 'proposed' ? ' is-proposed' : ''}`, onClick: () => toNode && selectTreeNode(toNode.id) }, toTitle),
+          ),
+          edge.status === 'proposed' ? h('div', { className: 'rlw-tree-proposal' },
+            h('p', { className: 'rlw-tree-muted' }, '确认这条关系时，会一并确认它还没确认的新端点。'),
+            h('div', { className: 'rlw-tree-inline-actions' },
+              h('button', { type: 'button', className: 'rlw-tree-btn primary', onClick: () => confirmTreeTarget({ kind: 'edge', id: edge.key }) }, '确认'),
+              h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => rejectTreeTarget({ kind: 'edge', id: edge.key }) }, '拒绝'),
+            ),
+          ) : h('div', { className: 'rlw-tree-inline-actions' },
+            h('button', { type: 'button', className: 'rlw-tree-btn subtle-danger', onClick: () => rejectTreeTarget({ kind: 'edge', id: edge.key }) }, '移除这条关系'),
+          ),
+          h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '证据 ', h('em', null, String(evidence.length))),
+            evidence.length
+              ? h('div', { className: 'rlw-tree-sources' }, evidence.map((item, index) => h('button', {
+                  key: `${item.blockId}:${index}`,
+                  type: 'button',
+                  className: `rlw-tree-source${item.stale ? ' is-stale' : ''}`,
+                  onClick: () => openChapterAtBlock(item.chapterId, item.blockId),
+                },
+                  h('span', { className: 'rlw-tree-source-meta' }, `${item.chapterId} · ${item.blockId}${item.stale ? ' · 出处已更新' : ''}`),
+                  h('span', { className: 'rlw-tree-source-quote' }, item.quote || item.blockId),
+                )))
+              : h('p', { className: 'rlw-tree-muted' }, '这条关系还没有证据。'),
+          ),
+          edgeQuestions.length ? h('section', { className: 'rlw-tree-card-section' },
+            h('h3', null, '复习题 ', h('em', null, String(edgeQuestions.length))),
+            edgeQuestions.map((question) => h('div', { key: question.id, className: 'rlw-tree-question' },
+              h('span', { className: `rlw-tree-qstatus is-${question.status}` }, question.status === 'active' ? '已生效' : question.status === 'pending' ? '待确认' : '已作废'),
+              h('p', null, question.question),
+            )),
+          ) : null,
+          h('div', { className: 'rlw-tree-card-foot' },
+            h('button', {
+              type: 'button',
+              className: 'rlw-tree-btn',
+              onClick: () => practiceTreeTarget(
+                'edge',
+                edge.key,
+                activeQuestion?.question || `为什么「${fromTitle}」和「${toTitle}」之间是「${edge.claim}」？`,
+                activeQuestion?.expectedPoints || [edge.claim, '能指回原文证据'],
+                evidence[0]?.blockId,
+                '这条关系',
+              ),
+            }, '用这条关系考我'),
+          ),
+        )
+      }
+
+      React.useEffect(() => {
+        if (!treeBusy) return
+        let stopped = false
+        const tick = async () => {
+          try {
+            const data = await api('/tree/state')
+            if (stopped) return
+            setTreeState(data)
+            const stillBusy = Object.values(data.jobs || {}).some((job) => job.running || job.pendingThrough)
+            if (!stillBusy) {
+              const full = await api('/tree')
+              if (!stopped) setTree(full)
+            }
+          } catch { /* 轮询失败不打扰阅读 */ }
+        }
+        const timer = setInterval(tick, 2000)
+        return () => { stopped = true; clearInterval(timer) }
+      }, [treeBusy])
+
+      React.useEffect(() => {
+        if (!treeState || mode !== 'reader' || !chapterId) return
+        if (treeReportRef.current.chapterId !== chapterId) return
+        const state = (treeState.chapters || []).find((item) => item.id === chapterId)
+        const summary = state?.lastSummary
+        if (!summary?.batchId || treeSeenBatchRef.current === summary.batchId) return
+        treeSeenBatchRef.current = summary.batchId
+        const concepts = Number(summary.newConcepts) || 0
+        const edges = Number(summary.newEdges) || 0
+        const sources = Number(summary.newSources) || 0
+        if (!concepts && !edges && !sources) {
+          setIngestResult('')
+          return
+        }
+        const parts = [
+          concepts ? `+${concepts} 个概念` : null,
+          edges ? `+${edges} 条关系` : null,
+          (!concepts && !edges && sources) ? `+${sources} 处来源` : null,
+        ].filter(Boolean)
+        setIngestResult(`知识树：本节 ${parts.join('、')}`)
+      }, [treeState, mode, chapterId])
+
+      React.useEffect(() => {
+        if (!pendingBlockTarget || mode !== 'reader' || !chapter) return
+        if (pendingBlockTarget.chapterId !== chapter.id) return
+        const root = articleRef.current
+        const scroller = root?.closest('.rlw-main')
+        if (!root || !scroller) return
+        const block = [...root.querySelectorAll('[data-block-id]')].find((node) => node.getAttribute('data-block-id') === pendingBlockTarget.blockId)
+        if (!block) {
+          setPendingBlockTarget(null)
+          return
+        }
+        const top = scroller.scrollTop + block.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 120
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+        scroller.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' })
+        block.classList.remove('is-tree-target')
+        void block.offsetWidth
+        block.classList.add('is-tree-target')
+        const timer = setTimeout(() => block.classList.remove('is-tree-target'), 2200)
+        setPendingBlockTarget(null)
+        return () => clearTimeout(timer)
+      }, [pendingBlockTarget, mode, chapter?.id, htmlNonce])
 
       return h('div', {
         ref: rootRef,
-        className: `rlw${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}`,
+        className: `rlw${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}${mode === 'reader' ? ' rlw-d-reader' : ''}${mode === 'tree' ? ' rlw-tree-mode' : ''}${mode === 'reader' && readerCompact ? ' rlw-d-compact' : ''}${mode === 'reader' && readerTight ? ' rlw-d-tight' : ''}${mode === 'reader' && readerSmall ? ' rlw-d-small' : ''}`,
       },
         styleTag(),
         h('header', { className: 'rlw-head' },
@@ -2350,14 +5136,13 @@ window.__ModuleLoader__.load({
             onClick: () => { setMode('home'); setMapOpen(false) },
             title: '回到总览',
           },
-            h('span', { className: 'rlw-logo' }, h(Icon, { name: 'maze', size: 20 })),
-            h('span', { className: 'rlw-brand-text' }, h('b', null, 'RL 学习工作台'), h('small', null, 'LLM 强化学习 · 深空远征舱')),
+            h('span', { className: 'rlw-logo' }, h(Icon, { name: mode === 'reader' ? 'book' : 'maze', size: 20 })),
+            h('span', { className: 'rlw-brand-text' }, h('b', null, 'RL 学习工作台'), h('small', null, mode === 'reader' ? 'STUDY ZINE / NO.01' : 'LLM 强化学习 · 深空远征舱')),
           ),
           h('nav', { className: 'rlw-tabs', 'aria-label': '工作台视图' },
             h('button', { type: 'button', className: `rlw-tab ${mode === 'home' ? 'on' : ''}`, onClick: () => { setMode('home'); setMapOpen(false) }, 'aria-label': '总览', title: '总览', 'aria-current': mode === 'home' ? 'page' : undefined }, h(Icon, { name: 'home', size: 16 }), h('span', null, '总览')),
             h('button', { type: 'button', className: `rlw-tab ${mode === 'reader' ? 'on' : ''}`, onClick: () => { setMode('reader'); setMapOpen(false) }, 'aria-label': '阅读', title: '阅读', 'aria-current': mode === 'reader' ? 'page' : undefined }, h(Icon, { name: 'reader', size: 16 }), h('span', null, '阅读')),
             h('button', { type: 'button', className: `rlw-tab ${mode === 'tree' ? 'on' : ''}`, onClick: () => { setMode('tree'); setMapOpen(false) }, 'aria-label': '知识树', title: '知识树', 'aria-current': mode === 'tree' ? 'page' : undefined }, h(Icon, { name: 'tree', size: 16 }), h('span', null, '知识树')),
-            h('button', { type: 'button', className: `rlw-tab ${mode === 'wiki' ? 'on' : ''}`, onClick: () => { setMode('wiki'); setMapOpen(false) }, 'aria-label': 'Wiki', title: 'Wiki', 'aria-current': mode === 'wiki' ? 'page' : undefined }, h(Icon, { name: 'wiki', size: 16 }), h('span', null, 'Wiki')),
           ),
           h('div', { className: 'rlw-spacer' }),
           h('div', { className: 'rlw-head-right' },
@@ -2368,7 +5153,7 @@ window.__ModuleLoader__.load({
               title: mapOpen ? '收起路线图' : '打开路线图',
               'aria-label': mapOpen ? '收起路线图' : '打开路线图',
               'aria-expanded': mapOpen,
-            }, h(Icon, { name: 'map', size: 20 })),
+            }, h(Icon, { name: 'map', size: 20 }), h('span', { className: 'rlw-map-toggle-label' }, '路线图')),
             mapCompact ? h('span', { className: 'rlw-coin-chip', title: `已点亮 ${coinsLit}/${totalCoins} 枚金币` },
               h(CoinIcon, { lit: true, size: 18 }),
               h('b', null, coinsLit),
@@ -2409,7 +5194,7 @@ window.__ModuleLoader__.load({
             chapters,
             chapterId,
             chapterCoins,
-            pagesByChapter,
+            treeByChapter,
             coinsLit,
             totalCoins,
             readCount,
@@ -2443,7 +5228,7 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'rlw-hero-copy' },
                       h('div', { className: 'rlw-eyebrow' }, 'LLM RL · 深空远征舱'),
                       h('h1', null, '把强化学习，', h('br'), h('span', { className: 'rlw-hero-em' }, '读成自己的地图。')),
-                      h('p', { className: 'rlw-hero-lede' }, '一边读，一边把问题写在页边，把概念收进 Wiki；再让小梯陪你回头看一眼。'),
+                      h('p', { className: 'rlw-hero-lede' }, '一边读，一边把问题写在页边，让概念和论文在知识树里连起来；再让小梯陪你回头看一眼。'),
                       h('div', { className: 'rlw-hero-actions' },
                         h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('tree') }, h(Icon, { name: 'tree', size: 15 }), '逛逛知识树'),
                       ),
@@ -2502,25 +5287,31 @@ window.__ModuleLoader__.load({
                             h('strong', { className: 'rlw-pouch-card-body' }, '还没有便签。读的时候顺手留一句，它就长在这里。'),
                             h('span', { className: 'rlw-pouch-card-meta' }, '去留第一句 →'),
                           ),
-                      latestPage
+                      latestConcept
                         ? h('button', {
                             type: 'button',
                             className: 'rlw-pouch-card',
-                            title: '打开这一页 Wiki',
-                            onClick: () => openWikiPage(latestPage.slug),
+                            title: '在知识树里查看这个概念',
+                            onClick: () => {
+                              setTreeFocus(latestConcept.id)
+                              setTreeSelection(`node:${latestConcept.id}`)
+                              setMode('tree')
+                              setMapOpen(false)
+                            },
                           },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'wiki', size: 14 }), 'Wiki 里的一页'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, latestPage.title || latestPage.slug),
-                            h('span', { className: 'rlw-pouch-card-meta' }, latestPage.summary || '还没有摘要。'),
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'tree', size: 14 }), '知识树里的新概念'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, latestConcept.title),
+                            h('span', { className: 'rlw-pouch-card-meta' }, latestConcept.definition || '待确认'),
                           )
                         : h('button', {
                             type: 'button',
                             className: 'rlw-pouch-card is-empty',
-                            onClick: () => setMode('wiki'),
+                            onClick: continueReading,
+                            disabled: chapters.length === 0,
                           },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'wiki', size: 14 }), 'Wiki 里的一页'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, 'Wiki 还空着。读完一章，点「整理本章」，它就有第一页。'),
-                            h('span', { className: 'rlw-pouch-card-meta' }, '去 Wiki →'),
+                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'tree', size: 14 }), '知识树里的新概念'),
+                            h('strong', { className: 'rlw-pouch-card-body' }, '知识树还空着。读完一节，概念会自己长出来。'),
+                            h('span', { className: 'rlw-pouch-card-meta' }, '去读一节 →'),
                           ),
                     ),
                   ),
@@ -2552,253 +5343,402 @@ window.__ModuleLoader__.load({
                         }),
                       ),
                   ),
-                  pageCount > 0 ? h('section', { className: 'rlw-section' },
+                  h('section', { className: 'rlw-section' },
                     h('div', { className: 'rlw-section-head' },
-                      h('div', null, h('h2', null, 'Wiki 页面'), h('p', null, '把一章读过的内容，整理成以后能查的概念页。')),
-                      h('button', { type: 'button', className: 'rlw-link', onClick: () => setMode('wiki') }, '打开 Wiki', h(Icon, { name: 'arrow', size: 13 })),
+                      h('div', null, h('h2', null, '知识树正在长'), h('p', null, '从读过的章节里长出来的概念、论文和它们之间的关系。')),
+                      h('button', { type: 'button', className: 'rlw-link', onClick: () => setMode('tree') }, '打开知识树', h(Icon, { name: 'arrow', size: 13 })),
                     ),
-                    h('div', { className: 'rlw-wiki-grid' },
-                      pages.slice(0, 4).map((item) => h('button', {
-                        key: item.slug,
-                        type: 'button',
-                        className: 'rlw-wiki-card',
-                        onClick: () => openWikiPage(item.slug),
-                      },
-                        h('span', { className: 'rlw-wiki-card-type' }, item.type === 'chapter' ? '章节' : '概念'),
-                        h('strong', null, item.title || item.slug),
-                        h('span', { className: 'rlw-wiki-card-sum' }, item.summary || '还没有摘要。'),
-                        h('small', null, `${item.sources || 0} 处来源`),
+                    (activeTreeNodes.length > 0)
+                      ? h('div', { className: 'rlw-wiki-grid' },
+                        activeTreeNodes
+                          .slice()
+                          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+                          .slice(0, 4)
+                          .map((node) => h('button', {
+                            key: node.id,
+                            type: 'button',
+                            className: `rlw-wiki-card${node.status === 'proposed' ? ' is-proposed' : ''}${node.status === 'proposed' && !treeShowProposed ? ' is-hidden' : ''}`,
+                            onClick: () => {
+                              setTreeFocus(node.id)
+                              setTreeSelection(`node:${node.id}`)
+                              setMode('tree')
+                              setMapOpen(false)
+                            },
+                          },
+                            h('span', { className: 'rlw-wiki-card-type' }, node.type === 'paper' ? '论文' : '概念', node.status === 'proposed' ? ' · 待确认' : ''),
+                            h('strong', null, node.title),
+                            h('span', { className: 'rlw-wiki-card-sum' }, node.type === 'paper' ? [node.authors && node.authors[0], node.year].filter(Boolean).join(' · ') : (node.definition || '')),
+                            h('small', null, `${(node.sources || []).length} 处来源${weakKeySet.has(`${node.type}:${node.id}`) ? ' · 薄弱' : ''}`),
+                          )),
+                      )
+                      : h('div', { className: 'rlw-empty-paper' }, '知识树还空着。读完一节，概念会自己长出来；也可以点「整理本章」手动补一次。'),
+                  ),
+                ),
+              ),
+            ),
+
+            h('div', { className: 'rlw-view rlw-tree-view', style: { display: mode === 'tree' ? 'flex' : 'none' } },
+              h('main', { className: 'rlw-main rlw-tree-main' },
+                h('section', { className: 'rlw-tree-hero' },
+                  h('div', { className: 'rlw-tree-hero-copy' },
+                    h('span', { className: 'rlw-tree-kicker' }, 'KNOWLEDGE TREE · 知识树'),
+                    h('h1', null, '读出来的概念网络'),
+                    h('p', { className: 'rlw-tree-lede' }, '节点是概念和论文，边是它们之间的关系；每一条都能点回正文。树只从读过的地方长出来。'),
+                    h('div', { className: 'rlw-tree-stats' },
+                      [['概念', treeStats.concepts], ['论文', treeStats.papers], ['关系', treeStats.edges], ['待确认', treeStats.pending]].map(([label, value]) => (
+                        h('span', { key: label, className: `rlw-tree-stat${label === '待确认' && value ? ' is-hot' : ''}` }, h('b', null, String(value || 0)), h('small', null, label))
                       )),
                     ),
-                  ) : null,
-                ),
-              ),
-            ),
-
-            h('div', { className: 'rlw-view', style: { display: mode === 'tree' ? 'flex' : 'none' } },
-              h('main', { className: 'rlw-main rlw-tree-wrap' },
-                h('section', { className: 'rlw-page-head' },
-                  h('div', { className: 'rlw-eyebrow' }, '知识地图'),
-                  h('h1', null, '你的知识树'),
-                  h('p', null, '每个章节长出它整理出的概念页；点概念进 Wiki，点章节回阅读。'),
-                ),
-                !tree
-                  ? h('p', { className: 'rlw-meta' }, '加载中…')
-                  : h('div', { className: 'rlw-tree' },
-                    h('div', { className: 'rlw-tree-root' },
-                      h('span', { className: 'rlw-tree-root-icon' }, h(Icon, { name: 'tree', size: 20 })),
-                      h('div', null, h('b', null, tree.root), h('span', null, `${tree.nodes.length - 1} 个节点`)),
+                  ),
+                  h('div', { className: 'rlw-tree-hero-side' },
+                    h('div', { className: 'rlw-tree-progress-card' },
+                      h('span', { className: 'rlw-tree-kicker' }, '整理进度'),
+                      h('b', null, `${treeChapterStates.filter((item) => item.throughBlockId).length} / ${chapters.length} 章`),
+                      h('p', null, treeChapterStates.some((item) => item.throughBlockId) ? '已整理的章节会在下方列出水位。' : '还没有整理过；读完一节就会开始。'),
                     ),
-                    h('div', { className: 'rlw-tree-branches' },
-                      tree.nodes.filter((node) => node.kind === 'chapter').map((item) => {
-                        const branchPages = tree.nodes.filter((node) => node.kind === 'page' && node.chapters && node.chapters.includes(item.chapterId))
-                        return h('div', { className: 'rlw-tree-branch', key: item.id },
-                          h('button', {
+                    h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => { setMode('reader'); setMapOpen(false) } }, '回阅读 ', h(Icon, { name: 'arrow', size: 13 })),
+                  ),
+                ),
+                (pendingTreeNodes.length + pendingTreeEdges.length) > 0 ? h('section', { className: 'rlw-tree-pending' },
+                  h('div', { className: 'rlw-tree-section-head' },
+                    h('div', null,
+                      h('span', { className: 'rlw-tree-kicker' }, 'TO CONFIRM'),
+                      h('h2', null, `待确认 ${pendingTreeNodes.length + pendingTreeEdges.length}`),
+                      h('p', null, '虚线的是 AI 的提议。确认后变成实线；相关问题才会进入复习队列。'),
+                    ),
+                    h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => setTreePendingOpen((open) => !open) }, treePendingOpen ? '收起' : '展开'),
+                  ),
+                  treePendingOpen ? h('div', { className: 'rlw-tree-pending-list' },
+                    treePendingBatches.map((batch) => h('div', { key: batch.batchId, className: 'rlw-tree-batch' },
+                      h('div', { className: 'rlw-tree-batch-head' },
+                        h('div', null,
+                          h('b', null, batch.title),
+                          h('span', null, batch.summary),
+                        ),
+                        h('div', { className: 'rlw-tree-inline-actions' },
+                          h('button', { type: 'button', className: 'rlw-tree-btn primary', onClick: () => confirmTreeTarget({ kind: 'batch', batchId: batch.batchId }) }, '整批确认'),
+                          h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => rejectTreeTarget({ kind: 'batch', batchId: batch.batchId }) }, '整批拒绝'),
+                        ),
+                      ),
+                      h('div', { className: 'rlw-tree-batch-items' },
+                        [
+                          ...batch.nodes.map((node) => h('button', {
+                            key: `batch-node:${node.id}`,
                             type: 'button',
-                            className: 'rlw-tree-chapter',
-                            onClick: () => pickChapter(item.chapterId),
+                            className: 'rlw-tree-batch-item',
+                            onClick: () => selectTreeNode(node.id),
                           },
-                            h('span', { className: 'rlw-tree-ch-num' }, item.chapterId.replace('ch', 'CH ')),
-                            h('span', { className: 'rlw-tree-ch-title' }, item.title),
-                            h('span', { className: 'rlw-tree-ch-meta' }, `${item.read ? '已读' : '未读'} · ${item.notes} 边注${item.edited ? ' · 已编辑' : ''}`),
-                            h(Icon, { name: 'chevron', size: 16 }),
-                          ),
-                          h('div', { className: 'rlw-tree-pages' },
-                            branchPages.length === 0
-                              ? h('span', { className: 'rlw-tree-empty' }, '还没有整理出的概念页')
-                              : branchPages.map((page) => h('button', {
-                                  key: page.id,
-                                  type: 'button',
-                                  className: 'rlw-tree-page',
-                                  onClick: () => openWikiPage(page.slug),
-                                },
-                                  h('b', null, page.title),
-                                  h('span', null, page.summary || ''),
-                                  h('em', null, `${page.sources || 0} 来源`),
-                                )),
-                          ),
-                        )
-                      }),
-                      (() => {
-                        const unassigned = tree.nodes.filter((node) => node.kind === 'page' && (!node.chapters || node.chapters.length === 0))
-                        if (!unassigned.length) return null
-                        return h('div', { className: 'rlw-tree-branch' },
-                          h('div', { className: 'rlw-tree-unassigned' }, '未归类'),
-                          h('div', { className: 'rlw-tree-pages' }, unassigned.map((page) => h('button', {
-                            key: page.id,
+                            h('span', { className: 'rlw-tree-kind' }, node.type === 'paper' ? '论文' : '概念'),
+                            h('b', null, node.title),
+                            h('small', null, node.type === 'paper' ? [node.year, node.venue].filter(Boolean).join(' · ') : (node.definition || '')),
+                          )),
+                          ...batch.edges.map((edge) => h('button', {
+                            key: `batch-edge:${edge.key}`,
                             type: 'button',
-                            className: 'rlw-tree-page',
-                            onClick: () => openWikiPage(page.slug),
-                          }, h('b', null, page.title), h('em', null, `${page.sources || 0} 来源`)))),
-                        )
-                      })(),
-                    ),
-                  ),
-              ),
-            ),
-
-            h('div', { className: 'rlw-view rlw-wiki-view', style: { display: mode === 'wiki' ? 'flex' : 'none' } },
-              h('aside', { className: 'rlw-list' },
-                h('div', { className: 'rlw-list-head' },
-                  h('div', null,
-                    h('span', { className: 'rlw-list-kicker' }, 'PAGES'),
-                    h('strong', null, 'Wiki 页面'),
-                  ),
-                  h('button', { type: 'button', className: 'rlw-link', onClick: () => setCreating(!creating) }, creating ? '取消' : '＋ 新建'),
-                ),
-                h('input', {
-                  className: 'rlw-search',
-                  value: pageQuery,
-                  onChange: (e) => setPageQuery(e.target.value),
-                  placeholder: '搜标题 / 摘要 / slug',
-                  'aria-label': '搜索 Wiki 页面',
-                }),
-                creating ? h('div', { className: 'rlw-create' },
-                  h('input', { value: newSlug, onChange: (e) => setNewSlug(e.target.value), placeholder: 'slug，如 policy-gradient', 'aria-label': '页面 slug' }),
-                  h('input', { value: newTitle, onChange: (e) => setNewTitle(e.target.value), placeholder: '标题，如 策略梯度', 'aria-label': '页面标题' }),
-                  h('button', { type: 'button', className: 'rlw-btn primary', onClick: createPage }, '创建'),
-                ) : null,
-                h('div', { className: 'rlw-list-scroll' },
-                  filteredPages.length === 0 ? h('div', { className: 'rlw-empty-mini' }, pages.length ? '没有匹配的页面。' : '还没有 Wiki 页。点「＋ 新建」，或先读一章。') : null,
-                  filteredPages.map((item) => h('button', {
-                    key: item.slug,
-                    type: 'button',
-                    className: `rlw-item ${item.slug === slug ? 'on' : ''}`,
-                    onClick: () => setSlug(item.slug),
-                  },
-                    h('span', { className: 'rlw-item-title' }, item.title || item.slug),
-                    h('span', { className: 'rlw-item-sum' }, item.summary || ''),
-                    h('span', { className: 'rlw-item-meta' }, item.type === 'chapter' ? '章节' : '概念', ' · ', `${item.sources} 来源`),
-                  )),
-                ),
-                h('div', { className: 'rlw-list-foot' },
-                  h('button', { type: 'button', className: 'rlw-link', onClick: runLint }, '检查一下'),
-                ),
-              ),
-              h('main', { className: 'rlw-main' },
-                lint ? h('div', { className: 'rlw-lint' },
-                  h('b', null, `检查结果：${lint.issues.length} 个问题`),
-                  lint.issues.length ? h('ul', null, lint.issues.map((issue, index) => h('li', { key: index }, `${issue.page}：${issue.message}`))) : h('p', null, '没有发现问题。'),
-                  h('button', { type: 'button', className: 'rlw-link', onClick: () => setLint(null) }, '收起'),
-                ) : null,
-                !page ? h('div', { className: 'rlw-empty' },
-                  h('span', { className: 'rlw-empty-icon' }, h(Icon, { name: 'wiki', size: 26 })),
-                  h('h2', null, pages.length ? '选一页开始' : 'Wiki 还是空的'),
-                  h('p', null, pages.length ? '左侧是已经整理出来的页面。' : '先读一章，再把这一章整理成 Wiki；V1 也可以直接新建一页。'),
-                  h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setCreating(true) }, '新建第一页'),
-                ) : h('article', { className: 'rlw-article' },
-                  h('div', { className: 'rlw-doc-head' },
-                    h('div', { className: 'rlw-eyebrow' }, page.type === 'chapter' ? 'SECTOR · WIKI' : 'CONCEPT · WIKI'),
-                    h('h1', null, page.title || page.slug),
-                    h('div', { className: 'rlw-doc-meta' }, `${page.sources} 处来源 · ${page.slug}.md`),
-                    h('div', { className: 'rlw-actions' },
-                      editing
-                        ? h(React.Fragment, null,
-                            h('button', { type: 'button', className: 'rlw-btn primary', onClick: save, disabled: loading }, '保存'),
-                            h('button', { type: 'button', className: 'rlw-btn', onClick: () => { setEditing(false); setDraft(page.content) } }, '取消'),
-                          )
-                        : h(React.Fragment, null,
-                            h('button', { type: 'button', className: 'rlw-btn', onClick: () => setEditing(true) }, h(Icon, { name: 'pencil', size: 15 }), '编辑本页'),
-                            h('button', { type: 'button', className: 'rlw-btn', onClick: undo }, '撤销上一版'),
-                            h('button', { type: 'button', className: 'rlw-btn', onClick: () => setAddingReview(!addingReview) }, addingReview ? '取消回顾卡' : '＋ 回顾卡'),
-                            h('button', { type: 'button', className: 'rlw-btn subtle-danger', onClick: deletePage }, h(Icon, { name: 'trash', size: 15 }), '删除'),
-                          ),
-                    ),
-                  ),
-                  addingReview ? h('div', { className: 'rlw-note-composer' },
-                    h('div', { className: 'rlw-note-composer-head' },
-                      h('b', null, '手动加一张回顾卡'),
-                      h('span', null, 'V1；章末 ingest 后续替代'),
-                    ),
-                    h('input', { value: rvQuestion, onChange: (e) => setRvQuestion(e.target.value), placeholder: '问题，如：不看笔记，解释为什么……' }),
-                    h('input', { value: rvPoints, onChange: (e) => setRvPoints(e.target.value), placeholder: '期望要点，用逗号分隔（至少 2 个）' }),
-                    h('input', { value: rvSources, onChange: (e) => setRvSources(e.target.value), placeholder: '来源 block_id，用逗号分隔，如 ch01.3.2.p2' }),
-                    h('input', { value: rvReason, onChange: (e) => setRvReason(e.target.value), placeholder: '为什么问这个（可选）' }),
-                    h('button', { type: 'button', className: 'rlw-btn primary', onClick: addReview, disabled: loading }, '保存回顾卡'),
+                            className: 'rlw-tree-batch-item',
+                            onClick: () => selectTreeEdge(edge),
+                          },
+                            h('span', { className: 'rlw-tree-kind' }, TREE_TYPE_LABELS[edge.type] || edge.type),
+                            h('b', null, edge.claim),
+                            h('small', null, `${treeNodeTitle(edge.from)} → ${treeNodeTitle(edge.to)}`),
+                          )),
+                        ],
+                      ),
+                    )),
                   ) : null,
-                  editing
-                    ? h('textarea', {
-                        className: 'rlw-editor',
-                        value: draft,
-                        onChange: (e) => setDraft(e.target.value),
-                        spellCheck: false,
-                      })
-                    : h('div', { className: 'rlw-md' }, renderMarkdown(page.content)),
+                ) : null,
+                h('section', { className: 'rlw-tree-chapters' },
+                  h('div', { className: 'rlw-tree-section-head' },
+                    h('div', null,
+                      h('h2', null, '章节整理'),
+                      h('p', null, '读完一节会自动整理；旧章节、原稿更新后的章节和失败的一节都可以在这里补。'),
+                    ),
+                    h('button', { type: 'button', className: 'rlw-tree-btn', onClick: refreshTree }, '刷新'),
+                  ),
+                  h('div', { className: 'rlw-tree-chapter-list' },
+                    chapters.map((item, index) => {
+                      const state = treeChapterStates.find((entry) => entry.id === item.id) || { id: item.id, hasBlocks: false, throughBlockId: null, covered: false, needsReorg: false, lastError: null }
+                      const running = Boolean(state.running || (treeState && treeState.jobs && treeState.jobs[item.id] && treeState.jobs[item.id].running))
+                      const status = running ? '整理中…' : state.lastError ? '还没整理好' : state.needsReorg ? '原稿已更新 · 可重新整理' : state.covered ? '已整理到章末' : state.throughBlockId ? `已整理到 ${state.throughBlockId}` : item.read ? '已读 · 还没整理' : '还没整理'
+                      const actionLabel = running ? '整理中…' : state.needsReorg ? '重新整理' : state.covered ? '重新整理' : state.throughBlockId ? '继续整理' : item.read ? '整理已读' : '整理本章'
+                      const force = Boolean(state.covered || state.needsReorg)
+                      return h('div', { key: item.id, className: `rlw-tree-chapter-row${state.lastError ? ' is-error' : ''}` },
+                        h('span', { className: 'rlw-tree-chapter-no' }, `CH ${String(index + 1).padStart(2, '0')}`),
+                        h('div', { className: 'rlw-tree-chapter-copy' },
+                          h('b', null, chapterShortTitle(item.title)),
+                          h('span', null, status),
+                        ),
+                        h('button', {
+                          type: 'button',
+                          className: 'rlw-tree-btn',
+                          disabled: running || !state.hasBlocks || !item.lastBlockId,
+                          onClick: () => organizeChapter(item.id, force),
+                        }, actionLabel),
+                      )
+                    }),
+                  ),
+                ),
+                h('section', { className: 'rlw-tree-toolbar', 'aria-label': '筛选知识树' },
+                  h('label', { className: 'rlw-tree-field' },
+                    h('span', null, '章节'),
+                    h('select', { value: treeFilterChapter, onChange: (event) => setTreeFilterChapter(event.target.value) },
+                      h('option', { value: '' }, '全部章节'),
+                      chapters.map((item, index) => h('option', { key: item.id, value: item.id }, `第 ${index + 1} 章`)),
+                    ),
+                  ),
+                  h('label', { className: 'rlw-tree-field' },
+                    h('span', null, '关系'),
+                    h('select', { value: treeFilterType, onChange: (event) => setTreeFilterType(event.target.value) },
+                      h('option', { value: '' }, '全部关系'),
+                      Object.entries(TREE_TYPE_LABELS).map(([type, label]) => h('option', { key: type, value: type }, label)),
+                    ),
+                  ),
+                  h('label', { className: 'rlw-tree-check' }, h('input', { type: 'checkbox', checked: treeShowPapers, onChange: (event) => setTreeShowPapers(event.target.checked) }), '显示论文'),
+                  h('label', { className: 'rlw-tree-check' }, h('input', { type: 'checkbox', checked: treeShowProposed, onChange: (event) => setTreeShowProposed(event.target.checked) }), '显示待确认'),
+                  h('label', { className: 'rlw-tree-check' }, h('input', { type: 'checkbox', checked: treeWeakOnly, onChange: (event) => setTreeWeakOnly(event.target.checked) }), '只看薄弱'),
+                  h('span', { className: 'rlw-tree-toolbar-spacer' }),
+                  h('button', {
+                    type: 'button',
+                    className: 'rlw-tree-btn',
+                    onClick: () => { setTreeFilterChapter(''); setTreeFilterType(''); setTreeShowPapers(true); setTreeShowProposed(true); setTreeWeakOnly(false); setTreeQuery('') },
+                  }, '清空筛选'),
+                ),
+                h('div', { className: 'rlw-tree-layout' },
+                  h('aside', { className: 'rlw-tree-index', 'aria-label': '节点索引' },
+                    h('div', { className: 'rlw-tree-index-head' }, h('span', null, '节点索引'), h('b', null, String(treeIndexNodes.length))),
+                    h('input', {
+                      className: 'rlw-tree-search',
+                      value: treeQuery,
+                      onChange: (event) => setTreeQuery(event.target.value),
+                      placeholder: '搜概念 / 别名 / 定义',
+                      'aria-label': '搜索知识树节点',
+                    }),
+                    h('div', { className: 'rlw-tree-index-list' },
+                      treeIndexNodes.length
+                        ? treeIndexNodes.map((node) => h('button', {
+                            key: node.id,
+                            type: 'button',
+                            className: `rlw-tree-index-item${node.id === selectedTreeNodeId ? ' is-on' : ''}`,
+                            onClick: () => selectTreeNode(node.id),
+                          },
+                            h('span', { className: `rlw-tree-dot is-${node.type}${node.status === 'proposed' ? ' is-proposed' : ''}${weakKeySet.has(`${node.type}:${node.id}`) ? ' is-weak' : ''}` }),
+                            h('span', { className: 'rlw-tree-index-title' }, node.title),
+                            h('small', null, node.type === 'paper' ? '论文' : (node.status === 'proposed' ? '待确认' : '概念')),
+                          ))
+                        : h('p', { className: 'rlw-tree-muted' }, treeGraphNodes.length ? '没有匹配的节点。' : '筛选后没有节点。'),
+                    ),
+                  ),
+                  h('section', { className: 'rlw-tree-graph-panel' },
+                    h('div', { className: 'rlw-tree-graph-head' },
+                      h('div', null,
+                        h('span', { className: 'rlw-tree-kicker' }, 'FOCUS + EXPAND'),
+                        h('h2', null, treeGraphFocusNode ? treeGraphFocusNode.title : '还没有概念'),
+                        h('p', null, treeGraphFocusNode ? `点邻居继续展开 · 当前 ${treeGraph.nodes.length} 个节点 / ${treeGraph.edges.length} 条关系` : '读完一节，概念会从这里长出来。'),
+                      ),
+                      h('div', { className: 'rlw-tree-graph-tools' },
+                        h('select', {
+                          className: 'rlw-tree-focus-select',
+                          value: treeGraphFocusId || '',
+                          onChange: (event) => { if (event.target.value) selectTreeNode(event.target.value) },
+                          'aria-label': '选择焦点节点',
+                        }, treeGraphNodes.map((node) => h('option', { key: node.id, value: node.id }, `${node.type === 'paper' ? '论文' : '概念'} · ${node.title}`))),
+                        h('button', { type: 'button', className: 'rlw-tree-btn', onClick: () => { setTreeFocus(''); setTreeExpanded([]); setTreeSelection('') } }, '重置焦点'),
+                      ),
+                    ),
+                    treeGraph.nodes.length
+                      ? h('div', { className: 'rlw-tree-canvas' },
+                          treeGraph.nodes.length === 1 && treeGraphNodes.length > 1 ? h('div', { className: 'rlw-tree-canvas-hint' },
+                            `还有 ${treeGraphNodes.length - 1} 个节点没有连到这个焦点；用节点索引${treeGraphNodes.length ? ' / 下拉选择' : ''}切换。`,
+                          ) : null,
+                          h('svg', { className: 'rlw-tree-lines', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': true },
+                            treeGraph.edges.map((edge) => {
+                              const a = treeGraph.positions.get(edge.from)
+                              const b = treeGraph.positions.get(edge.to)
+                              if (!a || !b) return null
+                              return h('line', {
+                                key: edge.key,
+                                x1: a.x,
+                                y1: a.y,
+                                x2: b.x,
+                                y2: b.y,
+                                vectorEffect: 'non-scaling-stroke',
+                                className: `rlw-tree-line${edge.status === 'proposed' ? ' is-proposed' : ''}${treeSelection === `edge:${edge.key}` ? ' is-selected' : ''}${weakKeySet.has(`edge:${edge.key}`) ? ' is-weak' : ''}`,
+                              })
+                            }),
+                          ),
+                          treeGraph.edges.map((edge) => {
+                            const a = treeGraph.positions.get(edge.from)
+                            const b = treeGraph.positions.get(edge.to)
+                            if (!a || !b) return null
+                            return h('button', {
+                              key: `label:${edge.key}`,
+                              type: 'button',
+                              className: `rlw-tree-edge-label${treeSelection === `edge:${edge.key}` ? ' is-on' : ''}${edge.status === 'proposed' ? ' is-proposed' : ''}`,
+                              style: { left: `${(a.x + b.x) / 2}%`, top: `${(a.y + b.y) / 2}%` },
+                              onClick: () => selectTreeEdge(edge),
+                              title: edge.claim,
+                              'aria-label': `关系：${edge.claim}`,
+                            }, TREE_TYPE_LABELS[edge.type] || edge.type)
+                          }),
+                          treeGraph.nodes.map((node) => {
+                            const position = treeGraph.positions.get(node.id)
+                            if (!position) return null
+                            const weak = weakKeySet.has(`${node.type}:${node.id}`)
+                            return h('button', {
+                              key: `node:${node.id}`,
+                              type: 'button',
+                              className: `rlw-tree-node is-${node.type}${node.status === 'proposed' ? ' is-proposed' : ''}${node.id === treeGraph.focusId ? ' is-focus' : ''}${node.id === selectedTreeNodeId ? ' is-selected' : ''}${weak ? ' is-weak' : ''}`,
+                              style: { left: `${position.x}%`, top: `${position.y}%` },
+                              onClick: () => selectTreeNode(node.id),
+                              'aria-pressed': node.id === selectedTreeNodeId,
+                              title: node.type === 'paper' ? node.title : (node.definition || node.title),
+                            },
+                              h('span', { className: 'rlw-tree-node-kind' }, node.type === 'paper' ? '论文' : '概念', node.status === 'proposed' ? ' · 待确认' : '', weak ? ' · 薄弱' : ''),
+                              h('b', null, node.title),
+                            )
+                          }),
+                        )
+                      : h('div', { className: 'rlw-tree-graph-empty' },
+                          h('span', { className: 'rlw-tree-empty-mark' }, h(Icon, { name: 'tree', size: 26 })),
+                          h('h3', null, '知识树还是空的'),
+                          h('p', null, '树只从读过的地方长出来：读完一节，或点「整理已读」，概念和论文会带着出处出现在这里。'),
+                          h('button', { type: 'button', className: 'rlw-tree-btn primary', onClick: () => { setMode('reader'); setMapOpen(false) } }, '回阅读'),
+                        ),
+                    treeGraph.nodes.length ? h('div', { className: 'rlw-tree-legend' },
+                      h('span', null, '虚线 = 待确认'),
+                      h('span', null, '红点 = 答不好'),
+                      h('span', null, '点节点选焦点，点邻居继续展开'),
+                    ) : null,
+                  ),
+                  h('aside', { className: 'rlw-tree-inspector', 'aria-label': '检查卡' },
+                    selectedTreeEdge
+                      ? renderTreeEdgeInspector(selectedTreeEdge)
+                      : selectedTreeNode
+                        ? renderTreeNodeInspector(selectedTreeNode)
+                        : h('div', { className: 'rlw-tree-card rlw-tree-card-empty' },
+                            h('span', { className: 'rlw-tree-kicker' }, 'INSPECTOR'),
+                            h('h2', null, '选一个概念或关系'),
+                            h('p', null, '左边点节点看定义、出处和关系；点连线上的类型标签看这条关系的证据。'),
+                          ),
+                  ),
                 ),
               ),
             ),
 
             h('div', { className: 'rlw-view rlw-reader-view', style: { display: mode === 'reader' ? 'flex' : 'none' } },
               h('main', { className: 'rlw-main' },
-                chapter ? h('div', { className: 'rlw-reader-wrap' },
-                  h('article', { className: 'rlw-article rlw-reading', lang: 'zh-CN' },
-                    h('div', { className: 'rlw-doc-head' },
-                      h('button', {
-                        type: 'button',
-                        className: 'rlw-back',
-                        onClick: () => { setMode('home'); setMapOpen(false) },
-                        title: '回到总览',
-                      }, h(Icon, { name: 'arrow', size: 14 }), '总览'),
-                      h('div', { className: 'rlw-doc-topline' },
-                        h('div', { className: 'rlw-eyebrow' }, chapterNo ? `CHAPTER ${chapterNo}` : 'CHAPTER'),
-                        h('span', { className: 'rlw-doc-pill' }, `${sectionCount || currentChapterMeta?.sections ? `${sectionCount || currentChapterMeta.sections} 节 · ` : ''}${chapter.hours || '—'}h`),
+                chapter ? h(React.Fragment, null,
+                  h('header', { className: 'rlw-d-mast', 'aria-label': '章节封面' },
+                    h('div', { className: 'rlw-d-mast-inner' },
+                      h('div', { className: 'rlw-d-no', 'aria-hidden': true }, chapterNo || '--'),
+                      h('div', { className: 'rlw-d-mast-copy' },
+                        h('div', { className: 'rlw-d-kicker' }, chapterNo ? `LLM RL / CHAPTER ${chapterNo}` : 'LLM RL'),
+                        h('h1', null, chapterTitleLines.map((line, index) => h('span', { key: index }, line))),
+                        h('div', { className: 'rlw-d-mast-meta' },
+                          h('span', null, chapterNo ? `第 ${Number(chapterNo)} 章` : '章节'),
+                          h('span', null, `${sectionCount || currentChapterMeta?.sections || 0} 节`),
+                          h('span', null, `${chapter.hours || '—'}h`),
+                          chapter.edited ? h('span', null, '已编辑') : null,
+                          h('span', null, `${chapterNotes.length} 条批注`),
+                        ),
                       ),
-                      h('h1', null, chapterTitle || chapter.title),
-                      h('div', { className: 'rlw-doc-meta' },
-                        h('span', null, `${chapterNotes.length} 条页边批注`),
-                        chapter.edited ? h(React.Fragment, null, h('span', { className: 'rlw-dot' }, '·'), h('span', null, '已编辑')) : null,
+                      h('div', { className: 'rlw-d-mast-side' },
+                        h('div', { className: 'rlw-d-stamp' },
+                          h('small', null, 'READ THIS SHEET'),
+                          h('b', null, 'LLM RL', h('br'), `CH.${chapterNo || '--'}`),
+                          h('i', { 'aria-hidden': true }),
+                        ),
                       ),
-                      h('div', { className: 'rlw-actions' },
+                    ),
+                  ),
+                  h('div', { className: 'rlw-d-ribbon', 'aria-hidden': true },
+                    h('div', { className: 'rlw-d-ribbon-track' },
+                      [0, 1, 2, 3, 4, 5].map((copy) => ribbonSequence.map((text, index) => h('span', { key: `${copy}-${index}` }, text))),
+                    ),
+                  ),
+                  h('div', { className: 'rlw-d-grid' },
+                    h('div', { className: `rlw-d-toolbar${chapterEditing ? ' is-editing' : ''}` },
+                      h('div', { className: 'rlw-d-actions' },
                         chapterEditing
                           ? h(React.Fragment, null,
-                              h('button', { type: 'button', className: 'rlw-btn primary', onClick: saveChapterEdit, disabled: loading }, '保存'),
-                              h('button', { type: 'button', className: 'rlw-btn', onClick: cancelChapterEdit }, '取消'),
-                              chapter.edited ? h('button', { type: 'button', className: 'rlw-btn', onClick: resetChapterEdit }, '恢复原文') : null,
+                              h('button', { type: 'button', className: 'rlw-d-btn primary', onClick: saveChapterEdit, disabled: loading }, '保存'),
+                              h('button', { type: 'button', className: 'rlw-d-btn', onClick: cancelChapterEdit }, '取消'),
+                              chapter.edited ? h('button', { type: 'button', className: 'rlw-d-btn quiet', onClick: resetChapterEdit }, '恢复原文') : null,
                             )
                           : h(React.Fragment, null,
                               chapterView.toc.length ? h('button', {
                                 type: 'button',
-                                className: `rlw-btn rlw-toc-toggle${tocOpen ? ' is-open' : ''}`,
+                                className: `rlw-d-btn rlw-toc-toggle${tocOpen ? ' is-open' : ''}`,
                                 onClick: () => setTocOpen((open) => !open),
                                 'aria-expanded': tocOpen,
-                                'aria-controls': 'rlw-toc',
-                              }, h(Icon, { name: 'reader', size: 15 }), tocOpen ? '收起目录' : '目录') : null,
-                              h('button', { type: 'button', className: 'rlw-btn', onClick: () => setNoteOpen(!noteOpen) }, h(Icon, { name: 'note', size: 15 }), noteOpen ? '收起' : '记一条'),
-                              h('button', { type: 'button', className: 'rlw-btn', onClick: startChapterEdit }, h(Icon, { name: 'pencil', size: 15 }), '编辑页面'),
-                              h('button', { type: 'button', className: 'rlw-btn primary', onClick: ingestChapter, disabled: ingesting }, h(Icon, { name: 'spark', size: 15 }), ingesting ? 'AI 整理中…' : '整理本章'),
-                              chapter.edited ? h('button', { type: 'button', className: 'rlw-btn', onClick: resetChapterEdit }, '恢复原文') : null,
+                                'aria-controls': 'rlw-toc-drawer',
+                              }, h(Icon, { name: 'reader', size: 13 }), '目录') : null,
+                              h('button', { type: 'button', className: 'rlw-d-btn', onClick: () => setNoteOpen(!noteOpen) }, h(Icon, { name: 'note', size: 13 }), noteOpen ? '收起' : '记一条'),
+                              h('button', { type: 'button', className: 'rlw-d-btn', onClick: startChapterEdit }, h(Icon, { name: 'pencil', size: 13 }), '编辑页面'),
+                              h('button', { type: 'button', className: 'rlw-d-btn primary', onClick: () => organizeChapter(chapter.id, false), disabled: treeChapterRunning }, h(Icon, { name: 'spark', size: 13 }), treeChapterRunning ? '整理中…' : '整理本章'),
+                              chapter.edited ? h('button', { type: 'button', className: 'rlw-d-btn quiet', onClick: resetChapterEdit }, '恢复原文') : null,
                             ),
                       ),
-                    ),
-                    tocOpen && chapterView.toc.length ? h('nav', { className: 'rlw-toc', id: 'rlw-toc', 'aria-label': '本章目录' },
-                      h('div', { className: 'rlw-toc-head' },
-                        h('b', null, '本章目录'),
-                        h('span', null, `${sectionCount || 0} 节`),
+                      h('div', { className: 'rlw-d-progress-box' },
+                        h('div', { className: 'rlw-d-progress-head' },
+                          h('span', null, '已读 ', h('b', null, `${readerProgress}%`)),
+                          h('span', null, `每 ${petStep}% 小梯问一句`),
+                        ),
+                        h('div', {
+                          className: 'rlw-d-progress-track',
+                          role: 'progressbar',
+                          'aria-label': `本章已读 ${readerProgress}%`,
+                          'aria-valuemin': 0,
+                          'aria-valuemax': 100,
+                          'aria-valuenow': readerProgress,
+                          title: `本章已读 ${readerProgress}%，每 ${petStep}% 小梯会来问一句`,
+                        }, h('i', { style: { width: `${Math.min(100, Math.max(0, readerProgress))}%` } })),
                       ),
-                      h('div', { className: 'rlw-toc-list' },
-                        chapterView.toc.map((item) => h('button', {
+                    ),
+                    h('aside', { className: 'rlw-d-left', 'aria-label': '章节导航' },
+                      h('div', { className: 'rlw-d-left-title' }, h('span', null, 'INDEX'), h('span', null, `CH.${chapterNo || '--'}`)),
+                      h('div', { className: 'rlw-d-chapters' },
+                        chapters.map((item, index) => h('button', {
                           key: item.id,
                           type: 'button',
-                          className: `rlw-toc-item${item.level === 3 ? ' is-sub' : ''}${activeSection === item.id ? ' is-active' : ''}`,
-                          onClick: () => jumpToChapterSection(item.id),
-                          'aria-current': activeSection === item.id ? 'location' : undefined,
-                        }, item.text)),
+                          className: `rlw-d-chapter${item.id === chapter.id ? ' is-active' : ''}`,
+                          onClick: () => pickChapter(item.id),
+                          'aria-current': item.id === chapter.id ? 'page' : undefined,
+                          title: chapterShortTitle(item.title),
+                        },
+                          h('span', null, String(index + 1).padStart(2, '0')),
+                          h('span', { className: 'rlw-d-chapter-title' }, chapterShortTitle(item.title)),
+                        )),
                       ),
-                    ) : null,
-                    h('div', {
-                      className: 'rlw-read-progress',
-                      role: 'progressbar',
-                      'aria-label': `本章已读 ${readerProgress}%`,
-                      'aria-valuemin': 0,
-                      'aria-valuemax': 100,
-                      'aria-valuenow': readerProgress,
-                      title: `本章已读 ${readerProgress}%，每 ${petStep}% 小梯会来问一句`,
-                    },
-                      h('span', { className: 'rlw-read-progress-label' }, `已读 ${readerProgress}%`),
-                      h('span', { className: 'rlw-read-progress-track' }, h('i', { style: { width: `${Math.min(100, Math.max(0, readerProgress))}%` } })),
-                      h('span', { className: 'rlw-read-progress-hint' }, `每 ${petStep}% 小梯问一句`),
+                      h('div', { className: 'rlw-d-toc-label' }, '目录 / SECTIONS'),
+                      h('nav', { className: 'rlw-d-toc', 'aria-label': '本章目录' },
+                        chapterView.toc.filter((item) => item.level === 2).map((item) => {
+                          const label = splitTocLabel(item.text)
+                          const on = activeTopSection === item.id
+                          return h('button', {
+                            key: item.id,
+                            type: 'button',
+                            className: `rlw-d-toc-item${on ? ' is-active' : ''}`,
+                            onClick: () => jumpToChapterSection(item.id),
+                            'aria-current': on ? 'location' : undefined,
+                          }, h('span', { className: 'rlw-d-toc-n' }, label.n), h('span', null, label.label))
+                        }),
+                      ),
+                      h('button', { type: 'button', className: 'rlw-d-map-btn', onClick: () => setMapOpen(true) },
+                        h('span', null, '打开路线图'), h(Icon, { name: 'arrow', size: 14 })),
                     ),
-                    ingestResult ? h('div', { className: 'rlw-reader-banner' }, h(Icon, { name: 'spark', size: 16 }), ingestResult) : null,
+                    h('div', { className: 'rlw-d-main' },
+                      h('article', { className: 'rlw-article rlw-reading', lang: 'zh-CN' },
+                    ingestResult ? h('div', { className: 'rlw-reader-banner' },
+                      h(Icon, { name: 'spark', size: 16 }),
+                      h('span', null, ingestResult),
+                      h('button', { type: 'button', className: 'rlw-reader-banner-link', onClick: () => { setMode('tree'); setMapOpen(false) } }, '看看知识树', h(Icon, { name: 'arrow', size: 12 })),
+                    ) : null,
+                    (treeReaderError || treeChapterState?.lastError) && !chapterEditing ? h('div', { className: 'rlw-reader-banner is-error' },
+                      h(Icon, { name: 'refresh', size: 15 }),
+                      h('span', null, '这一节还没整理好'),
+                      h('button', { type: 'button', className: 'rlw-reader-banner-link', onClick: () => organizeChapter(chapter.id, false) }, '重试'),
+                    ) : null,
                     noteOpen && !chapterEditing ? h('div', { className: 'rlw-note-composer' },
                       h('div', { className: 'rlw-note-composer-head' },
                         h('b', null, '记一条页边注'),
@@ -2820,7 +5760,7 @@ window.__ModuleLoader__.load({
                           onKeyDown: handleArticleKeyDown,
                           onMouseUp: handleArticleMouseUp,
                           onInput: () => { if (chapterEditing) editDirtyRef.current = true },
-                          dangerouslySetInnerHTML: { __html: chapterView.html },
+                          dangerouslySetInnerHTML: { __html: readerHtml },
                         })
                       : h('div', {
                           key: `${chapter.id}-${htmlNonce}-${chapterEditing ? 'edit' : 'view'}`,
@@ -2873,7 +5813,7 @@ window.__ModuleLoader__.load({
                         h('span', { className: 'rlw-kicker' }, chapterRead ? '本章已收下' : '章节收尾'),
                         h('h2', null, chapterRead ? '这一章，收下了。' : '读到这里，把这一章收下。'),
                         h('p', null, chapterRead
-                          ? `你留下了 ${chapterNotes.length} 条边注${chapterPageCount ? `、${chapterPageCount} 页 Wiki` : ''}。`
+                          ? `你留下了 ${chapterNotes.length} 条边注${chapterConceptCount ? `、${chapterConceptCount} 个知识树节点` : ''}。`
                           : '读完再点一下；金币只认走到这里的人。'),
                         chapterRead
                           ? h('div', { className: 'rlw-finish-actions' },
@@ -2888,9 +5828,9 @@ window.__ModuleLoader__.load({
                                     className: 'rlw-btn primary',
                                     onClick: () => setMode('tree'),
                                   }, h(Icon, { name: 'tree', size: 15 }), '整条路线走完了，看看知识树'),
-                              chapterPageCount
-                                ? h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('wiki') }, '打开 Wiki')
-                                : h('button', { type: 'button', className: 'rlw-btn', onClick: ingestChapter, disabled: ingesting }, ingesting ? 'AI 整理中…' : '整理本章'),
+                              chapterConceptCount
+                                ? h('button', { type: 'button', className: 'rlw-btn', onClick: () => { setMode('tree'); setMapOpen(false) } }, '打开知识树')
+                                : h('button', { type: 'button', className: 'rlw-btn', onClick: () => organizeChapter(chapter.id, false), disabled: treeChapterRunning }, treeChapterRunning ? '整理中…' : '整理本章'),
                             )
                           : h('div', { className: 'rlw-finish-actions' },
                               h('button', {
@@ -2903,14 +5843,75 @@ window.__ModuleLoader__.load({
                             ),
                       ),
                     ) : null,
+                      ),
+                    ),
+                    h('aside', { className: 'rlw-d-right', 'aria-label': '页边批注' },
+                      h('section', { className: 'rlw-d-sticker', 'aria-label': '小梯' },
+                        h('div', { className: 'rlw-d-sticker-head' }, h('span', null, '小梯 / LADDER'), h('span', null, 'ONLINE')),
+                        h('div', { className: 'rlw-d-xiaoti' },
+                          h('span', { className: 'rlw-d-xiaoti-face', 'aria-hidden': true },
+                            h(PetMark),
+                          ),
+                          h('p', null,
+                            h('b', null, `读到 ${nextPetMilestone}% 我会停一下`),
+                            '试着自己回答：刚才这段里，哪一句最反直觉？',
+                          ),
+                        ),
+                        h('button', { type: 'button', className: 'rlw-d-side-action', onClick: openPetAsk },
+                          '现在问我', h(Icon, { name: 'arrow', size: 12 })),
+                      ),
+                      h('section', { className: 'rlw-d-side-block' },
+                        h('h3', null, '页边批注 ', h('em', null, String(chapterNotes.length))),
+                        h('p', { className: 'rlw-d-note-empty' },
+                          chapterNotes.length
+                            ? (chapterNotes[chapterNotes.length - 1]?.body || '')
+                            : '选中一句话，写下第一条想法。它会留在这一章里。'),
+                        !chapterEditing ? h('button', { type: 'button', className: 'rlw-d-side-action', onClick: () => setNoteOpen(true) },
+                          '记一条', h(Icon, { name: 'plus', size: 12 })) : null,
+                      ),
+                      h('section', { className: 'rlw-d-side-block' },
+                        h('h3', null, '今天到期 ', h('em', null, String(due))),
+                        due > 0
+                          ? h('div', { className: 'rlw-d-due' },
+                              h('span', { className: 'rlw-d-due-dots', 'aria-hidden': true }, h('i'), h('i'), h('i'), h('i')),
+                              h('span', null, h('b', null, `${due} 张卡到期`), '，先回顾再继续读。'),
+                            )
+                          : h('p', { className: 'rlw-d-note-empty' }, '今天没有到期的回顾卡。'),
+                        due > 0 ? h('button', { type: 'button', className: 'rlw-d-side-action', onClick: startReview },
+                          '开始回顾', h(Icon, { name: 'arrow', size: 12 })) : null,
+                      ),
+                      h('p', { className: 'rlw-d-footnote' }, 'ZINE A / 2026', h('br'), 'BLACK · ELECTRIC BLUE · WHITE'),
+                    ),
                   ),
                 ) : h('div', { className: 'rlw-empty' },
                   h('span', { className: 'rlw-empty-icon' }, h(Icon, { name: chapterId ? 'refresh' : 'reader', size: 26, className: chapterId ? 'rlw-spin' : undefined })),
                   h('h2', null, chapterId ? '正在翻开这一章…' : '选一章开始'),
-                  h('p', null, chapterId ? '正文和页边批注马上加载好。' : mapCompact ? '打开路线图，挑一站开始。' : '左侧是远征路线，挑一站开始。'),
-                  mapCompact && !chapterId ? h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setMapOpen(true) }, '打开路线图') : null,
+                  h('p', null, chapterId ? '正文和页边批注马上加载好。' : '打开路线图，挑一站开始。'),
+                  !chapterId ? h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setMapOpen(true) }, '打开路线图') : null,
                 ),
               ),
+              tocOpen && chapterView.toc.length ? h('div', { className: 'rlw-d-toc-layer' },
+                h('button', { type: 'button', className: 'rlw-d-toc-mask', onClick: () => setTocOpen(false), 'aria-label': '收起目录' }),
+                h('nav', { className: 'rlw-d-toc-panel', id: 'rlw-toc-drawer', 'aria-label': '本章目录' },
+                  h('div', { className: 'rlw-d-toc-panel-head' },
+                    h('span', null, `目录 / CH.${chapterNo || '--'}`),
+                    h('button', { type: 'button', className: 'rlw-d-toc-panel-close', onClick: () => setTocOpen(false), 'aria-label': '关闭目录' }, h(Icon, { name: 'close', size: 14 })),
+                  ),
+                  h('div', { className: 'rlw-d-toc-panel-list' },
+                    chapterView.toc.map((item) => {
+                      const label = splitTocLabel(item.text)
+                      const on = activeSection === item.id
+                      return h('button', {
+                        key: item.id,
+                        type: 'button',
+                        className: `rlw-d-toc-panel-item${item.level === 3 ? ' is-sub' : ''}${on ? ' is-active' : ''}`,
+                        onClick: () => { jumpToChapterSection(item.id); setTocOpen(false) },
+                        'aria-current': on ? 'location' : undefined,
+                      }, h('span', { className: 'rlw-d-toc-n' }, label.n), h('span', null, label.label))
+                    }),
+                  ),
+                ),
+              ) : null,
             ),
           ),
         ),
@@ -3039,6 +6040,7 @@ window.__ModuleLoader__.load({
             setPetBubble(false)
             startReview()
           },
+          showQuipWhenOpen: mode === 'reader',
         }),
         selection ? h('section', {
           className: `rlw-note-pop${selection.below ? ' is-below' : ''}`,
@@ -3174,11 +6176,11 @@ window.__ModuleLoader__.load({
             reviewDone
               ? h('div', { className: 'rlw-modal-body' },
                   h('h2', null, reviewItems.length ? '这一组想完了' : '今天没有到期的回顾'),
-                  h('p', null, reviewItems.length ? '每个问题都在心里过了一遍就可以。下次到期时间已经更新。' : '先去读一会儿；Wiki 会继续攒问题。'),
+                  h('p', null, reviewItems.length ? '每个问题都在心里过了一遍就可以。下次到期时间已经更新。' : '先去读一会儿；知识树会继续长出问题。'),
                   h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setReviewOpen(false) }, '好'),
                 )
               : current ? h('div', { className: 'rlw-modal-body' },
-                  h('div', { className: 'rlw-source' }, `来自 ${current.pageSlug} · ${current.sourceBlockIds.join(' · ')}`),
+                  h('div', { className: 'rlw-source' }, reviewItemSourceLabel(current)),
                   h('h2', { className: 'rlw-question' }, current.question),
                   current.reason ? h('div', { className: 'rlw-reason' }, '为什么问这个：', current.reason) : null,
                   h('div', { className: 'rlw-review-think' },
@@ -3467,9 +6469,9 @@ window.__ModuleLoader__.load({
           id: '__tree',
           kind: 'treasure',
           title: '知识宝箱',
-          hint: Object.values(props.pagesByChapter || {}).reduce((sum, value) => sum + value, 0) > 0
+          hint: Object.values(props.treeByChapter || {}).reduce((sum, value) => sum + value, 0) > 0
             ? '打开你的知识树'
-            : '读完章节后点亮',
+            : '读完一节后长出概念',
         },
       ]
       const x = [33, 67]
@@ -3493,10 +6495,10 @@ window.__ModuleLoader__.load({
       const route = points.map((point, index) => (index === 0 ? `M ${point.x} ${point.y}` : routeSegment(points[index - 1], point))).join(' ')
       const litRoute = points.slice(1).map((point, index) => (point.done ? routeSegment(points[index], point) : '')).filter(Boolean).join(' ')
       const activePoint = activeId ? points.find((point) => point.id === activeId) : null
-      const pageTotal = Object.values(props.pagesByChapter || {}).reduce((sum, value) => sum + value, 0)
+      const conceptTotal = Object.values(props.treeByChapter || {}).reduce((sum, value) => sum + value, 0)
       const noteTotal = chapters.reduce((sum, item) => sum + (item.notes || 0), 0)
-      const personalParts = [noteTotal ? `${noteTotal} 条边注` : null, pageTotal ? `${pageTotal} 页 Wiki` : null].filter(Boolean)
-      const personalSummary = personalParts.length ? `你的 ${personalParts.join(' · ')}` : '读完 · 边注 · 整理'
+      const personalParts = [noteTotal ? `${noteTotal} 条边注` : null, conceptTotal ? `${conceptTotal} 个概念` : null].filter(Boolean)
+      const personalSummary = personalParts.length ? `你的 ${personalParts.join(' · ')}` : '读完 · 边注 · 长树'
       return h('aside', {
         className: `rlw-map${props.open ? ' is-open' : ''}`,
         'aria-label': '远征路线',
@@ -3583,14 +6585,14 @@ window.__ModuleLoader__.load({
                   h('b', null, point.kind === 'chapter' ? chapterShortTitle(point.chapter.title) : point.title),
                   point.kind === 'chapter'
                     ? h('span', { className: 'rlw-stop-coins' }, point.lights.map((lit, coinIndex) => h(CoinIcon, { key: coinIndex, lit, size: 11 })))
-                    : h('span', { className: 'rlw-stop-hint' }, point.kind === 'treasure' ? (point.done ? '全部点亮，打开看看' : `${pageTotal} 页 Wiki`) : '先走第一站'),
+                    : h('span', { className: 'rlw-stop-hint' }, point.kind === 'treasure' ? (point.done ? '全部点亮，打开看看' : `${conceptTotal} 个概念`) : '先走第一站'),
                 ),
               )
             }),
           ),
           h('div', { className: 'rlw-map-guide' },
             h('b', null, '金币从哪来？'),
-            h('span', null, '读完一章、留下一道页边注、整理出一页 Wiki，各落一枚。金币不是分数，是走过的印记。'),
+            h('span', null, '读完一章、留下一道页边注、整理出一节知识树，各落一枚。金币不是分数，是走过的印记。'),
           ),
         ),
         props.onPlay ? h('div', { className: 'rlw-map-foot' },
@@ -3950,7 +6952,7 @@ window.__ModuleLoader__.load({
           return
         }
         const rect = event.currentTarget.getBoundingClientRect()
-        const onHead = rect.height ? (event.clientY - rect.top) < rect.height * 0.56 : true
+        const onHead = rect.width ? (event.clientX - rect.left) < rect.width * 0.36 : true
         if (onHead) {
           props.onPlay('love', pickPetQuip(PET_QUIPS.head), 'happy')
         } else {
@@ -4133,9 +7135,9 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('div', { className: `rlw-pet ${open ? 'is-open' : ''}${mood ? ` is-${mood}` : ''}`, 'data-anim': props.anim || '' },
+      return h('div', { className: `rlw-pet rlw-pet-d ${open ? 'is-open' : ''}${mood ? ` is-${mood}` : ''}`, 'data-anim': props.anim || '' },
         h('span', { className: 'rlw-sr', role: 'status', 'aria-live': 'polite' }, props.animLabel ? `小梯${props.animLabel}` : ''),
-        !open && props.quip ? h('div', { className: 'rlw-pet-quip', key: props.quipNonce, 'aria-hidden': true }, props.quip) : null,
+        (!open || props.showQuipWhenOpen) && props.quip ? h('div', { className: 'rlw-pet-quip', key: props.quipNonce, 'aria-hidden': true }, props.quip) : null,
         h('span', { className: 'rlw-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, open ? (tab === 'ask' ? '小梯的问答' : '小梯在考你') : ''),
         open ? h('section', { className: 'rlw-pet-bubble', role: 'dialog', 'aria-label': '小梯' },
           h('header', { className: 'rlw-pet-bubble-head' },
@@ -4172,7 +7174,7 @@ window.__ModuleLoader__.load({
           'aria-label': '小梯。点一下摸摸它，双击出题，右键让它打盹；也可以使用旁边的工具栏。',
         },
           h('span', { className: `rlw-pet-figure${props.anim ? ` rlw-pet-${props.anim}` : ''}${mood ? ` is-${mood}` : ''}`, key: `${props.anim || 'idle'}-${props.nonce}` },
-            h(PetFace, { size: 78, mood }),
+            h(PetFace, { size: 124, wide: true, mood }),
             props.anim && !['think', 'charge', 'sleep'].includes(props.anim) ? h('span', { className: 'rlw-pet-burst', 'aria-hidden': true },
               h('i'), h('i'), h('i'), h('i'),
             ) : null,
@@ -4848,16 +7850,16 @@ window.__ModuleLoader__.load({
         .rlw-pet-tool-badge { position:absolute; top:-2px; right:-2px; min-width:14px; height:14px; padding:0 3px; display:grid; place-items:center; border:1.5px solid var(--surface); border-radius:999px; background:var(--coral); color:#fff; font-size:8.5px; line-height:1; font-variant-numeric:tabular-nums; }
         .rlw-pet-button { position:relative; width:96px; height:100px; padding:0; border:0; background:none; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; perspective:360px; }
         .rlw-pet-button.is-pressing { cursor:grabbing; }
-        .rlw-pet-figure { position:relative; display:block; width:78px; height:78px; transform-origin:50% 92%; filter:drop-shadow(0 5px 0 rgba(30,44,35,.16)); animation:rlw-pet-idle 3.4s ease-in-out infinite; transition:filter .2s ease; }
+        .rlw-pet-figure { position:relative; display:block; width:78px; height:78px; transform-origin:50% 92%; filter:drop-shadow(0 5px 0 rgba(30,44,35,.16)); animation:rlw-pet-idle 3.4s ease-in-out infinite; transition:filter .2s ease; pointer-events:none; }
         .rlw-pet-figure > .rlw-pet-face { width:100%; height:100%; }
         .rlw-pet-face { display:block; overflow:visible; transition:transform .2s cubic-bezier(.2,.8,.2,1); }
         .rlw-pet-button:hover .rlw-pet-face { transform:translateY(-2px) rotate(-2.5deg) scale(1.03); }
         .rlw-pet-button.is-oops .rlw-pet-face { transform:rotate(2deg); }
         .rlw-pet-button.is-sleepy .rlw-pet-face, .rlw-pet-figure.is-sleepy .rlw-pet-face { transform:translateY(2px) rotate(-2deg); }
-        .rlw-pet-tail { transform-box:view-box; transform-origin:74px 66px; animation:rlw-pet-tail 3.6s ease-in-out infinite; }
+        .rlw-pet-tail { transform-box:view-box; transform-origin:190px 130px; animation:rlw-pet-tail 3.6s ease-in-out infinite; }
         .rlw-pet-ear { transform-box:view-box; }
-        .rlw-pet-ear-l { transform-origin:28px 38px; animation:rlw-pet-ear-l 5.2s ease-in-out infinite; }
-        .rlw-pet-ear-r { transform-origin:68px 38px; animation:rlw-pet-ear-r 5.6s ease-in-out infinite; }
+        .rlw-pet-ear-l { transform-origin:56px 44px; animation:rlw-pet-ear-l 5.2s ease-in-out infinite; }
+        .rlw-pet-ear-r { transform-origin:100px 44px; animation:rlw-pet-ear-r 5.6s ease-in-out infinite; }
         .rlw-pet-eyes { transform-box:fill-box; transform-origin:center; animation:rlw-pet-blink 5.6s ease-in-out infinite; }
         .rlw-pet-eyes.is-closed { animation:none; }
         .rlw-pet-pupils { transform:translate(calc(var(--look-x, 0) * 1.9px), calc(var(--look-y, 0) * 1.5px)); transition:transform .12s ease-out; }
@@ -7220,6 +10222,800 @@ window.__ModuleLoader__.load({
           .rlw *, .rlw *::before, .rlw *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
         }
 
+        /* ── D · 黑场电光蓝 · 章节阅读页（DESIGN.md v1.1）──────────────────── */
+        .rlw.rlw-d-reader {
+          --d-ink:#0f1115; --d-body:#2c3037; --d-muted:#5f6673; --d-faint:#6c737f;
+          --d-line:#0f1115; --d-hair:#e4e7ee; --d-paper:#ffffff; --d-tint:#dbe7ff;
+          --d-marker:#c9dcff; --d-primary:#3562d8; --d-primary-deep:#2c50bb;
+          --d-blue:#4176e6; --d-electric:#5f85ff; --d-sky:#a9c2ff;
+          --d-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+          --d-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+          background:#fff; color:var(--d-ink); color-scheme:light;
+        }
+        .rlw-d-reader *, .rlw-d-reader *::before, .rlw-d-reader *::after { box-sizing:border-box; }
+        .rlw-d-reader .rlw-head,
+        .rlw-d-reader .rlw-d-mast,
+        .rlw-d-reader .rlw-d-grid,
+        .rlw-d-reader .rlw-d-toc-layer,
+        .rlw-d-reader .rlw-note-pop,
+        .rlw-d-reader .rlw-modal,
+        .rlw-d-reader .rlw-pet,
+        .rlw-d-reader .rlw-ref-sheet,
+        .rlw-d-reader .rlw-toasts,
+        .rlw-d-reader .rlw-block-menu {
+          --sans:var(--d-sans); --serif:var(--d-sans); --mono:var(--d-mono);
+          --rp-sans:var(--d-sans); --rp-serif:var(--d-sans); --rp-mono:var(--d-mono);
+          font-family:var(--d-sans);
+        }
+        .rlw-d-reader button:focus-visible, .rlw-d-reader a:focus-visible, .rlw-d-reader input:focus-visible,
+        .rlw-d-reader textarea:focus-visible, .rlw-d-reader summary:focus-visible { outline:2px solid var(--d-blue); outline-offset:2px; }
+        .rlw-d-reader .rlw-main { background:var(--d-paper); color:var(--d-body); scrollbar-color:rgba(15,17,21,.3) transparent; }
+        .rlw-d-reader .rlw-main::-webkit-scrollbar { width:10px; height:10px; }
+        .rlw-d-reader .rlw-main::-webkit-scrollbar-thumb { background:rgba(15,17,21,.3); border:3px solid transparent; background-clip:content-box; border-radius:8px; }
+
+        /* top bar */
+        .rlw-d-reader .rlw-head { height:58px; flex:0 0 58px; gap:20px; padding:0 22px; border-bottom:2px solid var(--d-ink); background:#fff; box-shadow:none; backdrop-filter:none; }
+        .rlw-d-reader .rlw-brand { gap:9px; color:var(--d-ink); }
+        .rlw-d-reader .rlw-logo { width:29px; height:29px; flex:0 0 29px; border:0; border-radius:0; background:var(--d-ink); color:var(--d-tint); box-shadow:none; }
+        .rlw-d-reader .rlw-logo::after { display:none; }
+        .rlw-d-reader .rlw-logo svg { width:17px; height:17px; }
+        .rlw-d-reader .rlw-brand-text { gap:1px; }
+        .rlw-d-reader .rlw-brand-text b { font-size:12.5px; font-weight:800; letter-spacing:.01em; color:var(--d-ink); }
+        .rlw-d-reader .rlw-brand-text small { display:block; font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; color:var(--d-muted); }
+        .rlw-d-reader .rlw-tabs { display:flex; align-items:center; gap:7px; height:auto; padding:0; border:0; border-radius:0; background:none; }
+        .rlw-d-reader .rlw-head .rlw-tab { position:relative; height:30px; padding:0 10px; display:inline-flex; align-items:center; gap:5px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:12px; font-weight:700; box-shadow:2px 2px 0 var(--d-ink); transition:background .1s ease, transform .1s ease, box-shadow .1s ease; }
+        .rlw-d-reader .rlw-head .rlw-tab span { display:inline; }
+        .rlw-d-reader .rlw-head .rlw-tab svg { display:none; }
+        .rlw-d-reader .rlw-head .rlw-tab:hover { background:#eef4ff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-head .rlw-tab:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-reader .rlw-head .rlw-tab.on { background:var(--d-ink); color:var(--d-tint); box-shadow:2px 2px 0 var(--d-tint); font-weight:700; }
+        .rlw-d-reader .rlw-tab.on::after { display:none; }
+        .rlw-d-reader .rlw-head-right { gap:7px; }
+        .rlw-d-reader .rlw-icon-btn { width:30px; height:30px; flex:0 0 30px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); transition:background .1s ease, transform .1s ease; }
+        .rlw-d-reader .rlw-icon-btn:hover { background:var(--d-tint); color:var(--d-ink); border-color:var(--d-ink); }
+        .rlw-d-reader .rlw-icon-btn:active { transform:translate(2px,2px); }
+        .rlw-d-reader .rlw-icon-btn svg { width:15px; height:15px; }
+        .rlw-d-reader .rlw-map-toggle { display:inline-flex; width:auto; flex:0 0 auto; padding:0 9px; gap:5px; }
+        .rlw-map-toggle-label { display:none; font-size:11.5px; font-weight:700; white-space:nowrap; }
+        .rlw-d-reader .rlw-map-toggle-label { display:inline; }
+        .rlw-d-reader .rlw-map-toggle svg { width:14px; height:14px; }
+        .rlw-d-reader .rlw-coin-chip { display:none; }
+        .rlw-d-reader .rlw-btn.review { height:30px; padding:0 7px 0 8px; border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-primary); color:#fff; font-size:11.5px; font-weight:800; box-shadow:2px 2px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-btn.review:hover { background:var(--d-primary-deep); color:#fff; border-color:var(--d-ink); }
+        .rlw-d-reader .rlw-btn.review:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-reader .rlw-btn.review svg { width:14px; height:14px; }
+        .rlw-d-reader .rlw-due-badge { min-width:17px; height:17px; padding:0 3px; border-radius:0; background:#fff; color:var(--d-primary); font-family:var(--d-mono); font-size:9.5px; line-height:1; }
+        .rlw-d-reader .rlw-review-quiet { height:30px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:11.5px; font-weight:800; }
+        .rlw-d-reader .rlw-review-quiet:hover { background:var(--d-tint); border-color:var(--d-ink); color:var(--d-ink); }
+        .rlw-d-reader .rlw-review-quiet:active { transform:translate(2px,2px); }
+
+        /* the persistent maze collapses in reader mode; route map stays reachable from the topbar / index */
+        .rlw-d-reader .rlw-map { position:absolute; top:0; bottom:0; left:0; z-index:46; width:min(282px,86%); flex:none; visibility:hidden; transform:translateX(-103%); transition:transform .28s cubic-bezier(.2,.8,.2,1), visibility .28s; box-shadow:18px 0 50px -26px rgba(15,17,21,.5); }
+        .rlw-d-reader .rlw-map.is-open { visibility:visible; transform:translateX(0); }
+        .rlw-d-reader .rlw-map-scrim { display:block; position:absolute; inset:0; z-index:45; padding:0; border:0; background:rgba(15,17,21,.42); cursor:pointer; opacity:0; pointer-events:none; transition:opacity .22s ease; }
+        .rlw-d-reader .rlw-map-scrim.is-open { opacity:1; pointer-events:auto; }
+
+        /* masthead & ticker */
+        .rlw-d-mast { background:var(--d-ink); border-bottom:2px solid var(--d-ink); }
+        .rlw-d-mast-inner { display:grid; grid-template-columns:128px minmax(0,1fr) auto; gap:20px; align-items:end; max-width:1120px; margin:0 auto; padding:20px 24px 18px; }
+        .rlw-d-no { color:var(--d-electric); font-family:var(--d-sans); font-size:124px; font-weight:900; line-height:.74; letter-spacing:-.09em; text-shadow:4px 4px 0 rgba(255,255,255,.1); }
+        .rlw-d-mast-copy { min-width:0; }
+        .rlw-d-kicker { display:inline-flex; align-items:center; gap:7px; margin-bottom:8px; color:var(--d-sky); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+        .rlw-d-kicker::before { content:""; width:18px; height:2px; background:var(--d-sky); }
+        .rlw-d-mast h1 { margin:0; color:#fff; font-family:var(--d-sans); font-size:clamp(28px,2.9vw,38px); font-size:clamp(28px,3.3cqw,38px); font-weight:850; line-height:1.18; letter-spacing:-.045em; text-wrap:balance; }
+        .rlw-d-mast h1 span { display:block; }
+        .rlw-d-mast-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; font-weight:700; }
+        .rlw-d-mast-meta span { padding:3px 7px; border:1.5px solid #fff; background:#fff; color:var(--d-ink); }
+        .rlw-d-mast-meta span:first-child { background:var(--d-primary); color:#fff; }
+        .rlw-d-mast-side { align-self:center; }
+        .rlw-d-stamp { width:124px; padding:9px 10px; background:#fff; border:2px solid var(--d-ink); box-shadow:4px 4px 0 var(--d-electric); transform:rotate(2.4deg); }
+        .rlw-d-stamp small { display:block; color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.04em; }
+        .rlw-d-stamp b { display:block; margin:3px 0 1px; color:var(--d-ink); font-family:var(--d-sans); font-size:20px; font-weight:850; line-height:1.05; letter-spacing:-.03em; }
+        .rlw-d-stamp i { display:block; margin-top:5px; height:5px; background:repeating-linear-gradient(90deg,var(--d-ink) 0 2px,transparent 2px 4px); }
+        .rlw-d-ribbon { height:27px; overflow:hidden; background:var(--d-primary); border-bottom:2px solid var(--d-ink); }
+        .rlw-d-ribbon-track { display:inline-flex; align-items:center; height:27px; white-space:nowrap; color:#fff; font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.08em; animation:rlw-d-marquee 34s linear infinite; }
+        .rlw-d-ribbon-track span { padding:0 10px; }
+        .rlw-d-ribbon:hover .rlw-d-ribbon-track { animation-play-state:paused; }
+        @keyframes rlw-d-marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+        /* three-column body */
+        .rlw-d-reader .rlw-d-grid { display:grid; grid-template-columns:156px minmax(0,1fr) 176px; gap:22px; max-width:1120px; margin:0 auto; padding:16px 24px 100px; align-items:start; }
+        .rlw-d-reader .rlw-d-toolbar { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:14px; padding-bottom:13px; border-bottom:2px solid var(--d-ink); }
+        .rlw-d-reader .rlw-d-toolbar.is-editing { padding:10px 12px; background:var(--d-ink); color:var(--d-tint); border-bottom:2px solid var(--d-ink); }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-btn { border-color:var(--d-sky); background:transparent; color:var(--d-tint); box-shadow:none; }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-btn:hover { background:rgba(219,231,255,.14); color:#fff; }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-btn.primary { border-color:var(--d-ink); background:var(--d-primary); color:#fff; }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-progress-head { color:var(--d-sky); }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-progress-head b { color:#fff; }
+        .rlw-d-reader .rlw-d-toolbar.is-editing .rlw-d-progress-track { border-color:var(--d-sky); background:var(--d-ink); }
+        .rlw-d-reader .rlw-d-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+        .rlw-d-reader .rlw-d-btn { display:inline-flex; align-items:center; gap:5px; height:31px; padding:0 9px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; font-weight:700; white-space:nowrap; cursor:pointer; transition:background .1s ease, transform .1s ease, box-shadow .1s ease; }
+        .rlw-d-reader .rlw-d-btn svg { width:13px; height:13px; }
+        .rlw-d-reader .rlw-d-btn:hover { background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-d-btn:active { transform:translate(2px,2px); }
+        .rlw-d-reader .rlw-d-btn.primary { background:var(--d-primary); color:#fff; box-shadow:3px 3px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-d-btn.primary:hover { background:var(--d-primary-deep); color:#fff; }
+        .rlw-d-reader .rlw-d-btn.primary:active { box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-reader .rlw-d-btn.quiet { border-color:transparent; background:none; color:var(--d-muted); }
+        .rlw-d-reader .rlw-d-btn.quiet:hover { border-color:var(--d-ink); background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-d-btn:disabled { opacity:.5; cursor:default; }
+        .rlw-d-reader .rlw-d-btn.is-open { background:var(--d-tint); }
+        .rlw-d-reader .rlw-d-progress-box { flex:none; width:208px; }
+        .rlw-d-reader .rlw-d-progress-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:5px; color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.01em; }
+        .rlw-d-reader .rlw-d-progress-head b { color:var(--d-ink); font-weight:700; }
+        .rlw-d-reader .rlw-d-progress-track { height:9px; border:1.5px solid var(--d-ink); background:#fff; padding:1.5px; }
+        .rlw-d-reader .rlw-d-progress-track i { display:block; height:100%; background:var(--d-primary); transition:width .22s steps(10); }
+
+        /* left index */
+        .rlw-d-reader .rlw-d-left { position:sticky; top:16px; max-height:calc(100vh - 92px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(15,17,21,.25) transparent; }
+        .rlw-d-reader .rlw-d-left-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; padding-bottom:7px; border-bottom:2px solid var(--d-ink); color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+        .rlw-d-reader .rlw-d-chapters { display:flex; flex-direction:column; gap:5px; margin-bottom:15px; max-height:212px; overflow-y:auto; scrollbar-width:thin; }
+        .rlw-d-reader .rlw-d-chapter { display:flex; align-items:center; gap:8px; flex:none; height:34px; padding:0 8px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; font-weight:700; text-align:left; cursor:pointer; transition:background .1s ease; }
+        .rlw-d-reader .rlw-d-chapter > span:first-child { flex:none; font-family:var(--d-mono); font-size:9.5px; }
+        .rlw-d-reader .rlw-d-chapter-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rlw-d-reader .rlw-d-chapter:hover { background:var(--d-tint); }
+        .rlw-d-reader .rlw-d-chapter.is-active { background:var(--d-ink); color:var(--d-tint); }
+        .rlw-d-reader .rlw-d-toc-label { margin-bottom:6px; color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.07em; text-transform:uppercase; }
+        .rlw-d-reader .rlw-d-toc { display:flex; flex-direction:column; }
+        .rlw-d-reader .rlw-d-toc-item { display:grid; grid-template-columns:18px minmax(0,1fr); gap:4px; width:100%; padding:7px 6px; border:0; border-bottom:1px solid var(--d-hair); background:none; color:var(--d-muted); font-family:var(--d-sans); font-size:11px; line-height:1.5; text-align:left; cursor:pointer; transition:background .1s ease, color .1s ease; }
+        .rlw-d-reader .rlw-d-toc-n { color:var(--d-faint); font-family:var(--d-mono); font-size:9.5px; }
+        .rlw-d-reader .rlw-d-toc-item:hover { color:var(--d-ink); background:#f0f5ff; }
+        .rlw-d-reader .rlw-d-toc-item.is-active { color:var(--d-ink); background:var(--d-tint); font-weight:700; }
+        .rlw-d-reader .rlw-d-toc-item.is-active .rlw-d-toc-n { color:var(--d-ink); }
+        .rlw-d-reader .rlw-d-map-btn { display:flex; align-items:center; justify-content:space-between; width:100%; height:34px; margin-top:14px; padding:0 8px; border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-sans); font-size:11px; font-weight:700; cursor:pointer; box-shadow:3px 3px 0 var(--d-blue); transition:transform .1s ease, box-shadow .1s ease; }
+        .rlw-d-reader .rlw-d-map-btn:hover { background:#1a1d23; }
+        .rlw-d-reader .rlw-d-map-btn:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--d-blue); }
+        .rlw-d-reader .rlw-d-map-btn svg { width:14px; height:14px; }
+
+        /* reading surface */
+        .rlw-d-reader .rlw-d-main { min-width:0; }
+        .rlw-d-reader .rlw-reading { width:100%; max-width:none; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-md { font-family:var(--d-sans); font-size:14.8px; line-height:1.82; color:var(--d-body); overflow-wrap:anywhere; }
+        .rlw-d-reader .rlw-reading .rlw-md p { margin:0 0 .98em; text-wrap:pretty; }
+        .rlw-d-reader .rlw-reading .rlw-md p:empty,
+        .rlw-d-reader .rlw-reading .rlw-md blockquote:empty,
+        .rlw-d-reader .rlw-reading .rlw-md li:empty { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-md h1,
+        .rlw-d-reader .rlw-reading .rlw-md h2,
+        .rlw-d-reader .rlw-reading .rlw-md h3,
+        .rlw-d-reader .rlw-reading .rlw-md h4 { color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md h2 { display:flex; align-items:flex-start; gap:8px; margin:26px 0 12px; padding-top:22px; border-top:1.5px solid var(--d-ink); font-family:var(--d-sans); font-size:clamp(21px,2vw,25px); font-size:clamp(21px,2.2cqw,25px); font-weight:850; line-height:1.34; letter-spacing:-.025em; text-wrap:balance; scroll-margin-top:24px; }
+        .rlw-d-reader .rlw-reading .rlw-md h2:first-of-type { margin-top:8px; padding-top:0; border-top:0; }
+        .rlw-d-reader .rlw-reading .rlw-md h2 + h3 { margin-top:16px; }
+        .rlw-d-reader .rlw-reading .rlw-md h2 .rlw-sec-n { display:inline-grid; place-items:center; flex:none; width:25px; height:25px; margin-top:2px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:10px; font-weight:700; line-height:1; }
+        .rlw-d-reader .rlw-reading .rlw-md h2 .rlw-sec-hl { background:linear-gradient(transparent 58%,var(--d-marker) 58%,var(--d-marker) 92%,transparent 92%) no-repeat left / 100% 100%; padding:0 2px; }
+        .rlw-d-reader .rlw-reading .rlw-md h3 { margin:21px 0 8px; font-family:var(--d-sans); font-size:16px; font-weight:800; line-height:1.5; letter-spacing:-.01em; scroll-margin-top:24px; }
+        .rlw-d-reader .rlw-reading .rlw-md h4 { margin:1.4em 0 .35em; font-size:15px; font-weight:800; }
+        .rlw-d-reader .rlw-reading .rlw-md strong { color:var(--d-ink); font-weight:750; }
+        .rlw-d-reader .rlw-reading .rlw-md a { color:var(--d-primary); text-decoration-color:var(--d-primary); text-decoration-thickness:1px; text-underline-offset:3px; }
+        .rlw-d-reader .rlw-reading .rlw-md a:hover { color:var(--d-primary-deep); text-decoration-color:currentColor; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-mi,
+        .rlw-d-reader .rlw-reading .rlw-md math { color:var(--d-ink); font-family:"DejaVu Serif","Noto Serif CJK SC",Georgia,serif; }
+        .rlw-d-reader .rlw-reading .rlw-md > hr:has(+ h2) { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-md > hr { margin:2em 0; border:0; border-top:1px solid var(--d-hair); }
+        .rlw-d-reader .rlw-reading .rlw-md blockquote { position:relative; margin:17px 0 19px; padding:15px 17px 15px 19px; border:2px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); font-family:var(--d-sans); font-size:15px; font-weight:600; line-height:1.72; box-shadow:5px 5px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md blockquote::before { content:"“"; position:absolute; left:7px; top:-11px; color:var(--d-ink); font-family:Georgia,serif; font-size:44px; font-weight:700; line-height:1; }
+        .rlw-d-reader .rlw-reading .rlw-md blockquote p { margin:0 0 .6em; color:inherit; font-size:inherit; font-weight:inherit; line-height:inherit; }
+        .rlw-d-reader .rlw-reading .rlw-md blockquote p:last-child { margin-bottom:0; }
+        .rlw-d-reader .rlw-reading .rlw-html > blockquote:first-child { margin:0 0 26px; padding:10px 0; border:0; border-top:1.5px solid var(--d-ink); border-bottom:1.5px solid var(--d-ink); border-radius:0; background:none; color:var(--d-muted); font-family:var(--d-sans); font-size:11.5px; font-weight:400; line-height:1.7; box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-html > blockquote:first-child::before { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-html > blockquote:first-child p { margin:0; }
+        .rlw-d-reader .rlw-reading .rlw-html > blockquote:first-child strong { color:var(--d-ink); font-weight:750; }
+        .rlw-d-reader .rlw-reading .rlw-md ul,
+        .rlw-d-reader .rlw-reading .rlw-md ol { margin:0 0 1.1em; padding-left:1.3em; }
+        .rlw-d-reader .rlw-reading .rlw-md li { margin-bottom:.4em; padding-left:.08em; }
+        .rlw-d-reader .rlw-reading .rlw-md ul li::marker { color:var(--d-primary); }
+        .rlw-d-reader .rlw-reading .rlw-md ol { padding-left:0; list-style:none; counter-reset:rlw-d-li; }
+        .rlw-d-reader .rlw-reading .rlw-md ol > li { position:relative; padding-left:27px; counter-increment:rlw-d-li; }
+        .rlw-d-reader .rlw-reading .rlw-md ol > li::before { content:counter(rlw-d-li,decimal-leading-zero); position:absolute; left:0; top:3px; color:var(--d-primary); font-family:var(--d-mono); font-size:9.5px; font-weight:700; }
+        .rlw-d-reader .rlw-reading .rlw-md code { padding:1px 5px; border:1px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); font-family:var(--d-mono); font-size:.82em; }
+        .rlw-d-reader .rlw-reading .rlw-md code.math { background:#fff; font-family:"DejaVu Serif",Georgia,serif; font-size:.92em; }
+        .rlw-d-reader .rlw-reading .rlw-md pre { margin:1.4em 0; padding:15px 17px; overflow-x:auto; border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-mono); font-size:12px; line-height:1.75; box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md pre code { padding:0; border:0; background:none; color:inherit; font-size:1em; }
+        .rlw-d-reader .rlw-reading .rlw-md img { max-width:100%; height:auto; border:2px solid var(--d-ink); border-radius:0; box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md ::selection,
+        .rlw-d-reader .rlw-reading .rlw-md::selection,
+        .rlw-d-reader .rlw-main ::selection { background:var(--d-tint); color:var(--d-ink); }
+
+        /* question / experiment / expected-phenomenon paragraphs */
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-question { margin:1.6em 0 .75em; color:var(--d-ink); font-weight:500; line-height:1.72; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-question > strong:first-child { display:inline-block; padding:2px 6px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; font-weight:700; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-lab { margin:1.6em 0 .75em; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--d-body); font-size:inherit; line-height:inherit; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-lab > strong:first-child { color:var(--d-ink); font-weight:750; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-lab-note { margin:-.25em 0 1.35em; padding-left:14px; border-left:2px solid var(--d-ink); color:var(--d-muted); font-size:13px; line-height:1.72; }
+
+        /* inline refs, reading list, quotes */
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-ref-inline { padding:0 4px; border:1px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-primary); font-family:var(--d-mono); font-size:.86em; cursor:pointer; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-ref-inline:hover { background:var(--d-tint); border-color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-material { padding:0 4px; border:1px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink) !important; font-family:var(--d-mono); font-size:.78em; text-decoration:none !important; }
+        .rlw-d-reader .rlw-reading .rlw-refs { margin:12px 0 17px; padding:0; display:block; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; line-height:1.55; }
+        .rlw-d-reader .rlw-reading .rlw-refs::before { content:attr(data-label); display:block; padding:6px 9px; border-bottom:1.5px solid var(--d-ink); background:var(--d-primary); color:#fff; font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-item { display:block; padding:8px 9px; border-bottom:1px solid var(--d-hair); color:var(--d-muted); transition:background .1s ease, color .1s ease; }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-item:hover { background:#f3f7ff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-item:last-child { border-bottom:0; }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-kind { display:inline-block; margin-right:6px; padding:1px 4px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; font-weight:700; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-inline { padding:0; border:0; border-radius:0; background:none; color:var(--d-ink); font-family:var(--d-sans); font-size:inherit; font-weight:700; cursor:pointer; }
+        .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-inline:hover { color:var(--d-primary); background:none; text-decoration:underline; text-underline-offset:3px; }
+
+        /* formulas, tables, details */
+        .rlw-d-reader .rlw-reading .rlw-html math[display="block"] { display:block; margin:17px 0; padding:17px 13px; overflow-x:auto; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); text-align:center; }
+        .rlw-d-reader .rlw-reading .rlw-md p.rlw-eq { margin:17px 0; padding:17px 13px; overflow-x:auto; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-md p.rlw-eq::before { content:"EQ. " attr(data-rlw-eq); display:inline-block; margin-bottom:10px; padding:2px 6px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.04em; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-md p.rlw-eq > math[display="block"] { margin:0 auto; padding:0; border:0; background:transparent; box-shadow:none; overflow:visible; min-width:max-content; font-size:.97em; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap { margin:12px 0 18px; overflow-x:auto; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap table { display:table; width:100%; min-width:450px; border-collapse:collapse; border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-body); font-family:var(--d-sans); font-size:11.8px; line-height:1.55; }
+        .rlw-d-reader .rlw-reading .rlw-html > table { display:block; width:100%; max-width:100%; overflow-x:auto; border:2px solid var(--d-ink); border-top:2px solid var(--d-ink); border-bottom:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-body); font-family:var(--d-sans); font-size:11.8px; line-height:1.55; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap th,
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap td,
+        .rlw-d-reader .rlw-reading .rlw-html > table th,
+        .rlw-d-reader .rlw-reading .rlw-html > table td { min-width:96px; padding:8px 9px; border:1px solid var(--d-ink); background:none; vertical-align:top; text-align:left; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap th,
+        .rlw-d-reader .rlw-reading .rlw-html > table th { background:var(--d-tint); color:var(--d-ink); font-size:10.5px; font-weight:800; white-space:nowrap; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap td,
+        .rlw-d-reader .rlw-reading .rlw-html > table td { padding:9px; }
+        .rlw-d-reader .rlw-reading .rlw-d-table-wrap td:first-child,
+        .rlw-d-reader .rlw-reading .rlw-html > table td:first-child { color:var(--d-ink); font-weight:650; }
+        .rlw-d-reader .rlw-reading .rlw-html tbody tr:hover { background:#f7f9ff; }
+        .rlw-d-reader .rlw-reading .rlw-html details { margin:1.5em 0; padding:0 13px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-body); font-family:var(--d-sans); font-size:13px; line-height:1.78; box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-html details[open] { padding-bottom:12px; }
+        .rlw-d-reader .rlw-reading .rlw-html details > summary { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin:0 -13px; padding:10px 13px; color:var(--d-ink); font-weight:800; line-height:1.6; list-style:none; cursor:pointer; }
+        .rlw-d-reader .rlw-reading .rlw-html details > summary::-webkit-details-marker { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-html details > summary::before { content:"+"; display:inline-grid; place-items:center; flex:none; width:18px; height:18px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:12px; font-weight:700; line-height:1; }
+        .rlw-d-reader .rlw-reading .rlw-html details[open] > summary::before { content:"−"; }
+        .rlw-d-reader .rlw-reading .rlw-html details > summary::after { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-html details[open] > summary { margin-bottom:10px; border-bottom:1.5px solid var(--d-ink); border-radius:0; background:var(--d-tint); }
+
+        /* images & figures */
+        .rlw-d-reader .rlw-reading .rlw-figure { margin:20px 0; }
+        .rlw-d-reader .rlw-reading .rlw-figure svg,
+        .rlw-d-reader .rlw-reading .rlw-figure img { display:block; width:100%; height:auto; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-figure figcaption { margin-top:8px; color:var(--d-muted); font-family:var(--d-sans); font-size:11px; line-height:1.6; text-align:left; font-style:normal; }
+
+        /* buttons inside the article */
+        .rlw-d-reader .rlw-reading .rlw-btn { height:31px; padding:0 10px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; font-weight:700; box-shadow:none; transition:background .1s ease, transform .1s ease, box-shadow .1s ease; }
+        .rlw-d-reader .rlw-reading .rlw-btn:hover { background:var(--d-tint); border-color:var(--d-ink); color:var(--d-ink); box-shadow:none; transform:none; }
+        .rlw-d-reader .rlw-reading .rlw-btn:active { transform:translate(2px,2px); }
+        .rlw-d-reader .rlw-reading .rlw-btn.primary { border-color:var(--d-primary); background:var(--d-primary); color:#fff; box-shadow:3px 3px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-btn.primary:hover { border-color:var(--d-primary-deep); background:var(--d-primary-deep); color:#fff; }
+        .rlw-d-reader .rlw-reading .rlw-btn.primary:active { box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-btn.quiet { border-color:transparent; background:none; color:var(--d-muted); }
+        .rlw-d-reader .rlw-reading .rlw-btn.subtle-danger { color:#b3261e; }
+
+        /* banners / note composer / edit mode */
+        .rlw-d-reader .rlw-reading .rlw-reader-banner,
+        .rlw-d-reader .rlw-reading .rlw-edit-banner { margin:0 0 20px; padding:10px 12px; border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; line-height:1.65; }
+        .rlw-d-reader .rlw-reading .rlw-edit-banner { margin-bottom:16px; background:var(--d-ink); color:var(--d-tint); }
+        .rlw-d-reader .rlw-reading .rlw-note-composer { gap:8px; margin:0 0 22px; padding:14px 16px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-note-composer-head b { font-family:var(--d-sans); font-size:13px; font-weight:800; color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-note-composer-head span { font-size:10.5px; color:var(--d-muted); }
+        .rlw-d-reader .rlw-reading .rlw-note-composer input { height:34px; padding:0 10px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; }
+        .rlw-d-reader .rlw-reading .rlw-note-composer textarea { min-height:82px; padding:10px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:12px; line-height:1.7; }
+        .rlw-d-reader .rlw-reading .rlw-note-composer input:focus,
+        .rlw-d-reader .rlw-reading .rlw-note-composer textarea:focus { border-color:var(--d-primary); outline:2px solid var(--d-blue); outline-offset:2px; }
+        .rlw-d-reader .rlw-reading .rlw-add-block { padding:12px 0 0; border:0; border-top:1px dashed var(--d-hair); background:none; }
+        .rlw-d-reader .rlw-reading .rlw-add-block > span { color:var(--d-muted); font-size:10px; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-block { border-radius:0; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-block:hover { outline:1.5px dashed var(--d-primary); outline-offset:4px; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-block[contenteditable="true"]:focus { outline:2px solid var(--d-primary); outline-offset:4px; background:rgba(219,231,255,.25); }
+        .rlw-d-reader .rlw-block-tools { top:-22px; right:0; gap:4px; }
+        .rlw-d-reader .rlw-block-tools button { height:22px; padding:0 6px; border:1px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:10.5px; }
+        .rlw-d-reader .rlw-block-tools button:hover { border-color:var(--d-primary); color:var(--d-primary); }
+        .rlw-d-reader .rlw-block-menu { width:158px; padding:0; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-block-menu-item { border-radius:0; color:var(--d-ink); }
+        .rlw-d-reader .rlw-block-menu-item:hover, .rlw-d-reader .rlw-block-menu-item:focus-visible { background:var(--d-tint); }
+        .rlw-d-reader .rlw-block-menu-item span { color:var(--d-muted); }
+
+        /* recommended reading + finish card */
+        .rlw-d-reader .rlw-reading .rlw-recommended { margin:56px 0 0; padding:0; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:6px 9px; border-bottom:1.5px solid var(--d-ink); background:var(--d-primary); }
+        .rlw-d-reader .rlw-reading .rlw-recommended-title { gap:6px; font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#fff; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-icon { display:none; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-sub { font-family:var(--d-mono); font-size:9.5px; color:#fff; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-list { gap:0; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-item { gap:7px; padding:8px 9px; border:0; border-bottom:1px solid var(--d-hair); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-recommended-item:last-child { border-bottom:0; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-item:hover { background:#f3f7ff; border-color:var(--d-hair); transform:none; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-kind { padding:1px 4px; border:0; border-radius:0; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-recommended-name { font-family:var(--d-sans); font-size:11.5px; line-height:1.55; color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-recommended-code { font-family:var(--d-mono); font-size:9.5px; color:var(--d-muted); }
+        .rlw-d-reader .rlw-reading .rlw-recommended-count,
+        .rlw-d-reader .rlw-reading .rlw-recommended-arrow { color:var(--d-muted); }
+        .rlw-d-reader .rlw-reading .rlw-finish { position:relative; gap:18px; margin:56px 0 8px; padding:22px; overflow:hidden; border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); box-shadow:5px 5px 0 var(--d-blue); }
+        .rlw-d-reader .rlw-reading .rlw-finish.is-done { border-color:var(--d-ink); background:#fff; box-shadow:5px 5px 0 var(--d-blue); }
+        .rlw-d-reader .rlw-reading .rlw-finish::before { content:"CHAPTER COMPLETE"; position:absolute; top:12px; right:16px; color:var(--d-faint); font-family:var(--d-mono); font-size:8.5px; letter-spacing:.14em; }
+        .rlw-d-reader .rlw-reading .rlw-finish-stamp { width:62px; height:62px; flex:0 0 62px; border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-mono); font-size:8px; letter-spacing:.03em; box-shadow:2px 2px 0 var(--d-ink); transform:rotate(-1.2deg); }
+        .rlw-d-reader .rlw-reading .rlw-finish-stamp.is-stamped { border-color:var(--d-ink); background:var(--d-ink); color:var(--d-tint); }
+        .rlw-d-reader .rlw-reading .rlw-finish .rlw-kicker { color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; }
+        .rlw-d-reader .rlw-reading .rlw-finish h2 { margin:0 0 5px; font-family:var(--d-sans); font-size:21px; font-weight:850; line-height:1.35; color:var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-finish p { font-size:11.5px; line-height:1.7; color:var(--d-muted); }
+        .rlw-d-reader .rlw-reading .rlw-finish .rlw-btn { border-color:var(--d-ink); background:#fff; color:var(--d-ink); box-shadow:none; }
+        .rlw-d-reader .rlw-reading .rlw-finish .rlw-btn:hover { background:var(--d-tint); }
+        .rlw-d-reader .rlw-reading .rlw-finish .rlw-btn.primary { border-color:var(--d-primary); background:var(--d-primary); color:#fff; box-shadow:3px 3px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-finish .rlw-btn.primary:hover { border-color:var(--d-primary-deep); background:var(--d-primary-deep); }
+        .rlw-d-reader .rlw-reading .rlw-finish-note { color:var(--d-muted); }
+
+        /* note tags, highlighted sentences, note bubbles */
+        .rlw-d-reader .rlw-hl { padding:1px 0; border-radius:0; background:var(--d-tint); color:inherit; }
+        .rlw-d-reader .rlw-hl:hover { background:var(--d-marker); }
+        .rlw-d-reader .rlw-note-tag { position:relative; display:inline-grid; place-items:center; min-width:18px; height:18px; margin:0 2px 0 5px; padding:0 3px; border:0; border-radius:0; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:10px; font-weight:700; line-height:1; vertical-align:super; cursor:pointer; user-select:none; -webkit-user-select:none; box-shadow:none; transition:background .1s ease, color .1s ease; }
+        .rlw-d-reader .rlw-note-tag::after { content:""; position:absolute; inset:-3px; }
+        .rlw-d-reader .rlw-note-tag:hover,
+        .rlw-d-reader .rlw-note-tag:focus-visible,
+        .rlw-d-reader .rlw-note-tag.is-active { border-color:transparent; background:var(--d-tint); color:var(--d-ink); transform:none; }
+        .rlw-d-reader .rlw-note-pop { gap:10px; padding:12px 14px 13px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-note-pop::after { border-color:var(--d-ink); background:#fff; }
+        .rlw-d-reader .rlw-pop-grip { width:22px; height:22px; padding:0; border-radius:0; background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-pop-tabs { gap:4px; padding:0; border-radius:0; background:none; }
+        .rlw-d-reader .rlw-pop-tab { height:25px; border:1px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-muted); font-size:10.5px; }
+        .rlw-d-reader .rlw-pop-tab.on { background:var(--d-tint); color:var(--d-ink); font-weight:700; box-shadow:none; }
+        .rlw-d-reader .rlw-pop-close { color:var(--d-muted); }
+        .rlw-d-reader .rlw-pop-close:hover { background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-pop-quote { border-left:2px solid var(--d-ink); color:var(--d-muted); }
+        .rlw-d-reader .rlw-pop-body { scrollbar-color:rgba(15,17,21,.3) transparent; }
+        .rlw-d-reader .rlw-pop-input { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-pop-input::placeholder { color:#9096a1; }
+        .rlw-d-reader .rlw-pop-input:focus { border-color:var(--d-primary); background:#fff; }
+        .rlw-d-reader .rlw-pop-hint { color:var(--d-muted); }
+        .rlw-d-reader .rlw-pop-primary { height:32px; border-radius:0; background:var(--d-primary); color:#fff; font-weight:700; }
+        .rlw-d-reader .rlw-pop-primary:hover { background:var(--d-primary-deep); }
+        .rlw-d-reader .rlw-pop-secondary { height:32px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-pop-secondary:hover { background:var(--d-tint); }
+        .rlw-d-reader .rlw-pop-answer { border:1px solid var(--d-hair); border-radius:0; background:#f7f9ff; color:var(--d-body); font-size:11.5px; }
+        .rlw-d-reader .rlw-note-tag-pop-title { font-family:var(--d-sans); font-size:12px; font-weight:800; color:var(--d-ink); }
+        .rlw-d-reader .rlw-note-tag-pop-body { font-family:var(--d-sans); font-size:12px; line-height:1.65; color:var(--d-ink); }
+        .rlw-d-reader .rlw-note-tag-pop-foot { color:var(--d-muted); font-family:var(--d-mono); font-size:8.5px; }
+        .rlw-d-reader .rlw-note-tag-pop-foot .rlw-note-delete { width:24px; height:24px; border-radius:0; color:var(--d-muted); }
+        .rlw-d-reader .rlw-note-tag-pop-foot .rlw-note-delete:hover { background:#fdf0ee; color:#b3261e; }
+
+        /* right rail */
+        .rlw-d-reader .rlw-d-right { position:sticky; top:16px; display:flex; flex-direction:column; gap:12px; }
+        .rlw-d-reader .rlw-d-sticker { padding:11px; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); transform:rotate(-1.2deg); }
+        .rlw-d-reader .rlw-d-sticker-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+        .rlw-d-reader .rlw-d-sticker-head span:last-child { color:var(--d-muted); font-weight:400; }
+        .rlw-d-reader .rlw-d-xiaoti { display:flex; align-items:flex-start; gap:8px; }
+        .rlw-d-reader .rlw-d-xiaoti-face { display:grid; place-items:center; flex:none; width:34px; height:34px; border:0; border-radius:0; background:none; }
+        .rlw-d-reader .rlw-d-xiaoti-face svg { width:34px; height:34px; }
+        .rlw-d-reader .rlw-d-xiaoti p { margin:0; color:#4f4f4f; font-size:11px; line-height:1.65; }
+        .rlw-d-reader .rlw-d-xiaoti p b { display:block; margin-bottom:2px; color:var(--d-ink); font-size:11.5px; font-weight:800; }
+        .rlw-d-reader .rlw-d-side-action { display:inline-flex; align-items:center; gap:5px; min-height:24px; margin-top:9px; padding:0; border:0; background:none; color:var(--d-ink); font-family:var(--d-sans); font-size:11px; font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; cursor:pointer; }
+        .rlw-d-reader .rlw-d-side-action:hover { color:var(--d-primary); }
+        .rlw-d-reader .rlw-d-side-action svg { width:12px; height:12px; }
+        .rlw-d-reader .rlw-d-side-block { padding:11px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; }
+        .rlw-d-reader .rlw-d-side-block h3 { display:flex; align-items:center; justify-content:space-between; margin:0 0 7px; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; font-weight:800; }
+        .rlw-d-reader .rlw-d-side-block h3 em { padding:1px 4px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; font-style:normal; }
+        .rlw-d-reader .rlw-d-note-empty { margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; color:var(--d-muted); font-size:10.5px; line-height:1.65; }
+        .rlw-d-reader .rlw-d-due { display:flex; align-items:center; gap:6px; color:var(--d-muted); font-size:10.5px; line-height:1.6; }
+        .rlw-d-reader .rlw-d-due-dots { display:flex; gap:3px; flex:none; }
+        .rlw-d-reader .rlw-d-due-dots i { width:6px; height:6px; background:var(--d-ink); }
+        .rlw-d-reader .rlw-d-due-dots i:nth-child(4) { background:var(--d-hair); }
+        .rlw-d-reader .rlw-d-due b { color:var(--d-ink); }
+        .rlw-d-reader .rlw-d-footnote { margin:2px 0 0; color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; line-height:1.7; }
+
+        /* TOC drawer (when the left rail is hidden) */
+        .rlw-d-reader .rlw-d-toc-layer { position:absolute; inset:0; z-index:88; display:flex; }
+        .rlw-d-reader .rlw-d-toc-mask { position:absolute; inset:0; padding:0; border:0; background:rgba(15,17,21,.55); cursor:pointer; }
+        .rlw-d-reader .rlw-d-toc-panel { position:relative; display:flex; flex-direction:column; width:min(320px,86%); height:100%; padding:16px 14px; border-right:2px solid var(--d-ink); background:#fff; box-shadow:6px 0 0 var(--d-ink); animation:rlw-d-toc-in .24s cubic-bezier(.2,.8,.2,1) both; }
+        .rlw-d-reader .rlw-d-toc-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:2px solid var(--d-ink); color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.06em; }
+        .rlw-d-reader .rlw-d-toc-panel-close { width:30px; height:30px; flex:none; display:grid; place-items:center; padding:0; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); cursor:pointer; }
+        .rlw-d-reader .rlw-d-toc-panel-close:hover { background:var(--d-tint); }
+        .rlw-d-reader .rlw-d-toc-panel-list { flex:1; min-height:0; overflow-y:auto; margin-top:10px; display:flex; flex-direction:column; }
+        .rlw-d-reader .rlw-d-toc-panel-item { display:grid; grid-template-columns:26px minmax(0,1fr); gap:6px; width:100%; padding:8px 7px; border:0; border-bottom:1px solid var(--d-hair); background:none; color:var(--d-muted); font-family:var(--d-sans); font-size:11.5px; line-height:1.5; text-align:left; cursor:pointer; }
+        .rlw-d-reader .rlw-d-toc-panel-item.is-sub { padding-left:22px; font-size:11px; }
+        .rlw-d-reader .rlw-d-toc-panel-item .rlw-d-toc-n { color:var(--d-faint); font-family:var(--d-mono); font-size:9.5px; }
+        .rlw-d-reader .rlw-d-toc-panel-item:hover { background:#f0f5ff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-d-toc-panel-item.is-active { background:var(--d-tint); color:var(--d-ink); font-weight:700; }
+        .rlw-d-reader .rlw-d-toc-panel-item.is-active .rlw-d-toc-n { color:var(--d-ink); }
+        @keyframes rlw-d-toc-in { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+
+        /* toasts, modals, drawing room, companion */
+        .rlw-d-reader .rlw-toasts { top:70px; right:20px; }
+        .rlw-d-reader .rlw-toast { padding:10px 12px; border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:12px; line-height:1.55; box-shadow:4px 4px 0 var(--d-ink); animation:none; }
+        .rlw-d-reader .rlw-toast.is-error { border-color:var(--d-ink); border-left:4px solid #b3261e; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-toast-close { width:22px; height:22px; flex:0 0 22px; border:0; border-radius:0; background:none; color:var(--d-muted); }
+        .rlw-d-reader .rlw-toast-close:hover { background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-modal-mask { background:rgba(15,17,21,.55); backdrop-filter:none; }
+        .rlw-d-reader .rlw-modal { border:2px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); box-shadow:8px 8px 0 var(--d-ink); }
+        .rlw-d-reader .rlw-modal-head { padding:14px 18px; border-bottom:0; background:var(--d-ink); color:#fff; }
+        .rlw-d-reader .rlw-modal-head b { color:#fff; font-family:var(--d-sans); font-size:14px; font-weight:800; }
+        .rlw-d-reader .rlw-modal-head .rlw-kicker { color:var(--d-sky); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; }
+        .rlw-d-reader .rlw-modal-icon { width:32px; height:32px; flex:0 0 32px; border:1.5px solid var(--d-sky); border-radius:0; background:transparent; color:var(--d-sky); }
+        .rlw-d-reader .rlw-modal-close { width:30px; height:30px; flex:0 0 30px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-modal-head .rlw-modal-close { border-color:var(--d-sky); background:transparent; color:#fff; }
+        .rlw-d-reader .rlw-modal-close:hover { background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-modal-head .rlw-modal-close:hover { background:rgba(219,231,255,.18); color:#fff; }
+        .rlw-d-reader .rlw-modal-body { padding:18px 20px; }
+        .rlw-d-reader .rlw-modal-body h2 { font-family:var(--d-sans); font-size:21px; font-weight:850; line-height:1.45; color:var(--d-ink); }
+        .rlw-d-reader .rlw-modal-body > p { color:var(--d-muted); }
+        .rlw-d-reader .rlw-source { color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; }
+        .rlw-d-reader .rlw-reason { border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); font-size:11px; }
+        .rlw-d-reader .rlw-review-think { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-review-think svg { color:var(--d-primary); }
+        .rlw-d-reader .rlw-grade-row .rlw-btn { flex:1; height:34px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-weight:700; box-shadow:none; }
+        .rlw-d-reader .rlw-grade-row .rlw-btn:hover { background:var(--d-tint); }
+        .rlw-d-reader .rlw-grade-row .rlw-btn.primary { border-color:var(--d-primary); background:var(--d-primary); color:#fff; }
+        .rlw-d-reader .rlw-grade-row .rlw-btn.primary:hover { background:var(--d-primary-deep); }
+        .rlw-d-reader .rlw-answer { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-formula-editor { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-d-reader .rlw-foot-note { color:var(--d-muted); }
+        .rlw-d-reader .rlw-ref-mask { background:rgba(15,17,21,.55); backdrop-filter:none; }
+        .rlw-d-reader .rlw-ref-sheet { border-left:2px solid var(--d-ink); background:#fff; box-shadow:-4px 0 0 var(--d-ink); }
+        .rlw-d-reader .rlw-ref-head { border-bottom:1.5px solid var(--d-ink); background:#fff; }
+        .rlw-d-reader .rlw-ref-kind { color:var(--d-primary); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; }
+        .rlw-d-reader .rlw-ref-head b { color:var(--d-ink); font-family:var(--d-sans); font-weight:800; }
+        .rlw-d-reader .rlw-ref-sub { color:var(--d-muted); }
+        .rlw-d-reader .rlw-ref-open { color:var(--d-primary); }
+        .rlw-d-reader .rlw-ref-body { background:#fff; }
+        .rlw-d-reader .rlw-ref-point { border-bottom:1px solid var(--d-hair); background:#fff; }
+        .rlw-d-reader .rlw-ref-point-label { color:var(--d-muted); font-family:var(--d-mono); font-size:9px; }
+        .rlw-d-reader .rlw-ref-point mark { border-radius:0; padding:1px 2px; background:var(--d-tint); color:var(--d-ink); }
+        .rlw-d-reader .rlw-ref-foot { border-top:1.5px solid var(--d-ink); background:#fff; color:var(--d-muted); }
+        .rlw-d-reader .rlw-ref-sheet .rlw-modal-close { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-pet-d {
+          --d-ink:#0f1115; --d-body:#2c3037; --d-muted:#5f6673; --d-faint:#6c737f;
+          --d-line:#0f1115; --d-hair:#e4e7ee; --d-paper:#ffffff; --d-tint:#dbe7ff;
+          --d-marker:#c9dcff; --d-primary:#3562d8; --d-primary-deep:#2c50bb;
+          --d-blue:#4176e6; --d-electric:#5f85ff; --d-sky:#a9c2ff;
+          --d-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+          --d-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+          font-family:var(--d-sans); color:var(--d-ink);
+        }
+        .rlw-pet.rlw-pet-d { right:14px; bottom:8px; }
+        .rlw-pet-d .rlw-pet-button { width:124px; height:88px; }
+        .rlw-pet-d .rlw-pet-figure { width:124px; height:88px; filter:drop-shadow(3px 3px 0 var(--d-ink)); }
+        .rlw-pet-d .rlw-pet-name { display:none; }
+        .rlw-pet-d .rlw-pet-quip { max-width:210px; margin-bottom:8px; padding:8px 10px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11px; font-weight:700; line-height:1.55; box-shadow:3px 3px 0 var(--d-ink); animation:rlw-pet-quip-in .22s ease-out both; }
+        .rlw-pet-d .rlw-pet-tools { position:absolute; right:132px; bottom:4px; z-index:2; margin:0; padding:4px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:3px 3px 0 var(--d-ink); opacity:0; pointer-events:none; transform:translateY(4px); transition:opacity .16s ease, transform .16s ease; backdrop-filter:none; }
+        .rlw-pet-d:not(.is-open):hover .rlw-pet-tools,
+        .rlw-pet-d:not(.is-open):focus-within .rlw-pet-tools { opacity:1; pointer-events:auto; transform:none; }
+        .rlw-d-compact .rlw-pet .rlw-pet-tools { opacity:1; pointer-events:auto; transform:none; }
+        .rlw-pet-d.is-open .rlw-pet-tools { opacity:0; pointer-events:none; transform:translateY(4px); }
+        .rlw-pet-d .rlw-pet-burst i { width:5px; height:5px; border-radius:0; }
+        .rlw-pet-d .rlw-pet-figure .rlw-pet-burst i:nth-child(1) { background:var(--d-primary); }
+        .rlw-pet-d .rlw-pet-figure .rlw-pet-burst i:nth-child(2) { background:var(--d-electric); }
+        .rlw-pet-d .rlw-pet-figure .rlw-pet-burst i:nth-child(3) { background:var(--d-sky); }
+        .rlw-pet-d .rlw-pet-figure .rlw-pet-burst i:nth-child(4) { background:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-dots { padding:0; border:1px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:2px 2px 0 var(--d-ink); }
+        .rlw-pet-d .rlw-pet-dots i { border-radius:0; background:var(--d-primary); }
+        .rlw-pet-d .rlw-pet-zzz { color:var(--d-primary); font-family:var(--d-mono); }
+        .rlw-pet-d .rlw-pet-tool { border-radius:0; color:var(--d-ink); font-family:var(--d-sans); font-weight:700; }
+        .rlw-pet-d .rlw-pet-tool:hover { background:var(--d-tint); color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-tool-badge { border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-primary); color:#fff; }
+        .rlw-pet-d .rlw-pet-bubble { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); box-shadow:4px 4px 0 var(--d-ink); }
+        .rlw-pet-d .rlw-pet-bubble-name { color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; }
+        .rlw-pet-d .rlw-pet-tabs { padding:0; border:1px solid var(--d-ink); border-radius:0; background:#fff; }
+        .rlw-pet-d .rlw-pet-tab { border-radius:0; color:var(--d-muted); }
+        .rlw-pet-d .rlw-pet-tab.on { background:var(--d-tint); color:var(--d-ink); box-shadow:none; }
+        .rlw-pet-d .rlw-pet-close { border-radius:0; color:var(--d-muted); }
+        .rlw-pet-d .rlw-pet-kind { border:0; border-radius:0; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9px; }
+        .rlw-pet-d .rlw-pet-question { font-family:var(--d-sans); font-size:14px; line-height:1.65; color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-option { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-option-key { border-radius:0; }
+        .rlw-pet-d .rlw-pet-option.is-picked { border-color:var(--d-primary); background:var(--d-tint); box-shadow:none; }
+        .rlw-pet-d .rlw-pet-option.is-answer { border-color:var(--d-ink); background:var(--d-tint); color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-option.is-wrong { border-color:#b3261e; background:#fdf0ee; color:#8b1a12; }
+        .rlw-pet-d .rlw-pet-verdict { border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-verdict.is-wrong { border-color:#b3261e; background:#fdf0ee; color:#8b1a12; }
+        .rlw-pet-d .rlw-pet-input,
+        .rlw-pet-d .rlw-pet-textarea { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); }
+        .rlw-pet-d .rlw-pet-primary { border:1.5px solid var(--d-primary); border-radius:0; background:var(--d-primary); color:#fff; box-shadow:none; font-weight:700; }
+        .rlw-pet-d .rlw-pet-primary:hover { background:var(--d-primary-deep); }
+        .rlw-pet-d .rlw-pet-link { color:var(--d-primary); }
+        .rlw-pet-d .rlw-pet-msg-name { color:var(--d-primary); }
+        .rlw-pet-d .rlw-pet-msg-bubble { border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:11.5px; }
+        .rlw-pet-d .rlw-pet-msg.is-user .rlw-pet-msg-bubble { border-color:var(--d-primary); border-radius:0; background:var(--d-primary); color:#fff; }
+        .rlw-pet-d .rlw-pet-msg.is-pet .rlw-pet-msg-bubble { border-radius:0; background:#fff; }
+        .rlw-pet-d .rlw-pet-wait-dots i { border-radius:0; background:var(--d-primary); }
+        .rlw:not(.rlw-d-reader) .rlw-pet-d .rlw-pet-tools { opacity:1; pointer-events:auto; transform:none; }
+        .rlw-d-reader .rlw-empty { color:var(--d-muted); }
+        .rlw-d-reader .rlw-empty h2 { color:var(--d-ink); font-family:var(--d-sans); font-weight:850; }
+        .rlw-d-reader .rlw-empty p { color:var(--d-muted); }
+        .rlw-d-reader .rlw-empty-icon { border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-tint); color:var(--d-ink); box-shadow:none; }
+        .rlw-d-reader .rlw-empty .rlw-btn { height:34px; padding:0 14px; border:1.5px solid var(--d-primary); border-radius:0; background:var(--d-primary); color:#fff; font-family:var(--d-sans); box-shadow:3px 3px 0 var(--d-ink); }
+
+        /* motion */
+        @supports (animation-timeline: view()) {
+          .rlw-d-reader .rlw-reading .rlw-md h2 .rlw-sec-hl { animation:rlw-d-hl-in linear both; animation-timeline:view(); animation-range:entry 0% entry 45%; }
+        }
+        @keyframes rlw-d-hl-in { from { background-size:0% 100%; } to { background-size:100% 100%; } }
+        @media (prefers-reduced-motion: reduce) {
+          .rlw-d-reader .rlw-d-ribbon-track { animation:none; }
+          .rlw-d-reader .rlw-reading .rlw-md h2 .rlw-sec-hl { animation:none; background-size:100% 100%; }
+          .rlw-d-reader .rlw-d-toc-panel { animation:none; }
+        }
+
+        /* responsive: keyed to the reading panel width (classes set from ResizeObserver) */
+        .rlw-d-compact .rlw-d-grid { grid-template-columns:156px minmax(0,1fr); max-width:940px; }
+        .rlw-d-compact .rlw-d-right { display:none; }
+        .rlw-d-tight .rlw-d-grid { grid-template-columns:minmax(0,1fr); max-width:780px; padding-top:13px; }
+        .rlw-d-tight .rlw-d-left { display:none; }
+        .rlw-d-tight .rlw-d-mast-inner { grid-template-columns:96px minmax(0,1fr); }
+        .rlw-d-tight .rlw-d-mast-side { display:none; }
+        .rlw-d-tight .rlw-d-no { font-size:94px; }
+        .rlw-d-small .rlw-head { gap:7px; padding:0 10px; }
+        .rlw-d-small .rlw-brand-text small { display:none; }
+        .rlw-d-small .rlw-tabs { gap:4px; }
+        .rlw-d-small .rlw-head .rlw-tab:not(.on) { display:none; }
+        .rlw-d-small .rlw-head .rlw-tab { padding:0 7px; }
+        .rlw-d-small .rlw-map-toggle-label { display:none; }
+        .rlw-d-small .rlw-head-right .rlw-btn > span:not(.rlw-due-badge),
+        .rlw-d-small .rlw-head-right .rlw-review-quiet > span { display:none; }
+        .rlw-d-small .rlw-head-right .rlw-map-toggle { padding:0 7px; }
+        .rlw-d-small .rlw-d-mast-inner { grid-template-columns:1fr; gap:12px; padding:16px 16px 15px; }
+        .rlw-d-small .rlw-d-mast-side { display:none; }
+        .rlw-d-small .rlw-d-no { font-size:84px; }
+        .rlw-d-small .rlw-d-mast h1 { font-size:28px; }
+        .rlw-d-small .rlw-d-grid { padding:13px 14px 70px; }
+        .rlw-d-small .rlw-d-toolbar { flex-wrap:wrap; }
+        .rlw-d-small .rlw-d-progress-box { width:100%; }
+        .rlw-d-small .rlw-d-toc-panel { width:100%; }
+        .rlw-d-small .rlw-reading .rlw-experiment .rlw-exp-grid { grid-template-columns:1fr; }
+
+
+        /* ============================================================
+           知识树：焦点图 + 检查卡 + 待确认（docs/design/20）
+           视觉沿用阅读页的「黑场 + 电光蓝」，树页里黑场只给图，检查卡仍是白纸。
+           ============================================================ */
+        .rlw-tree-view {
+          --tr-ink:#0f1115; --tr-paper:#fffdf7; --tr-paper-2:#f4efe1; --tr-line:#e2dac8;
+          --tr-blue:#3562d8; --tr-blue-deep:#2c50bb; --tr-electric:#5f85ff; --tr-sky:#a9c2ff; --tr-tint:#dbe7ff;
+          --tr-red:#c2412f; --tr-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+          --tr-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+          flex:1; min-width:0; min-height:0;
+        }
+        .rlw-tree-view .rlw-tree-main {
+          width:100%; max-width:none; margin:0; padding:24px 26px 80px;
+          background:#f6f2e8; color:var(--tr-ink);
+          font-family:var(--tr-sans);
+          display:flex; flex-direction:column; gap:18px;
+        }
+        .rlw-tree-view .rlw-tree-kicker { display:inline-block; color:var(--tr-blue); font-family:var(--tr-mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; }
+        .rlw-tree-view .rlw-tree-hero {
+          display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:end;
+          padding:24px 26px 22px; border:2px solid var(--tr-ink); background:var(--tr-ink); color:#fff;
+          box-shadow:8px 8px 0 var(--tr-tint);
+        }
+        .rlw-tree-view .rlw-tree-hero .rlw-tree-kicker { color:var(--tr-sky); }
+        .rlw-tree-view .rlw-tree-hero h1 { margin:8px 0 8px; font-family:var(--tr-sans); font-size:34px; line-height:1.15; font-weight:900; letter-spacing:-.02em; color:#fff; }
+        .rlw-tree-view .rlw-tree-lede { margin:0; max-width:62ch; color:#c9d3e4; font-size:13px; line-height:1.75; }
+        .rlw-tree-view .rlw-tree-stats { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+        .rlw-tree-view .rlw-tree-stat { display:inline-flex; align-items:baseline; gap:6px; padding:6px 10px; border:1.5px solid #3a465c; background:#151a23; color:#fff; }
+        .rlw-tree-view .rlw-tree-stat b { font-family:var(--tr-mono); font-size:16px; color:var(--tr-electric); }
+        .rlw-tree-view .rlw-tree-stat small { font-size:10.5px; color:#aab4c7; }
+        .rlw-tree-view .rlw-tree-stat.is-hot { border-color:var(--tr-electric); background:#1a2742; }
+        .rlw-tree-view .rlw-tree-hero-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+        .rlw-tree-view .rlw-tree-progress-card { min-width:170px; padding:12px 14px; border:1.5px solid #3a465c; background:#151a23; }
+        .rlw-tree-view .rlw-tree-progress-card b { display:block; margin:4px 0 2px; font-family:var(--tr-mono); font-size:20px; color:#fff; }
+        .rlw-tree-view .rlw-tree-progress-card p { margin:0; color:#9aa6ba; font-size:10.5px; line-height:1.55; }
+        .rlw-tree-view .rlw-tree-hero-side .rlw-tree-btn { border-color:#fff; background:#fff; color:var(--tr-ink); box-shadow:3px 3px 0 var(--tr-electric); }
+        .rlw-tree-view .rlw-tree-hero-side .rlw-tree-btn:hover { background:var(--tr-tint); }
+
+        .rlw-tree-view .rlw-tree-btn {
+          display:inline-flex; align-items:center; justify-content:center; gap:5px;
+          min-height:30px; padding:0 11px; border:1.5px solid var(--tr-ink); border-radius:0;
+          background:#fff; color:var(--tr-ink); font:700 11.5px/1.2 var(--tr-sans);
+          box-shadow:2px 2px 0 var(--tr-ink); cursor:pointer; white-space:nowrap;
+          transition:transform .1s ease, box-shadow .1s ease, background .12s ease;
+        }
+        .rlw-tree-view .rlw-tree-btn:hover { background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-btn:active { transform:translate(2px, 2px); box-shadow:none; }
+        .rlw-tree-view .rlw-tree-btn:disabled { opacity:.45; cursor:default; transform:none; box-shadow:none; }
+        .rlw-tree-view .rlw-tree-btn.primary { border-color:var(--tr-blue); background:var(--tr-blue); color:#fff; box-shadow:2px 2px 0 var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-btn.primary:hover { background:var(--tr-blue-deep); }
+        .rlw-tree-view .rlw-tree-btn.subtle-danger { color:var(--tr-red); border-color:var(--tr-red); box-shadow:2px 2px 0 rgba(194,65,47,.25); }
+        .rlw-tree-view .rlw-tree-link {
+          border:0; background:none; padding:0; color:var(--tr-blue); font:700 11px/1.4 var(--tr-sans);
+          text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+        }
+        .rlw-tree-view .rlw-tree-muted { margin:4px 0; color:#6a6f78; font-size:11px; line-height:1.65; }
+
+        .rlw-tree-view .rlw-tree-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+        .rlw-tree-view .rlw-tree-section-head h2 { margin:2px 0 4px; font-family:var(--tr-sans); font-size:20px; font-weight:850; line-height:1.3; color:var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-section-head p { margin:0; color:#6a6f78; font-size:11.5px; line-height:1.6; }
+
+        .rlw-tree-view .rlw-tree-pending { padding:18px 20px; border:1.5px dashed var(--tr-blue); background:#fff; }
+        .rlw-tree-view .rlw-tree-pending-list { display:flex; flex-direction:column; gap:12px; margin-top:14px; }
+        .rlw-tree-view .rlw-tree-batch { border:1.5px solid var(--tr-ink); background:var(--tr-paper); }
+        .rlw-tree-view .rlw-tree-batch-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-bottom:1.5px solid var(--tr-ink); background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-batch-head b { display:block; font-size:12.5px; color:var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-batch-head span { display:block; margin-top:2px; color:#4a5568; font-size:10.5px; }
+        .rlw-tree-view .rlw-tree-batch-items { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0; }
+        .rlw-tree-view .rlw-tree-batch-item { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border:0; border-right:1px dashed var(--tr-line); border-bottom:1px dashed var(--tr-line); background:transparent; color:var(--tr-ink); text-align:left; cursor:pointer; }
+        .rlw-tree-view .rlw-tree-batch-item:hover { background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-batch-item b { font-size:12px; line-height:1.45; }
+        .rlw-tree-view .rlw-tree-batch-item small { color:#6a6f78; font-size:10.5px; line-height:1.55; }
+
+        .rlw-tree-view .rlw-tree-chapters { padding:16px 18px; border:1.5px solid var(--tr-line); background:#fff; }
+        .rlw-tree-view .rlw-tree-chapter-list { display:flex; flex-direction:column; margin-top:10px; }
+        .rlw-tree-view .rlw-tree-chapter-row { display:flex; align-items:center; gap:12px; padding:10px 2px; border-top:1px solid var(--tr-line); }
+        .rlw-tree-view .rlw-tree-chapter-row:first-child { border-top:0; }
+        .rlw-tree-view .rlw-tree-chapter-row.is-error .rlw-tree-chapter-copy span { color:var(--tr-red); }
+        .rlw-tree-view .rlw-tree-chapter-no { flex:0 0 52px; color:var(--tr-blue); font-family:var(--tr-mono); font-size:10px; font-weight:700; letter-spacing:.04em; }
+        .rlw-tree-view .rlw-tree-chapter-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+        .rlw-tree-view .rlw-tree-chapter-copy b { font-size:12.5px; font-weight:700; line-height:1.45; }
+        .rlw-tree-view .rlw-tree-chapter-copy span { color:#6a6f78; font-size:10.5px; }
+
+        .rlw-tree-view .rlw-tree-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 14px; padding:12px 14px; border:1.5px solid var(--tr-ink); background:#fff; }
+        .rlw-tree-view .rlw-tree-field { display:flex; flex-direction:column; gap:4px; font-size:10px; color:#6a6f78; }
+        .rlw-tree-view .rlw-tree-field select { height:30px; padding:0 26px 0 8px; border:1.5px solid var(--tr-ink); border-radius:0; background:#fff; color:var(--tr-ink); font:600 11.5px var(--tr-sans); }
+        .rlw-tree-view .rlw-tree-check { display:inline-flex; align-items:center; gap:6px; height:30px; color:var(--tr-ink); font-size:11.5px; cursor:pointer; }
+        .rlw-tree-view .rlw-tree-check input { accent-color:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-toolbar-spacer { flex:1; }
+
+        .rlw-tree-view .rlw-tree-layout { display:grid; grid-template-columns:190px minmax(0,1fr) 320px; gap:16px; align-items:start; }
+        .rlw-tree-view .rlw-tree-index { border:1.5px solid var(--tr-ink); background:#fff; max-height:680px; display:flex; flex-direction:column; }
+        .rlw-tree-view .rlw-tree-index-head { display:flex; align-items:center; justify-content:space-between; padding:10px 10px 8px; border-bottom:1.5px solid var(--tr-ink); font-family:var(--tr-mono); font-size:10px; color:var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-index-head b { color:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-search { width:calc(100% - 16px); height:30px; margin:8px; padding:0 8px; border:1.5px solid var(--tr-line); border-radius:0; background:var(--tr-paper); color:var(--tr-ink); font-size:11px; }
+        .rlw-tree-view .rlw-tree-index-list { overflow:auto; padding:0 4px 6px; display:flex; flex-direction:column; gap:1px; }
+        .rlw-tree-view .rlw-tree-index-item { display:flex; align-items:center; gap:6px; padding:7px 6px; border:0; border-left:3px solid transparent; background:none; color:var(--tr-ink); text-align:left; cursor:pointer; }
+        .rlw-tree-view .rlw-tree-index-item:hover { background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-index-item.is-on { border-left-color:var(--tr-blue); background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-index-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; font-weight:600; }
+        .rlw-tree-view .rlw-tree-index-item small { flex:0 0 auto; color:#8a8f98; font-size:9px; }
+        .rlw-tree-view .rlw-tree-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-dot.is-paper { background:#8a5a20; }
+        .rlw-tree-view .rlw-tree-dot.is-proposed { background:#fff; border:1.5px dashed var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-dot.is-weak { background:var(--tr-red); }
+
+        .rlw-tree-view .rlw-tree-graph-panel { min-width:0; border:1.5px solid var(--tr-ink); background:#fff; }
+        .rlw-tree-view .rlw-tree-graph-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 14px; border-bottom:1.5px solid var(--tr-ink); background:#fff; }
+        .rlw-tree-view .rlw-tree-graph-head h2 { margin:2px 0 3px; font-size:18px; font-weight:850; line-height:1.3; color:var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-graph-head p { margin:0; color:#6a6f78; font-size:10.5px; line-height:1.55; }
+        .rlw-tree-view .rlw-tree-canvas {
+          position:relative; height:560px; overflow:hidden;
+          background-color:#0b0e14;
+          background-image:linear-gradient(rgba(95,133,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(95,133,255,.08) 1px, transparent 1px);
+          background-size:32px 32px;
+        }
+        .rlw-tree-view .rlw-tree-canvas::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 50%, rgba(53,98,216,.18), transparent 62%); }
+        .rlw-tree-view .rlw-tree-lines { position:absolute; inset:0; width:100%; height:100%; }
+        .rlw-tree-view .rlw-tree-line { stroke:#5f85ff; stroke-width:1.4; opacity:.75; }
+        .rlw-tree-view .rlw-tree-line.is-proposed { stroke:#a9c2ff; stroke-dasharray:5 5; opacity:.85; }
+        .rlw-tree-view .rlw-tree-line.is-weak { stroke:#ff7a66; }
+        .rlw-tree-view .rlw-tree-line.is-selected { stroke:#fff; stroke-width:2.4; opacity:1; }
+        .rlw-tree-view .rlw-tree-node {
+          position:absolute; z-index:2; transform:translate(-50%, -50%);
+          width:142px; min-height:44px; padding:7px 9px; display:flex; flex-direction:column; gap:2px;
+          border:1.5px solid var(--tr-ink); border-radius:0; background:#fff; color:var(--tr-ink);
+          text-align:left; cursor:pointer; box-shadow:3px 3px 0 rgba(95,133,255,.75);
+          transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+        }
+        .rlw-tree-view .rlw-tree-node:hover { transform:translate(-50%, -50%) translateY(-2px); background:#f2f6ff; }
+        .rlw-tree-view .rlw-tree-node.is-paper { background:#f5efe2; box-shadow:3px 3px 0 rgba(170,128,70,.6); }
+        .rlw-tree-view .rlw-tree-node.is-proposed { border-style:dashed; background:#eef3ff; }
+        .rlw-tree-view .rlw-tree-node.is-focus { border-color:#fff; background:var(--tr-electric); color:#fff; box-shadow:0 0 0 3px var(--tr-ink), 0 0 0 5px var(--tr-electric), 5px 5px 0 rgba(169,194,255,.6); z-index:4; }
+        .rlw-tree-view .rlw-tree-node.is-focus .rlw-tree-node-kind { color:#dbe7ff; }
+        .rlw-tree-view .rlw-tree-node.is-selected { outline:2px solid #fff; outline-offset:3px; }
+        .rlw-tree-view .rlw-tree-node.is-weak { border-color:#ff8a75; }
+        .rlw-tree-view .rlw-tree-node-kind { color:#4a5b80; font-family:var(--tr-mono); font-size:8.5px; letter-spacing:.02em; }
+        .rlw-tree-view .rlw-tree-node b { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:11.5px; line-height:1.35; font-weight:750; }
+        .rlw-tree-view .rlw-tree-edge-label {
+          position:absolute; z-index:3; transform:translate(-50%, -50%);
+          padding:2px 6px; border:1px solid #5f85ff; border-radius:0; background:#0b0e14; color:#dbe7ff;
+          font-family:var(--tr-mono); font-size:9px; line-height:1.3; cursor:pointer; opacity:.9;
+        }
+        .rlw-tree-view .rlw-tree-edge-label:hover, .rlw-tree-view .rlw-tree-edge-label.is-on { background:var(--tr-electric); color:#fff; border-color:#fff; opacity:1; }
+        .rlw-tree-view .rlw-tree-edge-label.is-proposed { border-style:dashed; }
+        .rlw-tree-view .rlw-tree-legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:9px 12px; border-top:1.5px solid var(--tr-ink); background:var(--tr-paper-2); color:#5a6068; font-size:10px; }
+        .rlw-tree-view .rlw-tree-graph-empty { padding:54px 24px; text-align:center; background:#0b0e14; color:#fff; }
+        .rlw-tree-view .rlw-tree-empty-mark { display:inline-grid; place-items:center; width:54px; height:54px; border:1.5px solid var(--tr-electric); color:var(--tr-electric); transform:rotate(-4deg); }
+        .rlw-tree-view .rlw-tree-graph-empty h3 { margin:14px 0 6px; font-size:18px; color:#fff; }
+        .rlw-tree-view .rlw-tree-graph-empty p { margin:0 auto 16px; max-width:46ch; color:#aab4c7; font-size:11.5px; line-height:1.7; }
+        .rlw-tree-view .rlw-tree-graph-empty .rlw-tree-btn { border-color:#fff; background:#fff; color:var(--tr-ink); }
+
+        .rlw-tree-view .rlw-tree-inspector { min-width:0; position:sticky; top:12px; }
+        .rlw-tree-view .rlw-tree-card { border:1.5px solid var(--tr-ink); background:#fff; color:var(--tr-ink); box-shadow:4px 4px 0 var(--tr-tint); padding:14px; }
+        .rlw-tree-view .rlw-tree-card-empty { padding:20px 16px; }
+        .rlw-tree-view .rlw-tree-card-empty h2 { margin:6px 0 6px; font-size:18px; }
+        .rlw-tree-view .rlw-tree-card-empty p { margin:0; color:#6a6f78; font-size:11.5px; line-height:1.7; }
+        .rlw-tree-view .rlw-tree-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .rlw-tree-view .rlw-tree-kind { color:var(--tr-blue); font-family:var(--tr-mono); font-size:9px; letter-spacing:.05em; }
+        .rlw-tree-view .rlw-tree-iconclose { width:24px; height:24px; display:inline-grid; place-items:center; border:1.5px solid var(--tr-ink); background:#fff; color:var(--tr-ink); cursor:pointer; }
+        .rlw-tree-view .rlw-tree-card h2 { margin:6px 0 8px; font-family:var(--tr-sans); font-size:22px; line-height:1.25; font-weight:900; letter-spacing:-.01em; }
+        .rlw-tree-view .rlw-tree-def p { margin:0 0 4px; font-size:12.5px; line-height:1.7; color:#2c3037; }
+        .rlw-tree-view .rlw-tree-def-input { width:100%; min-height:64px; padding:8px; border:1.5px solid var(--tr-ink); border-radius:0; background:var(--tr-paper); color:var(--tr-ink); font:12px/1.6 var(--tr-sans); resize:vertical; }
+        .rlw-tree-view .rlw-tree-inline-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:8px; }
+        .rlw-tree-view .rlw-tree-aliases { display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 4px; }
+        .rlw-tree-view .rlw-tree-aliases span { padding:2px 6px; border:1px solid var(--tr-line); background:var(--tr-paper-2); color:#5a6068; font-size:10px; }
+        .rlw-tree-view .rlw-tree-paper-meta p { margin:0; color:#5a6068; font-size:11px; line-height:1.65; }
+        .rlw-tree-view .rlw-tree-paper-meta a.rlw-tree-btn { text-decoration:none; }
+        .rlw-tree-view .rlw-tree-proposal { margin-top:10px; padding:10px; border:1.5px dashed var(--tr-blue); background:#f3f7ff; }
+        .rlw-tree-view .rlw-tree-proposal .rlw-tree-inline-actions { margin-top:0; }
+        .rlw-tree-view .rlw-tree-merge { display:flex; gap:6px; margin-top:8px; }
+        .rlw-tree-view .rlw-tree-merge select { flex:1; min-width:0; height:30px; border:1.5px solid var(--tr-ink); border-radius:0; background:#fff; color:var(--tr-ink); font:11px var(--tr-sans); }
+        .rlw-tree-view .rlw-tree-card-section { margin-top:14px; padding-top:12px; border-top:1px dashed var(--tr-line); }
+        .rlw-tree-view .rlw-tree-card-section h3 { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 7px; font-size:11.5px; font-weight:800; color:var(--tr-ink); }
+        .rlw-tree-view .rlw-tree-card-section h3 em { font-style:normal; font-family:var(--tr-mono); font-size:10px; color:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-source { width:100%; display:flex; flex-direction:column; gap:2px; margin-bottom:6px; padding:8px 9px; border:1px solid var(--tr-line); border-left:3px solid var(--tr-blue); background:var(--tr-paper); color:var(--tr-ink); text-align:left; cursor:pointer; }
+        .rlw-tree-view .rlw-tree-source:hover { background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-source.is-stale { border-left-color:#c2412f; background:#fff4f0; }
+        .rlw-tree-view .rlw-tree-source-meta { color:#6a6f78; font-family:var(--tr-mono); font-size:8.5px; }
+        .rlw-tree-view .rlw-tree-source-quote { font-size:11px; line-height:1.6; color:#2c3037; }
+        .rlw-tree-view .rlw-tree-edge-group { margin-bottom:8px; }
+        .rlw-tree-view .rlw-tree-edge-type { display:inline-block; margin-bottom:4px; padding:2px 6px; background:var(--tr-ink); color:#fff; font-family:var(--tr-mono); font-size:8.5px; }
+        .rlw-tree-view .rlw-tree-relation { width:100%; display:flex; flex-direction:column; gap:2px; margin-bottom:5px; padding:7px 8px; border:1px solid var(--tr-line); background:#fff; color:var(--tr-ink); text-align:left; cursor:pointer; }
+        .rlw-tree-view .rlw-tree-relation:hover { background:var(--tr-tint); border-color:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-relation b { font-size:11px; }
+        .rlw-tree-view .rlw-tree-relation span { color:#5a6068; font-size:10.5px; line-height:1.55; }
+        .rlw-tree-view .rlw-tree-relation.is-weak { border-left:3px solid var(--tr-red); }
+        .rlw-tree-view .rlw-tree-endpoints { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; }
+        .rlw-tree-view .rlw-tree-endpoint { padding:4px 8px; border:1.5px solid var(--tr-ink); background:#fff; color:var(--tr-ink); font:700 11px var(--tr-sans); cursor:pointer; }
+        .rlw-tree-view .rlw-tree-endpoint:hover { background:var(--tr-tint); }
+        .rlw-tree-view .rlw-tree-endpoint.is-proposed { border-style:dashed; background:#eef3ff; }
+        .rlw-tree-view .rlw-tree-endpoints > span { color:var(--tr-blue); font-family:var(--tr-mono); }
+        .rlw-tree-view .rlw-tree-note { margin:0 0 6px; padding:7px 9px; border-left:3px solid #d4b06a; background:#fffaf0; color:#3b3a36; font-size:11px; line-height:1.65; }
+        .rlw-tree-view .rlw-tree-question { display:flex; flex-direction:column; gap:3px; margin-bottom:7px; }
+        .rlw-tree-view .rlw-tree-question p { margin:0; font-size:11px; line-height:1.6; color:#2c3037; }
+        .rlw-tree-view .rlw-tree-qstatus { align-self:flex-start; padding:1px 5px; border:1px solid var(--tr-line); color:#5a6068; font-family:var(--tr-mono); font-size:8px; }
+        .rlw-tree-view .rlw-tree-qstatus.is-active { border-color:var(--tr-blue); color:var(--tr-blue); }
+        .rlw-tree-view .rlw-tree-qstatus.is-pending { border-style:dashed; }
+        .rlw-tree-view .rlw-tree-card-foot { margin-top:12px; padding-top:10px; border-top:1.5px solid var(--tr-ink); }
+
+        .rlw-tree-view .rlw-tree-batch-item .rlw-tree-kind { color:var(--tr-blue); }
+
+        /* 阅读页：树增长 / 失败提示 + 从树跳回原文时闪一下 */
+        .rlw-reader-view .rlw-reader-banner { display:flex; align-items:center; gap:8px; }
+        .rlw-reader-view .rlw-reader-banner.is-error { border-color:#c2412f; background:#fff4f0; color:#7a2418; }
+        .rlw-reader-view .rlw-reader-banner-link { border:0; background:none; padding:0 2px; color:var(--d-primary); font:700 11px var(--d-sans); display:inline-flex; align-items:center; gap:3px; cursor:pointer; white-space:nowrap; margin-left:auto; }
+        .rlw-reader-view .rlw-reader-banner-link:hover { text-decoration:underline; }
+        .rlw-reading [data-block-id].is-tree-target { animation:rlw-tree-target 2s ease; }
+        @keyframes rlw-tree-target {
+          0% { background:rgba(53,98,216,.26); box-shadow:0 0 0 4px rgba(53,98,216,.28); }
+          100% { background:transparent; box-shadow:0 0 0 4px rgba(53,98,216,0); }
+        }
+
+        /* 后台队列运行中时，阅读页按钮保持可读的忙状态 */
+        .rlw-d-btn:disabled { opacity:.55; cursor:default; }
+        .rlw-wiki-card.is-proposed { border-style:dashed; border-color:var(--tr-blue); }
+
+        .rlw-tree-mode .rlw-map { display:none; }
+        .rlw-tree-mode .rlw-map-scrim { display:none; }
+        .rlw-tree-mode .rlw-head .rlw-map-toggle { display:none; }
+        .rlw-compact .rlw-tree-view .rlw-tree-layout { grid-template-columns:minmax(0,1fr) 300px; }
+        .rlw-compact .rlw-tree-view .rlw-tree-index { display:none; }
+        .rlw-tree-view .rlw-tree-graph-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; }
+        .rlw-tree-view .rlw-tree-focus-select { display:none; max-width:220px; height:30px; padding:0 8px; border:1.5px solid var(--tr-ink); border-radius:0; background:#fff; color:var(--tr-ink); font:600 11px var(--tr-sans); }
+        .rlw-compact .rlw-tree-view .rlw-tree-focus-select, .rlw-narrow .rlw-tree-view .rlw-tree-focus-select { display:block; }
+        .rlw-tree-view .rlw-tree-canvas-hint { position:absolute; left:50%; bottom:12px; z-index:5; transform:translateX(-50%); max-width:80%; padding:5px 9px; border:1px solid var(--tr-electric); background:#0b0e14; color:#dbe7ff; font:10.5px/1.5 var(--tr-sans); text-align:center; }
+        .rlw-compact .rlw-tree-view .rlw-tree-canvas { height:500px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-main { padding:16px 14px 70px; gap:14px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-hero { grid-template-columns:1fr; padding:18px 16px; box-shadow:5px 5px 0 var(--tr-tint); }
+        .rlw-narrow .rlw-tree-view .rlw-tree-hero h1 { font-size:27px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-hero-side { align-items:flex-start; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-layout { grid-template-columns:1fr; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-inspector { position:static; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-canvas { height:470px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-node { width:118px; padding:6px 7px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-node b { font-size:10.5px; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-batch-head { flex-direction:column; align-items:flex-start; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-chapter-row { flex-wrap:wrap; }
+        .rlw-narrow .rlw-tree-view .rlw-tree-chapter-copy { flex-basis:calc(100% - 70px); }
+        @media (max-width: 1180px) {
+          .rlw-tree-view .rlw-tree-layout { grid-template-columns:minmax(0,1fr) 300px; }
+          .rlw-tree-view .rlw-tree-index { display:none; }
+          .rlw-tree-view .rlw-tree-focus-select { display:block; }
+        }
+        @media (max-width: 820px) {
+          .rlw-tree-view .rlw-tree-main { padding:16px 14px 70px; gap:14px; }
+          .rlw-tree-view .rlw-tree-hero { grid-template-columns:1fr; padding:18px 16px; box-shadow:5px 5px 0 var(--tr-tint); }
+          .rlw-tree-view .rlw-tree-hero h1 { font-size:27px; }
+          .rlw-tree-view .rlw-tree-hero-side { align-items:flex-start; }
+          .rlw-tree-view .rlw-tree-layout { grid-template-columns:1fr; }
+          .rlw-tree-view .rlw-tree-inspector { position:static; }
+          .rlw-tree-view .rlw-tree-canvas { height:480px; }
+          .rlw-tree-view .rlw-tree-node { width:118px; padding:6px 7px; }
+          .rlw-tree-view .rlw-tree-node b { font-size:10.5px; }
+          .rlw-tree-view .rlw-tree-batch-head { flex-direction:column; align-items:flex-start; }
+          .rlw-tree-view .rlw-tree-chapter-row { flex-wrap:wrap; }
+          .rlw-tree-view .rlw-tree-chapter-copy { flex-basis:calc(100% - 70px); }
+        }
+        @media (max-width: 520px) {
+          .rlw-tree-view .rlw-tree-canvas { height:430px; }
+          .rlw-tree-view .rlw-tree-node { width:100px; }
+          .rlw-tree-view .rlw-tree-node-kind { font-size:7.5px; }
+          .rlw-tree-view .rlw-tree-stats { gap:5px; }
+        }
+
       `)
     }
 
@@ -7280,6 +11076,7 @@ window.__ModuleLoader__.load({
         anchor.innerHTML = span.innerHTML
         span.replaceWith(anchor)
       }
+      for (const node of [...clone.querySelectorAll('.rlw-experiment-lab')]) node.classList.remove('rlw-experiment-lab')
       for (const node of [...clone.querySelectorAll('.rlw-lab, .rlw-question, .rlw-lab-note')]) {
         node.classList.remove('rlw-lab', 'rlw-question', 'rlw-lab-note')
         if (!node.classList.length) node.removeAttribute('class')

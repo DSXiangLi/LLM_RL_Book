@@ -19,6 +19,20 @@ test('chapter reading HTML keeps existing note anchors stable', async () => {
   assert.match(html, /data-block-id="ch01\.b048".{0,200}预期现象|data-block-id="ch01\.b048".{0,200}σ/)
 })
 
+test('I5 keeps a mount point for the interactive experiment', async () => {
+  const html = await readChapter('ch02')
+  assert.match(html, /<div class="rlw-experiment" data-rlw-experiment="i5"><\/div>/)
+})
+
+test('chapter 1 keeps mount points for the three lab windows', async () => {
+  const html = await readChapter('ch01')
+  for (const kind of ['i1', 'i2', 'i3']) {
+    assert.match(html, new RegExp(`<div class="rlw-experiment" data-rlw-experiment="${kind}"></div>`))
+  }
+  const anchors = [...html.matchAll(/<p[^>]*data-block-id="ch01\.(?:b029|b046|b073)"[^>]*>/g)]
+  assert.equal(anchors.length, 3, 'experiment paragraphs keep their original block anchors')
+})
+
 test('inline reading candidates have precise locations and no block-level wrappers', async () => {
   for (const [id, minBlocks] of [['ch01', 7], ['ch02', 14]]) {
     const html = await readChapter(id)
@@ -101,3 +115,27 @@ test('paper candidates open local copies and the paper library index is complete
   }
 })
 
+
+test('knowledge-tree block index matches reading HTML and paper refs resolve locally', async () => {
+  const materials = JSON.parse(await readFile(path.join(root, 'content/materials.json'), 'utf8'))
+  for (const id of ['ch01', 'ch02']) {
+    const html = await readChapter(id)
+    const index = JSON.parse(await readFile(path.join(root, 'content/chapters', `${id}.blocks.json`), 'utf8'))
+    assert.equal(index.chapterId, id)
+    const htmlIds = [...html.matchAll(/data-block-id="([^"]+)"/g)].map((match) => match[1])
+    assert.deepEqual(index.blocks.map((block) => block.id), htmlIds, `${id}: block ids must match HTML order`)
+    for (const block of index.blocks) {
+      assert.ok(block.kind, `${block.id} needs a kind`)
+      if (block.kind !== 'hr') assert.ok(block.text.length > 0, `${block.id} needs text for extraction`)
+      assert.match(block.hash, /^[0-9a-f]{16}$/)
+      if (block.kind === 'heading' && block.level === 2) assert.equal(block.sectionId, block.id)
+      else if (block.sectionId) assert.ok(htmlIds.includes(block.sectionId), `${block.id} sectionId points at a real h2`)
+    }
+    assert.ok(index.refs.length > 0, `${id} should extract paper refs`)
+    for (const ref of index.refs) {
+      assert.equal(materials[ref.materialId]?.kind, 'paper', `ref ${ref.id} must resolve to a local paper`)
+      assert.ok(htmlIds.includes(ref.anchorBlockId), `ref ${ref.id} must anchor to a reading block`)
+      assert.equal(ref.title, materials[ref.materialId].title)
+    }
+  }
+})

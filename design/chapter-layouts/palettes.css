@@ -1,0 +1,91 @@
+/* ============================================================
+   黑场专色调色盘 · 章节专色变量
+   只换专色，不换墨（--d-ink）、纸（--d-paper）、灰与字体。
+   用法：在章节容器上写 data-palette="blue|red|green|magenta|amber|violet"。
+   - 整页换专色：把 --d-primary / --d-primary-deep / --d-blue /
+                 --d-electric / --d-sky / --d-tint / --d-marker
+                 分别映射到 --ch-*。
+   - 只换章节记号（推荐）：行动蓝（--d-primary / --d-primary-deep /
+     --d-blue）保持电光蓝，只把 --d-electric / --d-sky / --d-tint /
+     --d-marker 映射到 --ch-*，并用 --ch-primary 给章格专属件着色。
+   所有白字/浅底组合的对比度见 palettes.html 与 docs/design/21 §8。
+   ============================================================ */
+[data-palette="blue"] {
+  --ch-primary: #3562d8;
+  --ch-primary-deep: #2c50bb;
+  --ch-blue: #4176e6;
+  --ch-electric: #5f85ff;
+  --ch-sky: #a9c2ff;
+  --ch-tint: #dbe7ff;
+  --ch-marker: #c9dcff;
+}
+[data-palette="red"] {
+  --ch-primary: #c0392b;
+  --ch-primary-deep: #9f2b21;
+  --ch-blue: #e25647;
+  --ch-electric: #ff6f5e;
+  --ch-sky: #ffb4a8;
+  --ch-tint: #ffe0db;
+  --ch-marker: #ffc9c0;
+}
+[data-palette="green"] {
+  --ch-primary: #1f7a4c;
+  --ch-primary-deep: #155f3a;
+  --ch-blue: #2da468;
+  --ch-electric: #63e29b;
+  --ch-sky: #b4f4cd;
+  --ch-tint: #dbf6e6;
+  --ch-marker: #c6f1d7;
+}
+[data-palette="magenta"] {
+  --ch-primary: #b02a6b;
+  --ch-primary-deep: #8c2056;
+  --ch-blue: #d24a8d;
+  --ch-electric: #ff73c6;
+  --ch-sky: #ffbce2;
+  --ch-tint: #ffe0ef;
+  --ch-marker: #ffc9e4;
+}
+[data-palette="amber"] {
+  --ch-primary: #a65a00;
+  --ch-primary-deep: #844700;
+  --ch-blue: #d17a1a;
+  --ch-electric: #ffb52e;
+  --ch-sky: #ffd79e;
+  --ch-tint: #ffe9cb;
+  --ch-marker: #ffd9a6;
+}
+[data-palette="violet"] {
+  --ch-primary: #5a3fc0;
+  --ch-primary-deep: #4830a0;
+  --ch-blue: #7c5ee0;
+  --ch-electric: #b79cff;
+  --ch-sky: #d9ccff;
+  --ch-tint: #e8e0ff;
+  --ch-marker: #d8ccff;
+}
+
+/* ---------- 两种接法：整页换 / 只换章节记号 ---------- */
+/* 整页换：七支 token 全部跟随章节专色。页面上会写 <div class="z" data-palette="red"> */
+.z[data-palette] {
+  --d-primary: var(--ch-primary);
+  --d-primary-deep: var(--ch-primary-deep);
+  --d-blue: var(--ch-blue);
+  --d-electric: var(--ch-electric);
+  --d-sky: var(--ch-sky);
+  --d-tint: var(--ch-tint);
+  --d-marker: var(--ch-marker);
+}
+/* 只换章节记号（推荐）：主按钮 / 焦点 / 回顾 / 路线图仍是电光蓝；
+   只换黑场章号、黑场小字、浅底、荧光笔，并让跑马灯用章节专色。
+   页面上写 <div class="z palette-marks" data-palette="red"> */
+.z[data-palette].palette-marks {
+  --d-primary: #3562d8;
+  --d-primary-deep: #2c50bb;
+  --d-blue: #4176e6;
+  --d-electric: var(--ch-electric);
+  --d-sky: var(--ch-sky);
+  --d-tint: var(--ch-tint);
+  --d-marker: var(--ch-marker);
+}
+.z[data-palette].palette-marks .z-ribbon { background: var(--ch-primary); }

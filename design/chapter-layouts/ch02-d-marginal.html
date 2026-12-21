@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方向 D · 页边 — 第 2 章</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ============================================================
+   章格 D · 页边本
+   不变：tokens、顶栏、黑场封面、电光蓝章号、白纸正文、小梯/批注栏。
+   变：左边一条「书脊」刻度代替目录树；封面底部加一条 0→10 的章节尺；
+       正文左侧留出宽页边，问题、断言、命题都写在页边，正文只留讲述。
+   ============================================================ */
+.vd-inner { max-width: 1160px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+/* masthead：封面 + 章节尺 */
+.vd-mast { padding: 22px 0 0; }
+.vd-cover { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 22px; align-items: start; }
+.vd-no { color: var(--d-electric); font-size: 116px; font-weight: 900; line-height: .74; letter-spacing: -.09em; text-shadow: 4px 4px 0 rgba(255, 255, 255, .1); }
+.vd-cover-copy { min-width: 0; padding-top: 4px; }
+.vd-cover-copy .z-meta { margin-top: 14px; }
+.vd-cover-side { margin-top: 26px; }
+.vd-ruler { display: flex; align-items: flex-start; gap: 16px; margin-top: 18px; padding: 11px 0 13px; border-top: 1px solid rgba(255, 255, 255, .3); overflow-x: auto; }
+.vd-ruler-label { flex: none; width: 118px; color: var(--d-sky); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
+.vd-ruler ol { display: flex; align-items: stretch; gap: 0; flex: 1; min-width: max-content; margin: 0; padding: 0; list-style: none; }
+.vd-ruler li { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 46px; padding: 0 7px; border-left: 1px solid rgba(255, 255, 255, .25); color: #b8c3dc; }
+.vd-ruler li b { font-family: var(--d-mono); font-size: 12px; font-weight: 700; color: var(--d-sky); }
+.vd-ruler li span { font-size: 10px; line-height: 1.35; white-space: nowrap; }
+.vd-ruler li.is-on { color: #fff; }
+.vd-ruler li.is-on b { color: var(--d-electric); }
+
+/* grid：书脊 · 页边+正文 · 右栏 */
+.vd-grid { display: grid; grid-template-columns: 52px minmax(0, 1fr) 176px; gap: 20px; max-width: 1160px; margin: 0 auto; padding: 0 24px 90px; align-items: start; }
+.vd-toolbar { grid-column: 1 / -1; }
+
+/* 书脊刻度 */
+.vd-spine { position: sticky; top: 74px; display: flex; flex-direction: column; border: 1.5px solid var(--d-ink); background: #fff; }
+.vd-spine-label { padding: 6px 0; background: var(--d-ink); color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-align: center; }
+.vd-tick { display: grid; place-items: center; height: 32px; border: 0; border-bottom: 1px solid var(--d-hair); background: #fff; color: var(--d-muted); font-family: var(--d-mono); font-size: 10px; cursor: pointer; transition: background .1s ease, color .1s ease; }
+.vd-tick:last-child { border-bottom: 0; }
+.vd-tick:hover { background: var(--d-tint); color: var(--d-ink); }
+.vd-tick.is-active { background: var(--d-ink); color: var(--d-electric); font-weight: 700; }
+
+/* 每节：宽页边 + 正文 */
+.vd-main { min-width: 0; }
+.vd-sec { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 18px; padding: 22px 0 28px; }
+.vd-sec + .vd-sec { border-top: 2px solid var(--d-ink); }
+.vd-margin { padding-top: 3px; }
+.vd-mno { display: block; color: var(--d-ink); font-family: var(--d-mono); font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.vd-margin::before { content: ""; display: block; width: 100%; height: 2px; margin-bottom: 8px; background: var(--d-ink); }
+.vd-mtag { display: inline-block; margin: 9px 0 6px; padding: 2px 6px; background: var(--d-ink); color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+.vd-mtext { margin: 0; color: var(--d-muted); font-size: 11px; line-height: 1.65; }
+.vd-mq { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; align-items: start; margin: 9px 0 0; padding-top: 9px; border-top: 1px solid var(--d-hair); }
+.vd-mq i { display: grid; place-items: center; width: 26px; height: 26px; background: var(--d-ink); color: var(--d-tint); font-family: var(--d-mono); font-size: 13px; font-style: normal; font-weight: 700; }
+.vd-mq p { margin: 0; color: var(--d-ink); font-size: 11.5px; font-weight: 600; line-height: 1.65; }
+.vd-mmeta { display: block; margin-top: 10px; color: var(--d-faint); font-family: var(--d-mono); font-size: 9.5px; letter-spacing: .04em; }
+
+.vd-body { min-width: 0; }
+.vd-body h2 { margin: 0 0 13px; padding-left: 3px; color: var(--d-ink); font-size: clamp(24px, 2.4vw, 31px); font-weight: 850; line-height: 1.24; letter-spacing: -.035em; text-wrap: balance; }
+.vd-body h2 .z-mark { padding: 0 3px; }
+.vd-body h3 { margin: 22px 0 8px; font-size: 16px; }
+.vd-body p { font-size: 14.8px; }
+
+/* 公式：页边式标签 */
+.vd-formula { margin: 16px 0; padding: 15px 12px; border: 2px solid var(--d-ink); background: #fff; box-shadow: 4px 4px 0 var(--d-ink); overflow-x: auto; }
+.vd-formula-tag { display: inline-block; margin-bottom: 8px; padding: 2px 6px; background: var(--d-ink); color: var(--d-tint); font-family: var(--d-mono); font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+.vd-formula math { display: block; min-width: max-content; margin: 0 auto; font-size: .95em; }
+
+.vd-right { position: sticky; top: 74px; display: flex; flex-direction: column; gap: 12px; align-self: start; }
+.vd-end { grid-column: 2 / 3; }
+
+@media (max-width: 1180px) {
+  .vd-grid { grid-template-columns: 52px minmax(0, 1fr); }
+  .vd-right { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vd-end { grid-column: 2 / 3; }
+}
+@media (max-width: 980px) {
+  .vd-cover { grid-template-columns: 86px minmax(0, 1fr); }
+  .vd-cover-side { display: none; }
+  .vd-no { font-size: 88px; }
+}
+@media (max-width: 840px) {
+  .vd-grid { grid-template-columns: minmax(0, 1fr); }
+  .vd-spine { display: none; }
+  .vd-sec { grid-template-columns: 1fr; gap: 10px; }
+  .vd-margin { padding: 10px 12px; background: #f6f9ff; border-left: 3px solid var(--d-primary); }
+  .vd-margin::before { display: none; }
+  .vd-margin .vd-mno { display: inline; margin-right: 8px; }
+  .vd-margin .vd-mtag { margin: 0 0 0 6px; }
+  .vd-right { display: flex; }
+  .vd-toolbar { flex-wrap: wrap; }
+  .vd-end { grid-column: 1 / -1; }
+  .vd-ruler-label { display: none; }
+  .vd-ruler { margin-top: 14px; }
+}
+@media (max-width: 600px) {
+  .vd-cover { grid-template-columns: 1fr; gap: 10px; }
+  .vd-no { font-size: 76px; }
+  .vd-mq { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .z-ribbon-track { animation: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7.5 7.5 0 0 1 19 11M17.8 15.8A7.5 7.5 0 0 1 5 13"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v13l-5 5H5Z"/><path d="M14 21v-5h5M8 8h8M8 12h5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="m14 6 4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+
+<div class="z">
+  <header class="z-top">
+    <div class="z-brand">
+      <span class="z-brand-mark"><svg class="icon"><use href="#i-book"/></svg></span>
+      <span><b>RL 学习工作台</b><small>STUDY ZINE / NO.02</small></span>
+    </div>
+    <nav class="z-tabs" aria-label="工作台视图">
+      <button class="z-tab" type="button">总览</button>
+      <button class="z-tab is-active" type="button" aria-current="page">阅读</button>
+      <button class="z-tab" type="button">知识树</button>
+    </nav>
+    <div class="z-top-right">
+      <button class="z-top-btn" type="button"><svg class="icon"><use href="#i-map"/></svg><span>路线图</span></button>
+      <button class="z-iconbtn" type="button" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button>
+      <button class="z-review" type="button"><svg class="icon"><use href="#i-spark"/></svg><span>回顾</span><span class="z-review-badge">4</span></button>
+    </div>
+  </header>
+
+  <header class="z-mast vd-mast">
+    <div class="vd-inner">
+      <div class="vd-cover">
+        <div class="vd-no" aria-hidden="true">02</div>
+        <div class="vd-cover-copy">
+          <div class="z-kicker">LLM RL / Chapter 02</div>
+          <h1>从示范到评价：<span>RL 换了什么，又没换什么</span></h1>
+          <div class="z-meta"><span>第 2 章</span><span>11 节</span><span>4h</span><span>已编辑</span><span>0 条批注</span></div>
+        </div>
+        <div class="vd-cover-side">
+          <div class="z-stamp"><small>READ THIS SHEET</small><b>换掉<br>示范</b><i aria-hidden="true"></i></div>
+        </div>
+      </div>
+      <div class="vd-ruler" aria-label="章节刻度">
+        <span class="vd-ruler-label">0 → 10<br>章节刻度</span>
+        <ol>
+          <li class="is-on"><b>0</b><span>缺口</span></li>
+          <li><b>1</b><span>信号</span></li>
+          <li><b>2</b><span>公式</span></li>
+          <li><b>3</b><span>采样</span></li>
+          <li><b>4</b><span>代理</span></li>
+          <li><b>5</b><span>流水线</span></li>
+          <li><b>6</b><span>小结</span></li>
+          <li><b>7</b><span>自测</span></li>
+          <li><b>8</b><span>误解</span></li>
+          <li><b>9</b><span>猜想</span></li>
+          <li><b>10</b><span>论文</span></li>
+        </ol>
+      </div>
+    </div>
+  </header>
+
+  <div class="z-ribbon" aria-hidden="true">
+    <div class="z-ribbon-track">
+      <span>FROM DEMONSTRATION TO EVALUATION</span><span>✳</span><span>从示范到评价</span><span>✳</span><span>READ THE PAPER · LEAVE A NOTE · ASK THE LADDER</span><span>✳</span>
+      <span>FROM DEMONSTRATION TO EVALUATION</span><span>✳</span><span>从示范到评价</span><span>✳</span><span>READ THE PAPER · LEAVE A NOTE · ASK THE LADDER</span><span>✳</span>
+    </div>
+  </div>
+
+  <div class="vd-grid">
+    <div class="z-toolbar vd-toolbar">
+      <div class="z-actions">
+        <button class="z-btn" type="button"><svg class="icon"><use href="#i-list"/></svg>目录</button>
+        <button class="z-btn" type="button"><svg class="icon"><use href="#i-note"/></svg>记一条</button>
+        <button class="z-btn" type="button"><svg class="icon"><use href="#i-pen"/></svg>编辑页面</button>
+        <button class="z-btn primary" type="button"><svg class="icon"><use href="#i-spark"/></svg>整理本章</button>
+        <button class="z-btn quiet" type="button">恢复原文</button>
+      </div>
+      <div class="z-progress">
+        <div class="z-progress-head"><span>已读 <b>0%</b></span><span>每 10% 小梯问一句</span></div>
+        <div class="z-progress-track" aria-hidden="true"><i class="z-progress-fill" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <nav class="vd-spine" aria-label="章节刻度">
+      <div class="vd-spine-label">CH.02</div>
+      <button class="vd-tick is-active" type="button" aria-label="第 0 节">0</button>
+      <button class="vd-tick" type="button" aria-label="第 1 节">1</button>
+      <button class="vd-tick" type="button" aria-label="第 2 节">2</button>
+      <button class="vd-tick" type="button" aria-label="第 3 节">3</button>
+      <button class="vd-tick" type="button" aria-label="第 4 节">4</button>
+      <button class="vd-tick" type="button" aria-label="第 5 节">5</button>
+      <button class="vd-tick" type="button" aria-label="第 6 节">6</button>
+      <button class="vd-tick" type="button" aria-label="第 7 节">7</button>
+      <button class="vd-tick" type="button" aria-label="第 8 节">8</button>
+      <button class="vd-tick" type="button" aria-label="第 9 节">9</button>
+      <button class="vd-tick" type="button" aria-label="第 10 节">10</button>
+    </nav>
+
+    <main class="z-main vd-main">
+      <article>
+        <section class="vd-sec" id="d-s0">
+          <aside class="vd-margin">
+            <span class="vd-mno">§ 0</span>
+            <span class="vd-mtag">起点</span>
+            <p class="vd-mtext">第 1 章的四个失效，是这一章的起点：下一种信号要补哪一块？</p>
+            <span class="vd-mmeta">F1—F4 / 过滤式 SFT</span>
+          </aside>
+          <div class="vd-body">
+            <h2><span class="z-mark">第 1 章留下的四个缺口</span></h2>
+            <p>第 1 章留下的问题是：<strong>RL 比过滤式 SFT 多了什么？</strong></p>
+            <div class="z-table-wrap">
+              <table class="z-table">
+                <caption>FOUR GAPS / 第 1 章的四个失效与下一种信号</caption>
+                <thead><tr><th>失效</th><th>下一种信号需要……</th><th>过滤式 SFT</th></tr></thead>
+                <tbody>
+                  <tr><td>F1 形状失配</td><td>对<strong>任意</strong> y 可评价</td><td>部分</td></tr>
+                  <tr><td>F2 示范者上限</td><td>来自判断而非写作</td><td class="yes">✓ 可以</td></tr>
+                  <tr><td>F3 复合误差</td><td>作用在模型自己的样本上</td><td class="yes">✓ 可以</td></tr>
+                  <tr><td>F4 知识失配、无负信号</td><td>含相对 / 负信息</td><td class="no">× 不行</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>已经有人做过类似的对照：把拒绝采样做得足够认真（例如 RAFT++），在部分推理任务上，训练前期的表现能追上 GRPO；较大的差别出现在训练后期，比如熵和探索上（Xiong et al., 2025）。如果这类结果能推广，“RL 是另一个物种”的说法就不成立。</p>
+            <div class="z-quote"><p>RL 比过滤式 SFT 多了什么？——把示范换成评价，换掉的到底是什么？</p></div>
+          </div>
+        </section>
+
+        <section class="vd-sec" id="d-s1">
+          <aside class="vd-margin">
+            <span class="vd-mno">§ 1</span>
+            <span class="vd-mtag">页边问题</span>
+            <div class="vd-mq"><i>?</i><p>SFT 的训练信号只来自示范。评价必须来自“判断”，而不是“写作”。判断从哪来？</p></div>
+            <span class="vd-mmeta">SIGNAL / 从点到函数</span>
+          </aside>
+          <div class="vd-body">
+            <h2><span class="z-mark">信号：从点到函数</span></h2>
+            <h3>一个干净的例子</h3>
+            <p>没有人能示范一个模拟机器人如何后空翻，但看两段视频，选出“哪段更像后空翻”却很容易。Christiano et al.（2017）在 Hopper 机器人上做了这件事：约 900 次人类比较，不到一小时，就学会了后空翻。</p>
+            <div class="z-refs">
+              <div class="z-refs-label">延伸阅读 · 候选</div>
+              <button class="z-ref" type="button"><span class="kind">PAPER</span><span>Christiano 2017 —— 约 900 次人类比较学会后空翻（p.8 / §3.2）。</span></button>
+              <button class="z-ref" type="button"><span class="kind">LECT</span><span>CS224R L08 p.20–22 —— 从人类偏好学奖励函数。</span></button>
+            </div>
+            <p>这是“认得出 ⊋ 写得出”最干净的一个例子。人能判断一段动作好不好，却写不出产生它的控制序列。</p>
+            <h3>三种奖励来源</h3>
+            <div class="z-table-wrap">
+              <table class="z-table">
+                <caption>REWARD SOURCES / 奖励函数 R(x, y) 的值从哪里来</caption>
+                <thead><tr><th>来源</th><th>形式</th><th>对没见过的回答怎么取值</th><th>主要风险</th></tr></thead>
+                <tbody>
+                  <tr><td>人逐条评分</td><td>r(x, y)</td><td><strong>只在被评到的 y 上有值</strong></td><td>贵、跨人不一致</td></tr>
+                  <tr><td>学出来的奖励模型</td><td>r<sub>φ</sub></td><td><strong>外推</strong>，由归纳偏置决定</td><td>分布外出错；被优化时被利用</td></tr>
+                  <tr><td>程序验证器</td><td>答案匹配、单元测试</td><td>精确，但<strong>只对可验证任务</strong>有定义</td><td>只验结果；覆盖面窄</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="vd-sec" id="d-s2">
+          <aside class="vd-margin">
+            <span class="vd-mno">§ 2</span>
+            <span class="vd-mtag">页边问题</span>
+            <div class="vd-mq"><i>?</i><p>SFT 从数据里得到梯度，RL 从奖励里得到梯度。它们到底差在哪？</p></div>
+            <span class="vd-mmeta">ONE GRADIENT / ★</span>
+          </aside>
+          <div class="vd-body">
+            <h2><span class="z-mark">统一视角：SFT 与策略梯度是同一个公式</span></h2>
+            <h3>对数导数</h3>
+            <p>对任意不依赖 y 的基线 b(x)，</p>
+            <div class="vd-formula">
+              <span class="vd-formula-tag">EQ. 2.1</span>
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>=</mo>
+                  <msub><mi>𝔼</mi><mi>x</mi></msub><msub><mi>𝔼</mi><mrow><mi>y</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub>
+                  <mrow><mo>[</mo><mi>R</mi><mo form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix">)</mo><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo form="postfix">)</mo><mo>]</mo></mrow>
+                </mrow>
+              </math>
+            </div>
+            <p>把 R 换成 R − b，期望不变：由前置检查 Q1，<span class="z-mi">E<sub>π</sub>[b ∇log π] = 0</span>。</p>
+            <h3>统一式</h3>
+            <p>这里 q 是采样分布，w 是每个样本的权重。</p>
+            <div class="vd-formula">
+              <span class="vd-formula-tag">EQ. 2.2 / ★</span>
+              <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                <mrow>
+                  <mi>g</mi><mo form="prefix">(</mo><mi>θ</mi><mo form="postfix">)</mo><mo>=</mo>
+                  <msub><mi>𝔼</mi><mi>x</mi></msub><msub><mi>𝔼</mi><mrow><mi>y</mi><mo>∼</mo><mi>q</mi><mo form="prefix">(</mo><mo>·</mo><mo>∣</mo><mi>x</mi><mo form="postfix">)</mo></mrow></msub>
+                  <mrow><mo>[</mo><mi>w</mi><mo form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix">)</mo><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo form="prefix">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo form="postfix">)</mo><mo>]</mo></mrow>
+                </mrow>
+              </math>
+            </div>
+            <div class="z-table-wrap">
+              <table class="z-table">
+                <caption>ONE GRADIENT, TWO KNOBS / 差别只在 q 和 w</caption>
+                <thead><tr><th>方法</th><th>采样分布 q</th><th>权重 w</th></tr></thead>
+                <tbody>
+                  <tr><td>SFT</td><td>数据 p̂</td><td>1</td></tr>
+                  <tr><td>过滤式 SFT 第 k 轮</td><td>π<sub>θk</sub></td><td>1[R ≥ τ] / Z<sub>k</sub></td></tr>
+                  <tr><td>REINFORCE</td><td>π<sub>θ</sub></td><td>R</td></tr>
+                  <tr><td>带基线 / advantage</td><td>π<sub>θ</sub></td><td>R − b</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>只有 q = π<sub>θ</sub> 时，（★）才是 ∇J 的无偏估计。q 滞后于 π<sub>θ</sub>，就是 off-policy。</p>
+            <h3>正样本和负样本的期望梯度相同</h3>
+            <p>对二元奖励 R ∈ {0, 1}，w<sub>+</sub> = R、w<sub>−</sub> = R − 1、w<sub>b</sub> = R − J 给出同一个期望梯度。因此，在 on-policy 且基线精确的条件下，“负样本带来全新信息”在<strong>总体期望</strong>层面不成立；差别全在<strong>有限样本的动力学</strong>上。</p>
+            <div class="z-quote"><p>哪个答案更好，这个更新并不知道。</p></div>
+            <div class="z-exp">
+              <div class="z-exp-top">
+                <div><span class="z-exp-kicker"><i></i>OBSERVATORY // I4</span><h3>同一个梯度，不同的采样与权重设置</h3></div>
+                <span class="z-exp-tag">约 3 分钟</span>
+              </div>
+              <p>左图是奖励 R 的地形，右图是当前策略的概率分布。地形上有两座山：近处的 A（高 0.6），远处且更窄的 B（高 0.95）。</p>
+              <div class="z-exp-note"><b>要推翻的信念</b>“RL 采样到哪里，就能学到哪里。”</div>
+              <div style="margin-top:12px"><button class="z-exp-open" type="button"><svg class="icon"><use href="#i-play"/></svg>打开观测窗</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="vd-sec">
+          <aside class="vd-margin">
+            <span class="vd-mno">§ 8</span>
+            <span class="vd-mtag">页边提醒</span>
+            <p class="vd-mtext">先别急着给 RL 加戏。大多数误解，都来自把 q 和 w 当成一个东西。</p>
+            <span class="vd-mmeta">MISCONCEPTIONS</span>
+          </aside>
+          <div class="vd-body">
+            <h2><span class="z-mark">常见误解</span></h2>
+            <div class="z-table-wrap">
+              <table class="z-table">
+                <caption>误解与精确化</caption>
+                <thead><tr><th>误解</th><th>精确化</th></tr></thead>
+                <tbody>
+                  <tr><td>“RL 是另一个物种”</td><td>同属 (q, w) 族；差别在 q 和 w 的选择</td></tr>
+                  <tr><td>“负样本把模型推向好答案”</td><td>负样本的更新按现有概率重新分配，不指向“好”</td></tr>
+                  <tr><td>“RL 探索整个回答空间”</td><td>受采样支撑和起步概率约束</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <details class="z-details">
+              <summary>自测：SFT、过滤式 SFT、REINFORCE 各自的 q 和 w 是什么？</summary>
+              <div class="z-details-body"><p>SFT：q = p̂，w = 1。过滤式：q = π<sub>k</sub>，w = 1[R ≥ τ] / Z。REINFORCE：q = π<sub>θ</sub>，w = R。</p></div>
+            </details>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <aside class="vd-right" aria-label="小梯与批注">
+      <div class="z-sticker">
+        <div class="z-sticker-head"><span>小梯 / LADDER</span><span>陪伴中</span></div>
+        <div class="z-petrow">
+          <svg class="z-petface" viewBox="0 0 40 46" aria-hidden="true">
+            <path d="M11 16 6 6l10 6" fill="#fff" stroke="#0f1115" stroke-width="2.4"/>
+            <path d="M29 16 34 6l-10 6" fill="#fff" stroke="#0f1115" stroke-width="2.4"/>
+            <circle cx="20" cy="22" r="13" fill="#dbe7ff" stroke="#0f1115" stroke-width="2.6"/>
+            <path d="M20 9V4" stroke="#0f1115" stroke-width="2.4"/><circle cx="20" cy="3" r="1.8" fill="#5f85ff"/>
+            <circle cx="15" cy="22" r="1.5" fill="#0f1115"/><circle cx="25" cy="22" r="1.5" fill="#0f1115"/>
+            <path d="M16.5 28c2 1.6 5 1.6 7 0" fill="none" stroke="#0f1115" stroke-width="2" stroke-linecap="round"/>
+            <rect x="16" y="32" width="8" height="10" fill="#0f1115"/><path d="M16 35h8M16 39h8" stroke="#5f85ff" stroke-width="2"/>
+          </svg>
+          <p><b>读到 §2 了？</b>停在这里：SFT 和 RL 的差别，用一句话说，是哪两个东西？</p>
+        </div>
+        <button class="z-side-action" type="button">现在问我 →</button>
+      </div>
+      <div class="z-side-block">
+        <h3>批注 <em>0</em></h3>
+        <p class="z-note-empty">选中正文里的句子，写一条只属于你的注。</p>
+      </div>
+      <div class="z-side-block">
+        <h3>今日到期 <em>4</em></h3>
+        <div class="z-due"><span class="z-due-dots"><i></i><i></i><i></i><i></i></span><span>来自第 1 章 · <b>前缀偏移</b></span></div>
+      </div>
+      <p class="z-footnote">ZINE D / 2026<br>BLACK · ELECTRIC BLUE · WHITE</p>
+    </aside>
+
+    <div class="vd-end">
+      <div class="z-end">
+        <div>
+          <div class="z-end-kicker">END OF CHAPTER 02 / 收下这一章</div>
+          <h3>把三问答回去，再带走一个问题</h3>
+          <p>RL 不是另一个物种：它换的是采样分布 q 和权重 w。留下你还没想通的那一条。</p>
+          <button class="z-end-btn" type="button">收下这一章<svg class="icon"><use href="#i-check"/></svg></button>
+        </div>
+        <div class="z-end-no" aria-hidden="true">02</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

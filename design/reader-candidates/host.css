@@ -1,0 +1,100 @@
+/* ─────────────────────────────────────────────────────────────
+   DSH host shell — shared context for the 5 reader candidates.
+   This is NOT part of the learning plugin; it is here so each
+   candidate is judged against the real outer frame it will live in.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --host-side: 280px;
+  --host-ink: #0f1115;
+  --host-muted: #6b707a;
+  --host-line: rgba(15, 17, 21, .08);
+  --host-line-strong: rgba(15, 17, 21, .12);
+  --host-side-bg: #f9fafb;
+  --host-hover: rgba(15, 17, 21, .045);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  color: var(--host-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+a { color: inherit; }
+svg.icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dsh-app { display: flex; width: 100%; height: 100vh; overflow: hidden; background: #fff; }
+
+/* sidebar */
+.dsh-side {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--host-side);
+  width: var(--host-side);
+  min-height: 0;
+  padding: 0 11px 10px;
+  overflow: hidden;
+  background: var(--host-side-bg);
+  border-right: 1px solid var(--host-line-strong);
+}
+.dsh-logo-row { display: flex; align-items: center; gap: 9px; height: 62px; flex: 0 0 62px; padding: 0 3px 0 4px; }
+.dsh-logo { display: inline-flex; align-items: center; width: 27px; height: 24px; color: var(--host-ink); }
+.dsh-logo .icon { width: 24px; height: 18px; fill: currentColor; stroke: none; }
+.dsh-brand { font-size: 17px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.dsh-collapse { display: grid; place-items: center; width: 28px; height: 28px; margin-left: auto; color: #4b5058; border: 0; border-radius: 8px; background: transparent; }
+.dsh-new { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 0 0 38px; height: 38px; margin-bottom: 15px; color: var(--host-ink); font-size: 14px; font-weight: 500; background: #fff; border: 1px solid var(--host-line-strong); border-radius: 12px; }
+.dsh-new .icon { width: 16px; height: 16px; }
+.dsh-nav { display: flex; flex-direction: column; gap: 1px; }
+.dsh-nav-item { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; color: var(--host-ink); font-size: 14px; white-space: nowrap; border-radius: 8px; }
+.dsh-nav-item .icon { color: #454a53; }
+.dsh-nav-item.is-active { background: #eceef1; font-weight: 500; }
+.dsh-nav-end { display: inline-flex; align-items: center; margin-left: auto; color: #6b707a; }
+.dsh-nav-end .icon { width: 14px; height: 14px; }
+.dsh-ws { min-height: 0; margin-top: 21px; }
+.dsh-ws-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; margin-bottom: 8px; color: var(--host-muted); font-size: 13px; }
+.dsh-ws-tools { display: inline-flex; align-items: center; gap: 10px; }
+.dsh-ws-tools .icon { width: 16px; height: 16px; color: #555a63; }
+.dsh-ws-name { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; color: #2b2e35; font-size: 14px; }
+.dsh-ws-name .icon { width: 17px; height: 17px; color: #50555e; }
+.dsh-thread { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 28px; overflow: hidden; color: #555a63; font-size: 13px; white-space: nowrap; border-radius: 8px; }
+.dsh-thread > span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.dsh-thread time { flex: none; color: var(--host-muted); font-size: 12px; }
+.dsh-thread.is-active { color: var(--host-ink); background: #eceef1; }
+.dsh-thread.is-active time { color: #59606a; }
+.dsh-ws-more { padding: 8px 8px 0 28px; color: var(--host-muted); font-size: 13px; }
+.dsh-side-foot { display: flex; align-items: center; gap: 10px; height: 40px; margin-top: auto; padding: 0 8px; color: #2b2e35; font-size: 14px; }
+.dsh-side-foot .icon { color: #454a53; }
+
+/* app pane */
+.dsh-main { position: relative; flex: 1; min-width: 0; height: 100%; overflow: hidden; background: #fff; }
+.plugin { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.plugin-scroll { flex: 1; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.plugin-scroll::-webkit-scrollbar { width: 10px; }
+.plugin-scroll::-webkit-scrollbar-thumb { background: rgba(15, 17, 21, .16); border: 3px solid transparent; border-radius: 8px; background-clip: padding-box; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 1100px) {
+  .dsh-side { display: none; }
+  .dsh-app { display: block; }
+  .dsh-main { width: 100%; height: 100vh; }
+}

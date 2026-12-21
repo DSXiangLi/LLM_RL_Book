@@ -1,34 +1,59 @@
 /**
  * Host-facing service: one object the DSH plugin routes and tools can share.
  * No HTTP / no DSH imports so it stays unit-testable.
+ *
+ * 知识树（docs/design/20）：章节只作为证据来源，树存概念 / 论文 / 关系 / 问题；
+ * Wiki 已删除，旧目录在 init 时归档为 wiki-archive/。
  */
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { WikiStore } from './wiki-store.mjs'
+import { TreeStore, TreeError, edgeKey } from './tree-store.mjs'
 import { ReviewStore, validateItem } from './review-store.mjs'
+import {
+  TREE_EXTRACTION_SYSTEM,
+  applyTreeExtraction,
+  buildTreeExtractionPrompt,
+  contentBlocks,
+  nextBatchInfo,
+  parseTreeExtraction,
+  sliceBlocks,
+  treeStats,
+} from './tree-extractor.mjs'
+import { confirmTarget, mergeConcepts, rejectTarget, updateDefinition as updateTreeDefinition } from './tree-actions.mjs'
 
 function countSections(html) {
   return (String(html || '').match(/<h2[\s>]/gi) || []).length
 }
 
+function sourceIsStale(source, blocksByChapter) {
+  const chapter = blocksByChapter.get(source.chapterId)
+  if (!chapter) return true
+  const block = (chapter.blocks || []).find((item) => item.id === source.blockId)
+  if (!block) return true
+  if (source.blockHash) return block.hash !== source.blockHash
+  return false
+}
+
 export class LearningService {
   /**
-   * @param {{root?:string, topic?:string, now?:() => Date}} [options]
+   * @param {{root?:string, topic?:string, referenceDir?:string, now?:() => Date}} [options]
    */
   constructor(options = {}) {
     this.root = path.resolve(options.root || path.join(process.env.HOME || '.', '.dsh/learning'))
     this.topic = options.topic || 'LLM RL'
     this.referenceDir = options.referenceDir || null
     this.contentDir = fileURLToPath(new URL('../content/chapters/', import.meta.url))
-    this.wiki = new WikiStore(path.join(this.root, 'wiki'), { topic: this.topic })
+    this.tree = new TreeStore(path.join(this.root, 'tree'), { topic: this.topic, now: options.now })
     this.review = new ReviewStore(path.join(this.root, 'workbench.db'), {
       now: options.now ? () => options.now().getTime() : undefined,
     })
     this.petEveryPercent = normalizePetStep(options.petEveryPercent)
     this.petContextPath = path.join(this.root, 'pet-context.md')
     this.petQuizzes = new Map()
+    this.treeJobs = new Map()
     this.#ready = false
   }
 
@@ -36,8 +61,9 @@ export class LearningService {
 
   async init() {
     if (this.#ready) return this
-    await this.wiki.init()
+    await this.tree.init()
     await mkdir(this.root, { recursive: true })
+    await this.#archiveLegacyWiki()
     try {
       await writeFile(this.petContextPath, PET_CONTEXT_DEFAULT, { encoding: 'utf8', flag: 'wx' })
     } catch (error) {
@@ -54,17 +80,34 @@ export class LearningService {
     return this
   }
 
+  /** 旧 Wiki 目录不硬删，改名归档，不再参与任何流程（设计 §6.2）。 */
+  async #archiveLegacyWiki() {
+    const legacy = path.join(this.root, 'wiki')
+    if (!existsSync(legacy)) return
+    let target = path.join(this.root, 'wiki-archive')
+    if (existsSync(target)) target = path.join(this.root, `wiki-archive-${Date.now()}`)
+    try {
+      await rename(legacy, target)
+      await this.tree.appendLog({ action: 'wiki.archive', from: legacy, to: target })
+    } catch { /* 归档失败不影响学习工作台；旧目录保留但不再读写 */ }
+  }
+
   async status() {
     await this.init()
-    const pages = await this.wiki.listPages()
+    const stats = treeStats(await this.tree.readTree())
+    const reviews = this.review.stats()
     return {
       ok: true,
       root: this.root,
       topic: this.topic,
-      pages: pages.length,
-      due: this.review.stats().due,
-      reviews: this.review.stats(),
+      due: reviews.due,
+      reviews,
       recentNotes: this.review.recentNotes(3),
+      concepts: stats.concepts,
+      papers: stats.papers,
+      edges: stats.edges,
+      pending: stats.pending,
+      tree: stats,
       pet: {
         everyPercent: this.petEveryPercent,
         contextPath: this.petContextPath,
@@ -235,58 +278,149 @@ export class LearningService {
     }
   }
 
+  async #requireChapter(id) {
+    const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
+    const chapter = index.find((entry) => entry.id === id)
+    if (!chapter) {
+      const error = new Error(`章节不存在：${id}`)
+      error.code = 'chapter-not-found'
+      error.status = 404
+      throw error
+    }
+    return chapter
+  }
+
+  async #chapterBlocks(chapterId) {
+    const file = path.join(this.contentDir, `${chapterId}.blocks.json`)
+    try {
+      return JSON.parse(await readFile(file, 'utf8'))
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        throw new TreeError('blocks-missing', `缺少 ${chapterId} 的块索引，请先运行 npm run content:build`, 400)
+      }
+      throw error
+    }
+  }
+
+  async #materials() {
+    return JSON.parse(await readFile(path.join(this.contentDir, '../materials.json'), 'utf8'))
+  }
+
+  #jobView(chapterId) {
+    const job = this.treeJobs.get(chapterId)
+    return {
+      running: Boolean(job?.running),
+      pendingThrough: job?.pending?.throughBlockId || null,
+      lastResult: job?.lastResult || null,
+      lastError: job?.lastError || null,
+    }
+  }
+
+  #jobsView() {
+    const jobs = {}
+    for (const chapterId of this.treeJobs.keys()) jobs[chapterId] = this.#jobView(chapterId)
+    return jobs
+  }
+
+  async #chapterStates(extraction, tree) {
+    const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
+    const states = []
+    const blocksByChapter = new Map()
+    for (const chapter of index) {
+      let blocks = null
+      try { blocks = await this.#chapterBlocks(chapter.id) } catch { /* 没有块索引时只显示本章还不能整理 */ }
+      if (blocks) blocksByChapter.set(chapter.id, blocks)
+      const entry = extraction.chapters?.[chapter.id] || {}
+      const lastBlockId = blocks?.blocks?.[blocks.blocks.length - 1]?.id || null
+      states.push({
+        id: chapter.id,
+        title: chapter.title,
+        hasBlocks: Boolean(blocks),
+        sections: (blocks?.blocks || [])
+          .filter((block) => block.kind === 'heading' && block.level === 2)
+          .map((block) => ({ id: block.id, text: block.text })),
+        contentHash: blocks?.contentHash || null,
+        extractedHash: entry.contentHash || null,
+        throughBlockId: entry.throughBlockId || null,
+        lastBlockId,
+        covered: Boolean(lastBlockId && entry.throughBlockId === lastBlockId),
+        needsReorg: Boolean(entry.contentHash && blocks && entry.contentHash !== blocks.contentHash),
+        lastError: entry.lastError || null,
+        lastSummary: entry.lastSummary || null,
+        updatedAt: entry.updatedAt || null,
+        running: Boolean(this.treeJobs.get(chapter.id)?.running),
+        pendingThrough: this.treeJobs.get(chapter.id)?.pending?.throughBlockId || null,
+      })
+    }
+    // 来源失效检测：block hash 对不上 / 块已不存在（设计 §2.7）。
+    for (const node of tree.nodes || []) {
+      for (const source of node.sources || []) {
+        source.stale = sourceIsStale(source, blocksByChapter)
+      }
+    }
+    for (const edge of tree.edges || []) {
+      for (const evidence of edge.evidence || []) {
+        evidence.stale = sourceIsStale(evidence, blocksByChapter)
+      }
+    }
+    return { states, blocksByChapter }
+  }
+
+  /** 完整树视图：节点、边、问题、抽取状态、薄弱目标、边注与来源失效标记。 */
   async getTree() {
     await this.init()
-    const chapters = (await this.listChapters()).chapters
-    const pages = await this.wiki.listPages()
-    const chapterIds = new Set(chapters.map((chapter) => chapter.id))
-    const nodes = [
-      { id: 'root', kind: 'root', title: this.topic },
-      ...chapters.map((chapter) => ({
-        id: `chapter:${chapter.id}`,
-        kind: 'chapter',
-        title: chapter.title,
-        chapterId: chapter.id,
-        notes: chapter.notes,
-        edited: chapter.edited,
-        read: chapter.read,
-      })),
-    ]
-    const edges = chapters.map((chapter) => ({ from: 'root', to: `chapter:${chapter.id}` }))
-    for (const meta of pages) {
-      const page = await this.wiki.readPage(meta.slug)
-      const content = page?.content || ''
-      const found = [...new Set((content.match(/\bch\d{2}\b/g) || []).filter((id) => chapterIds.has(id)))]
-      const parent = found.length ? `chapter:${found[0]}` : 'root'
-      nodes.push({
-        id: `page:${meta.slug}`,
-        kind: 'page',
-        title: meta.title || meta.slug,
-        slug: meta.slug,
-        summary: meta.summary || '',
-        pageType: meta.type || 'concept',
-        sources: meta.sources || 0,
-        chapters: found,
-      })
-      edges.push({ from: parent, to: `page:${meta.slug}` })
+    const tree = await this.tree.readTree()
+    const extraction = await this.tree.readExtraction()
+    const { states } = await this.#chapterStates(extraction, tree)
+    return {
+      ok: true,
+      tree,
+      extraction,
+      stats: treeStats(tree),
+      weakTargets: this.review.weakTargets(),
+      chapters: states,
+      notes: this.review.allNotes(),
+      jobs: this.#jobsView(),
     }
-    return { ok: true, tree: { root: this.topic, nodes, edges } }
+  }
+
+  /** 轻量状态：阅读页 / 树页轮询用，不返回整棵树。 */
+  async getTreeState() {
+    await this.init()
+    const tree = await this.tree.readTree()
+    const extraction = await this.tree.readExtraction()
+    const { states } = await this.#chapterStates(extraction, tree)
+    return {
+      ok: true,
+      stats: treeStats(tree),
+      extraction,
+      chapters: states,
+      weakTargets: this.review.weakTargets(),
+      jobs: this.#jobsView(),
+    }
   }
 
   async listChapters() {
     await this.init()
     const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
+    const extraction = await this.tree.readExtraction()
     const chapters = []
     for (const chapter of index) {
       const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
       let html = ''
       try { html = await readFile(path.join(this.contentDir, htmlFile), 'utf8') } catch { /* 没有 HTML 时保留 0 节 */ }
+      let blocks = null
+      try { blocks = await this.#chapterBlocks(chapter.id) } catch { /* 未构建块索引 */ }
+      const entry = extraction.chapters?.[chapter.id] || {}
       chapters.push({
         ...chapter,
         sections: countSections(html),
         notes: this.review.listNotes(chapter.id).length,
         edited: Boolean(this.review.getChapterEdit(chapter.id)),
         read: Boolean(this.review.getChapterRead(chapter.id)),
+        lastBlockId: blocks?.blocks?.[blocks.blocks.length - 1]?.id || null,
+        treeThroughBlockId: entry.throughBlockId || null,
+        treeError: entry.lastError || null,
       })
     }
     return { ok: true, chapters }
@@ -294,13 +428,13 @@ export class LearningService {
 
   async readChapter(id) {
     await this.init()
-    const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
-    const chapter = index.find((entry) => entry.id === id)
-    if (!chapter) throw new Error(`章节不存在：${id}`)
+    const chapter = await this.#requireChapter(id)
     const markdown = await readFile(path.join(this.contentDir, chapter.file), 'utf8')
     const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
     let html = null
     try { html = await readFile(path.join(this.contentDir, htmlFile), 'utf8') } catch { /* 老内容没有 html 时回退 Markdown */ }
+    let blocks = null
+    try { blocks = await this.#chapterBlocks(id) } catch { /* 未构建块索引 */ }
     const edit = this.review.getChapterEdit(id)
     return {
       ok: true,
@@ -311,6 +445,8 @@ export class LearningService {
       edited: Boolean(edit),
       editedAt: edit ? edit.updatedAt : null,
       notes: this.review.listNotes(id),
+      lastBlockId: blocks?.blocks?.[blocks.blocks.length - 1]?.id || null,
+      blocksCount: blocks?.blocks?.length || 0,
     }
   }
 
@@ -320,39 +456,22 @@ export class LearningService {
    */
   async markChapterRead(id) {
     await this.init()
-    const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
-    const chapter = index.find((entry) => entry.id === id)
-    if (!chapter) {
-      const error = new Error(`章节不存在：${id}`)
-      error.code = 'chapter-not-found'
-      throw error
-    }
+    await this.#requireChapter(id)
     this.review.markChapterRead(id)
     return { ok: true, chapterId: id, read: true }
   }
 
   async saveChapterEdit(chapterId, html) {
     await this.init()
+    await this.#requireChapter(chapterId)
     const clean = sanitizeEditedHtml(html)
     const edit = this.review.saveChapterEdit(chapterId, clean)
-    await this.wiki.appendLog({
-      phase: 'chapter.edit',
-      outcome: 'saved',
-      metadata: { chapter: chapterId },
-      summary: `保存 ${chapterId} 的阅读页编辑`,
-    })
     return { ok: true, edit }
   }
 
   async resetChapterEdit(chapterId) {
     await this.init()
     this.review.resetChapterEdit(chapterId)
-    await this.wiki.appendLog({
-      phase: 'chapter.edit',
-      outcome: 'reset',
-      metadata: { chapter: chapterId },
-      summary: `恢复 ${chapterId} 的原文`,
-    })
     return { ok: true }
   }
 
@@ -372,103 +491,273 @@ export class LearningService {
     return { ok: true, notes: this.review.listNotes(chapterId) }
   }
 
+  /* ---------------------------- 知识树 ---------------------------- */
+
   /**
-   * One ingest pass. `llm(prompt, system) -> Promise<string>` is injected so
-   * the service stays testable; the Host supplies ctx.llm.
+   * 请求按小节边界整理（设计 §3.2）。Host 侧后台队列：
+   * 同一章同时只跑一个任务；运行中收到更远的边界只记最大的，结束再补跑。
    */
-  async ingestChapter(chapterId, llm) {
+  async requestTreeIngest(input, llm) {
     await this.init()
     if (typeof llm !== 'function') {
-      const error = new Error('当前 Host 没有可用的 LLM；章末 ingest 暂不可用')
+      const error = new Error('当前 Host 没有可用的 LLM；知识树暂时不能整理')
       error.code = 'llm-unavailable'
       throw error
     }
-    const chapter = await this.readChapter(chapterId)
-    const pages = await this.wiki.listPages()
-    const notes = chapter.notes
-    const source = chapter.markdown.slice(0, 28_000)
-    const prompt = buildIngestPrompt({
-      chapterId,
-      chapterTitle: chapter.chapter.title,
-      source,
-      truncated: chapter.markdown.length > source.length,
-      notes,
-      pages,
-    })
-    const raw = await llm(prompt, INGEST_SYSTEM)
-    const plan = parseIngestPlan(raw)
-    const written = []
-    for (const page of plan.pages) {
-      const rawContent = page.content.trim().startsWith('#')
-        ? page.content
-        : `# ${page.title || page.slug}\n\n${page.content}`
-      const content = sanitizeAiPage(rawContent)
-      written.push(await this.wiki.writePage(page.slug, content, {
-        actor: 'ai',
-        reason: `ingest:${chapterId}`,
-        summary: `从 ${chapterId} 整理页面「${page.title || page.slug}」`,
-      }))
+    const chapterId = String(input?.chapterId || '').trim()
+    if (!chapterId) throw new TreeError('invalid-chapter', '缺少 chapterId', 400)
+    await this.#requireChapter(chapterId)
+    const blocks = await this.#chapterBlocks(chapterId)
+    const throughBlockId = String(input?.throughBlockId || blocks.blocks[blocks.blocks.length - 1]?.id || '').trim()
+    const index = blocks.blocks.findIndex((block) => block.id === throughBlockId)
+    if (index < 0) throw new TreeError('unknown-block', `块不存在：${throughBlockId}`, 400)
+    const reason = ['section', 'chapter', 'manual', 'retry'].includes(input?.reason) ? input.reason : 'section'
+    let job = this.treeJobs.get(chapterId)
+    if (!job) {
+      job = { running: false, pending: null, lastResult: null, lastError: null, promise: null }
+      this.treeJobs.set(chapterId, job)
     }
-    const allowed = new Set(written.map((page) => page.slug))
-    const items = []
-    for (const item of plan.reviewItems) {
-      if (!allowed.has(item.pageSlug)) continue
-      const candidate = { ...item, dueAt: this.review.now() }
+    if (!job.pending || index > job.pending.index) job.pending = { throughBlockId, index, reason }
+    else if (reason === 'manual' || reason === 'chapter') job.pending = { throughBlockId, index, reason }
+    if (!job.running) job.promise = this.#pumpTree(chapterId, llm, job)
+    return { ok: true, queued: true, chapterId, throughBlockId, jobs: this.#jobsView() }
+  }
+
+  async #pumpTree(chapterId, llm, job) {
+    job.running = true
+    try {
+      while (job.pending) {
+        const target = job.pending
+        job.pending = null
+        const result = await this.#ingestTreeSlice(chapterId, target.throughBlockId, target.reason, llm)
+        job.lastResult = result
+        job.lastError = null
+        if (result?.skipped) break
+      }
+    } catch (error) {
+      job.lastError = error?.message || String(error)
       try {
-        validateItem(candidate)
-        items.push(candidate)
-      } catch { /* 跳过不合格的问题卡，不让整次 ingest 失败 */ }
+        await this.tree.mutate((tree, extraction) => {
+          const entry = extraction.chapters[chapterId] || (extraction.chapters[chapterId] = {})
+          entry.lastError = job.lastError
+          entry.updatedAt = new Date().toISOString()
+        })
+        await this.tree.appendLog({ action: 'extract.failed', chapterId, error: job.lastError })
+      } catch { /* 记录失败不覆盖原错误 */ }
+    } finally {
+      job.running = false
+      job.promise = null
+      if (job.pending) job.promise = this.#pumpTree(chapterId, llm, job)
     }
-    const ids = items.length ? this.review.addItems(items) : []
-    await this.wiki.appendLog({
-      phase: 'ingest.apply',
-      outcome: 'applied',
-      metadata: { chapter: chapterId, pages: written.length, reviews: ids.length },
-      summary: `从 ${chapterId} 整理 ${written.length} 页、${ids.length} 张回顾卡`,
+  }
+
+  async #ingestTreeSlice(chapterId, throughBlockId, reason, llm) {
+    const chapter = await this.#requireChapter(chapterId)
+    const chapterBlocks = await this.#chapterBlocks(chapterId)
+    const tree = await this.tree.readTree()
+    const extraction = await this.tree.readExtraction()
+    const entry = extraction.chapters?.[chapterId] || {}
+    const contentChanged = Boolean(entry.contentHash && entry.contentHash !== chapterBlocks.contentHash)
+    const afterBlockId = contentChanged ? '' : (entry.throughBlockId || '')
+    const sliced = sliceBlocks(chapterBlocks.blocks, afterBlockId, throughBlockId)
+    if (sliced.unknownThrough) throw new TreeError('unknown-block', `块不存在：${throughBlockId}`, 400)
+    const body = contentBlocks(sliced.slice)
+    const lastBlockId = chapterBlocks.blocks[chapterBlocks.blocks.length - 1]?.id || null
+    const chapterEnd = sliced.chapterEnd || throughBlockId === lastBlockId
+    if (!sliced.slice.length || !body.length) {
+      // 章末只剩标题 / 分隔线时不必调用模型；把水位推到边界，标为已整理。
+      if (!body.length && chapterEnd && sliced.throughBlockId) {
+        await this.tree.mutate((tree, extraction) => {
+          const entry = extraction.chapters[chapterId] || (extraction.chapters[chapterId] = {})
+          entry.throughBlockId = sliced.throughBlockId
+          entry.contentHash = chapterBlocks.contentHash
+          entry.updatedAt = new Date().toISOString()
+          entry.lastError = null
+        })
+      }
+      return { skipped: true, reason: 'empty', chapterId }
+    }
+    // 非章末的小切片先等等：攒到下一个边界一起抽，避免每节一两个块就调用模型。
+    if (!chapterEnd && body.length < 2 && !['manual', 'chapter', 'retry'].includes(reason)) {
+      return { skipped: true, reason: 'too-few', chapterId }
+    }
+    const conceptIndex = tree.nodes
+      .filter((node) => node.type === 'concept' && node.status !== 'archived')
+      .map((node) => ({ id: node.id, title: node.title, aliases: node.aliases || [], definition: node.definition || '' }))
+    const notes = this.review.listNotes(chapterId)
+    const prompt = buildTreeExtractionPrompt({
+      chapterId,
+      chapterTitle: chapter.title,
+      slice: sliced.slice,
+      refs: chapterBlocks.refs || [],
+      conceptIndex,
+      notes,
     })
-    return { ok: true, pages: written.map((page) => page.slug), reviewIds: ids }
-  }
+    let raw = await llm(prompt, TREE_EXTRACTION_SYSTEM)
+    let parsed
+    try {
+      parsed = parseTreeExtraction(raw)
+    } catch (firstError) {
+      // 模型偶尔会输出被截断的 JSON；用更短的输出要求重试一次，仍失败才保留水位并记错误。
+      const retryPrompt = `${prompt}
 
-  async deletePage(slug) {
-    await this.init()
-    return this.wiki.deletePage(slug)
-  }
-
-  async listPages() {
-    await this.init()
-    return { ok: true, pages: await this.wiki.listPages() }
-  }
-
-  async readIndex() {
-    await this.init()
-    const { readFile } = await import('node:fs/promises')
-    return { ok: true, markdown: await readFile(this.wiki.indexPath, 'utf8') }
-  }
-
-  async readPage(slug) {
-    await this.init()
-    return { ok: true, page: await this.wiki.readPage(slug) }
-  }
-
-  async writePage(slug, content, options = {}) {
-    await this.init()
-    const page = await this.wiki.writePage(slug, content, {
-      actor: options.actor || 'user',
-      reason: options.reason || 'api',
-      summary: options.summary,
-      allowHumanEdit: Boolean(options.allowHumanEdit),
+上一次输出无法解析（${firstError.message || firstError}）。请重新输出一个完整、合法的 JSON 对象：
+- 概念条目总共不超过 4 个，每个概念 occurrences 最多 2 条；
+- 边最多 8 条，问题最多 4 条；
+- 只输出 JSON，不要解释，不要 Markdown。`
+      const retryRaw = await llm(retryPrompt, TREE_EXTRACTION_SYSTEM)
+      try {
+        parsed = parseTreeExtraction(retryRaw)
+        raw = retryRaw
+      } catch (secondError) {
+        await this.tree.appendLog({
+          action: 'extract.invalid',
+          chapterId,
+          throughBlockId,
+          rawLength: String(raw || '').length,
+          raw: String(raw || '').slice(0, 1200),
+          rawTail: String(raw || '').slice(-500),
+          retryRawLength: String(retryRaw || '').length,
+          retryRawTail: String(retryRaw || '').slice(-500),
+        })
+        throw secondError
+      }
+    }
+    const materials = await this.#materials()
+    const { result } = await this.tree.mutate((mutTree, mutExtraction) => {
+      const current = mutExtraction.chapters?.[chapterId] || {}
+      if (!contentChanged && (current.throughBlockId || '') !== (entry.throughBlockId || '')) {
+        throw new TreeError('stale-slice', '抽取期间水位发生变化，本次结果已丢弃', 409)
+      }
+      const info = nextBatchInfo(mutExtraction, chapterId)
+      return applyTreeExtraction({
+        tree: mutTree,
+        extraction: mutExtraction,
+        chapterId,
+        chapterTitle: chapter.title,
+        chapterBlocks,
+        slice: sliced.slice,
+        parsed,
+        materials,
+        notes,
+        batchId: info.batchId,
+        batchSeq: info.seq,
+        now: new Date(),
+      })
     })
-    return { ok: true, page }
+    await this.tree.appendLog({
+      action: 'extract',
+      chapterId,
+      throughBlockId: sliced.throughBlockId,
+      batchId: result.batchId,
+      reason,
+      summary: result.summary,
+      dropped: (result.dropped || []).slice(0, 40),
+    })
+    await this.#syncTreeQuestions()
+    return { skipped: false, chapterId, ...result }
   }
 
-  async restorePage(slug) {
-    await this.init()
-    return { ok: true, page: await this.wiki.restorePage(slug) }
+  /** 等后台队列把这一章的当前任务跑完（测试 / 重试用）。 */
+  async waitForTree(chapterId) {
+    for (let round = 0; round < 100; round += 1) {
+      const job = this.treeJobs.get(chapterId)
+      if (!job) return
+      if (job.promise) await job.promise
+      else if (!job.running && !job.pending) return
+    }
   }
 
-  async lint() {
+  /** 已生效但还没进复习队列的题目，补建 review_item 并回填 reviewItemId。 */
+  async #syncTreeQuestions() {
+    await this.tree.mutate((tree) => {
+      for (const question of tree.questions || []) {
+        if (question.status !== 'active' || question.reviewItemId) continue
+        const target = question.target || {}
+        let targetKind = ''
+        let targetId = ''
+        if (target.kind === 'concept') { targetKind = 'concept'; targetId = target.id }
+        else if (target.kind === 'edge') { targetKind = 'edge'; targetId = edgeKey(target.from, target.type, target.to) }
+        if (!targetKind || !targetId) continue
+        const candidate = {
+          pageSlug: '',
+          targetKind,
+          targetId,
+          treeQuestionId: question.id,
+          question: question.question,
+          expectedPoints: question.expectedPoints,
+          sourceBlockIds: question.sourceBlockIds,
+          reason: question.reason,
+          type: question.type,
+          dueAt: this.review.now(),
+        }
+        try {
+          validateItem(candidate)
+          const [reviewItemId] = this.review.addItems([candidate])
+          question.reviewItemId = reviewItemId
+          question.updatedAt = new Date().toISOString()
+        } catch { /* 不合格的问题卡跳过，不让整次确认失败 */ }
+      }
+    })
+  }
+
+  async confirmTree(input) {
     await this.init()
-    return { ok: true, ...(await this.wiki.lint()) }
+    const { result } = await this.tree.mutate((tree) => confirmTarget(tree, input || {}, new Date()))
+    await this.tree.appendLog({ action: 'confirm', ...(input || {}), confirmedNodes: result.confirmedNodes, confirmedEdges: result.confirmedEdges })
+    await this.#syncTreeQuestions()
+    return { ok: true, ...result }
+  }
+
+  async rejectTree(input) {
+    await this.init()
+    const { result } = await this.tree.mutate((tree) => rejectTarget(tree, input || {}, new Date()))
+    for (const itemId of result.reviewItemIds) {
+      try { this.review.setSuspended(itemId, true) } catch { /* 旧卡可能已不存在 */ }
+    }
+    await this.tree.appendLog({ action: 'reject', ...(input || {}), droppedQuestions: result.droppedQuestions })
+    return { ok: true, ...result }
+  }
+
+  async mergeConcept(input) {
+    await this.init()
+    const { result } = await this.tree.mutate((tree) => mergeConcepts(tree, input || {}, new Date()))
+    for (const retarget of result.retargets) {
+      if (!retarget.reviewItemId) continue
+      try { this.review.retarget(retarget.reviewItemId, retarget.targetKind, retarget.targetId) } catch { /* 卡不存在时忽略 */ }
+    }
+    await this.tree.appendLog({ action: 'merge', ...(input || {}), movedSources: result.movedSources, mergedEdges: result.mergedEdges })
+    await this.#syncTreeQuestions()
+    return { ok: true, ...result }
+  }
+
+  async updateTreeDefinition(input) {
+    await this.init()
+    const { result } = await this.tree.mutate((tree) => updateTreeDefinition(tree, input || {}, new Date()))
+    await this.tree.appendLog({ action: 'definition', id: result.id, origin: 'user' })
+    return { ok: true, ...result }
+  }
+
+  /** 手动「整理本章」/ 重新整理 / 失败重试。force 时把本章水位归零再整章抽。 */
+  async retryTree(input, llm) {
+    await this.init()
+    const chapterId = String(input?.chapterId || '').trim()
+    if (!chapterId) throw new TreeError('invalid-chapter', '缺少 chapterId', 400)
+    await this.#requireChapter(chapterId)
+    const blocks = await this.#chapterBlocks(chapterId)
+    const lastBlockId = blocks.blocks[blocks.blocks.length - 1]?.id || null
+    if (!lastBlockId) throw new TreeError('blocks-missing', '这一章还没有块索引', 400)
+    if (input?.force) {
+      await this.tree.mutate((tree, extraction) => {
+        const entry = extraction.chapters?.[chapterId] || (extraction.chapters[chapterId] = {})
+        entry.throughBlockId = ''
+        entry.contentHash = ''
+        entry.lastError = null
+        entry.updatedAt = new Date().toISOString()
+      })
+      await this.tree.appendLog({ action: 'reorganize', chapterId })
+    }
+    return this.requestTreeIngest({ chapterId, throughBlockId: lastBlockId, reason: input?.force ? 'manual' : 'retry' }, llm)
   }
 
   async due(limit = 3) {
@@ -489,6 +778,7 @@ export class LearningService {
 
   close() {
     this.petQuizzes.clear()
+    this.treeJobs.clear()
     try { this.review.close() } catch { /* already closed */ }
   }
 }
@@ -760,149 +1050,6 @@ function publicPetQuiz(record) {
   }
 }
 
-const INGEST_SYSTEM = `你是 RL 学习工作台的知识编辑。只输出 JSON，不要解释。课程文本是唯一事实来源；不确定就省略，不要编造。`
-
-function buildIngestPrompt({ chapterId, chapterTitle, source, truncated, notes, pages }) {
-  const notesText = notes.length
-    ? notes.map((note, index) => `${index + 1}. [${note.sectionId || '未标节'}] ${note.quote ? `引用：${note.quote}\n` : ''}${note.body}`).join('\n')
-    : '（本章还没有用户边注）'
-  const pagesText = pages.length
-    ? pages.map((page) => `- ${page.slug}：${page.title}`).join('\n')
-    : '（Wiki 还没有页面）'
-  return `请把下面这一章整理成个人 Wiki 页面，并生成回顾问题。
-
-章节：${chapterId} · ${chapterTitle}
-${truncated ? '注意：课程原文已截断，只基于可见部分整理。' : ''}
-
-已有 Wiki 页面：
-${pagesText}
-
-用户边注：
-${notesText}
-
-课程原文（Markdown）：
-"""
-${source}
-"""
-
-输出 JSON（不要 Markdown 代码围栏）：
-{
-  "pages": [
-    {
-      "slug": "小写-连字符",
-      "title": "页面标题",
-      "content": "# 页面标题\n\n> 一句话\n\n## 它解决什么问题\n...\n\n## 关键机制\n...\n\n## 与其它概念\n...\n\n## 还没想通\n...\n\n## 来源\n- ${chapterId}.s3.2 · 本节标题"
-    }
-  ],
-  "reviewItems": [
-    {
-      "pageSlug": "与 pages 里的 slug 一致",
-      "question": "不看笔记，解释……",
-      "expectedPoints": ["要点1", "要点2", "要点3"],
-      "sourceBlockIds": ["${chapterId}.s3.2"],
-      "reason": "为什么问这个人",
-      "type": "why"
-    }
-  ]
-}
-
-硬规则：
-- pages 1–2 个；每页 content 控制在 800–1400 个汉字；不要复制整章，不要贴长表格。
-- 优先更新已有页面而不是新建碎片。
-- 每个 page 必须省略「## 我的理解」这一节，Host 会保留用户原话。
-- 每条课程性断言都要能在来源里找到；不要引入外部事实。
-- 公式尽量用 Unicode / 纯文本（π、θ、Σ、≤、∇），不要用 LaTeX；必须写公式时用反引号包起来。
-- reviewItems 3–4 条；每条至少 2 个 expectedPoints 和 1 个 sourceBlockIds。
-- 问题不出选择题、不出 yes/no；优先 why / difference / apply。
-- 章节号/小节号可以用 ${chapterId}.s3.2 这种形式。`
-}
-
-function sanitizeAiPage(content) {
-  const withoutHuman = content.replace(/^##\s+我的理解\s*$[\s\S]*?(?=^##\s|\s*$)/m, '').replace(/\n{3,}/g, '\n\n').trimEnd()
-  const section = '## 我的理解\n\n<!-- 这一节只写你自己的话；AI 不会改 -->\n'
-  const marker = /^##\s+(来源|还没想通|与其它概念)\s*$/m.exec(withoutHuman)
-  if (marker) return `${withoutHuman.slice(0, marker.index)}${section}\n${withoutHuman.slice(marker.index)}`
-  return `${withoutHuman}\n\n${section}`
-}
-
-function escapeControlChars(text) {
-  let out = ''
-  let inString = false
-  let escaped = false
-  for (const char of text) {
-    if (escaped) { out += char; escaped = false; continue }
-    if (char === '\\') { out += char; escaped = true; continue }
-    if (char === '"') { inString = !inString; out += char; continue }
-    if (inString && char === '\n') { out += '\\n'; continue }
-    if (inString && char === '\r') { out += '\\r'; continue }
-    if (inString && char === '\t') { out += '\\t'; continue }
-    out += char
-  }
-  return out
-}
-
-function extractJsonObjects(text) {
-  const objects = []
-  let depth = 0
-  let inString = false
-  let escaped = false
-  let beginning = -1
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]
-    if (escaped) { escaped = false; continue }
-    if (char === '\\') { escaped = true; continue }
-    if (char === '"') { inString = !inString; continue }
-    if (inString) continue
-    if (char === '{') {
-      if (depth === 0) beginning = i
-      depth += 1
-    } else if (char === '}') {
-      depth -= 1
-      if (depth === 0 && beginning >= 0) {
-        objects.push(text.slice(beginning, i + 1))
-        beginning = -1
-      }
-    }
-  }
-  return objects
-}
-
-function parseIngestPlan(raw) {
-  const text = String(raw || '').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim()
-  const objects = extractJsonObjects(text)
-  if (!objects.length) throw new Error('AI 没有返回 JSON 对象')
-  const parsedObjects = []
-  for (const object of objects) {
-    try {
-      parsedObjects.push(JSON.parse(object))
-    } catch {
-      try { parsedObjects.push(JSON.parse(escapeControlChars(object))) } catch { /* skip broken object */ }
-    }
-  }
-  if (!parsedObjects.length) throw new Error('AI 返回的 JSON 无法解析')
-  const pages = []
-  const reviewItems = []
-  const seenPages = new Set()
-  const seenQuestions = new Set()
-  for (const parsed of parsedObjects) {
-    for (const page of Array.isArray(parsed.pages) ? parsed.pages : []) {
-      const slug = String(page?.slug || '')
-      if (!seenPages.has(slug) && /^[a-z0-9][a-z0-9-]{0,95}$/.test(slug) && String(page.content || '').trim()) {
-        seenPages.add(slug)
-        pages.push(page)
-      }
-    }
-    for (const item of Array.isArray(parsed.reviewItems) ? parsed.reviewItems : []) {
-      const question = String(item?.question || '')
-      if (!seenQuestions.has(question)) {
-        seenQuestions.add(question)
-        reviewItems.push(item)
-      }
-    }
-  }
-  if (!pages.length) throw new Error('AI 没有返回任何合法 Wiki 页面')
-  return { pages, reviewItems }
-}
 
 export async function openLearningService(options = {}) {
   return new LearningService(options).init()

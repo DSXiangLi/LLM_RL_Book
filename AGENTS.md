@@ -6,14 +6,14 @@
 
 ## 1. 项目是什么
 
-一个**大模型 RL 训练的个人学习工作台**：把 12 章课程做成可读、可批注、可提问、可长出个人 Wiki 的阅读工作台；AI 根据阅读历史整理知识树与 Wiki，并在打开时基于历史出回顾题。
+一个**大模型 RL 训练的个人学习工作台**：把 12 章课程做成可读、可批注、可提问、可长出个人知识树的阅读工作台；AI 随阅读小节整理概念—论文关系图，并在打开时基于历史出回顾题。
 
 - 学科内容：LLM 的强化学习训练（对齐 → RLVR → 系统 → 环境 → 智能体）
 - 形态：DSH 插件（独立 main 面板 + 侧栏入口），本地优先
-- 当前阶段：**V1 全链路已接入 DSH**（`app/learning-core`：总览 / 章节 HTML+MathML 阅读 / 块级增删与公式编辑 / block_id 划词边注与提问 / 推荐阅读与页内抽屉 / 小梯按阅读进度提问 / 知识树 / Wiki 搜索 / 章末 ingest / 文件版 Wiki / 复习调度 + main 面板），已做端到端测试；自由图、交互沙盒待做
+- 当前阶段：**V1 全链路已接入 DSH**（`app/learning-core`：总览 / 章节 HTML+MathML 阅读 / 块级增删与公式编辑 / block_id 划词边注与提问 / 推荐阅读与页内抽屉 / 小梯按阅读进度提问 / 知识树 / 复习调度 + main 面板）；**Wiki 已按 `docs/design/20` 删除**，旧目录归档为 `~/.dsh/learning/wiki-archive/`；自由图、交互沙盒待做
 - 3D 场景保留为章节内的可选实验，不再承担工作台骨架（见 `docs/design/06` §1.3）
 
-**目标不是「做一个好看的课程页」，而是做一种新的学习模式**：纸面阅读 + 页边批注 + 可追溯的个人 Wiki + 基于历史的提取练习。
+**目标不是「做一个好看的课程页」，而是做一种新的学习模式**：纸面阅读 + 页边批注 + 可追溯的概念—论文知识树 + 基于历史的提取练习。
 
 ---
 
@@ -22,6 +22,7 @@
 ```
 /
 ├── AGENTS.md                  ← 本文件
+├── DESIGN.md                  ← 章节阅读页视觉系统；所有新章节 HTML 必须遵循
 ├── docs/
 │   ├── curriculum/            章节教案（Markdown，内容侧）
 │   ├── design/                设计文档
@@ -49,16 +50,20 @@
 │       └── 版权与合规说明.md
 ├── app/
 │   ├── README.md
-│   └── learning-core/         V1：DSH 插件 + 核心（文件版 Wiki / 复习 / ingest）
-│       ├── index.js           Host API + LLM ingest
-│       ├── client.js          main 面板：阅读 / Wiki / 回顾
-│       ├── src/wiki-store.mjs
-│       ├── src/review-store.mjs
+│   └── learning-core/         V1：DSH 插件 + 核心（知识树 / 复习）
+│       ├── index.js           Host API + 知识树抽取队列
+│       ├── client.js          main 面板：阅读 / 知识树 / 回顾
+│       ├── src/tree-store.mjs       tree.json / extraction.json / log / 快照
+│       ├── src/tree-extractor.mjs   切片 / 提示词 / 校验 / 去重 / 合并
+│       ├── src/tree-actions.mjs     确认 / 拒绝 / 合并 / 改定义 / 题目生效
+│       ├── src/review-store.mjs     复习调度 + 节点/边目标 + 薄弱计算
 │       ├── src/learning-service.mjs
-│       ├── content/chapters/  章节正文（构建时打包）
-│       ├── bin/learning-wiki.mjs
+│       ├── content/chapters/        章节正文与 chXX.blocks.json（构建时打包）
+│       ├── bin/build-content.mjs
 │       └── test/
-├── design/rl-workbench/       视觉原型（home / reader / tree / wiki）
+├── design/
+│   ├── rl-workbench/          视觉原型（home / reader / tree / wiki）
+│   └── reader-candidates/     章节阅读页 5 个视觉候选与定稿样张
 └── prototype/                 早期翻页原型（参考用，不再扩展）
 ```
 
@@ -69,7 +74,7 @@
 ### 3.1 内容与个人数据分离
 - 章节的**知识内容**写在 `docs/curriculum/*.md` 与 `docs/reference/INDEX.md`（Markdown，内容侧）。
 - 构建产物（块 JSON、block_id、材料清单）写在 `content/chapters/*.json`，由构建器生成。
-- **用户的编辑、边注、问题、Wiki 覆盖层**存本机 SQLite / `~/.dsh/learning/wiki/`，按 `block_id` 贴回内容；不写回 Markdown。
+- **用户的编辑、边注、问题、章节覆盖层**存本机 SQLite（`~/.dsh/learning/workbench.db`），按 `block_id` 贴回内容；**知识树**存 `~/.dsh/learning/tree/`；旧 Wiki 归档到 `~/.dsh/learning/wiki-archive/`，不再读写；都不写回 Markdown。
 - 不要把知识内容硬编码进组件；改教材不应改代码。
 
 ### 3.2 素材只读
@@ -87,7 +92,13 @@
 - 任何结构性改动（加章节、改关卡模型、改交互流程），先改 `docs/design/`，再改代码。
 - 设计文档里写「决定」与「理由」，不写「讨论过程」。
 
-### 3.5 版权边界
+### 3.5 章节视觉统一（硬规则）
+- **所有章节阅读页 / 章节 HTML 的视觉必须遵循根目录 `DESIGN.md`**（定稿：D · 黑场电光蓝）。第 3 章起、以及重做第 1–2 章时，不得另起配色、字体、圆角、阴影或布局。
+- 新章节的内容骨架与语义仍按 `docs/design/16` §6；章节内容里不写 `<style>`、内联 `style=""`、页面级颜色 / 字体 / 间距。
+- 需要新增视觉组件或改变视觉决定时，**先改 `DESIGN.md`** 并说明理由，再改实现；不能在某一章里临时发挥。
+- 独立样张必须复用 `DESIGN.md` 指定的 tokens / 组件；生产阅读页由阅读器主题套用同一套 tokens。
+
+### 3.6 版权边界
 - 引用论文观点：用自己的话复述 + 标注 arXiv 编号，不整段翻译。
 - 视觉资产（3D 模型、贴图、音效）必须自制或有明确可商用授权。
 - 课程视频素材**不得**剪进产品对外发布。
@@ -97,21 +108,13 @@
 ## 4. 命令
 
 ```bash
-# 当前已落地：V1 全链路（阅读 / 边注 / ingest / Wiki / 回顾）
-cd app/learning-core && npm test   # 40 tests
+# 当前已落地：V1 全链路（阅读 / 边注 / 知识树 / 回顾）
+cd app/learning-core && npm test
 
-# 手动验收
-node app/learning-core/bin/learning-wiki.mjs init --root /tmp/wiki --topic "LLM RL"
-node app/learning-core/bin/learning-wiki.mjs lint --root /tmp/wiki
-
-# 重新编译章节 HTML（需要 pandoc）
+# 重新编译章节 HTML 与块索引（需要 pandoc）
 cd app/learning-core && npm run content:build
 
-# 预计技术栈（DSH 插件 Host + Client）
-pnpm dev          # 本地开发（待实现）
-pnpm build        # 构建（待实现）
-pnpm lint
-pnpm test
+# 手动验收知识树：阅读页越过小节标题自动整理；树页可确认/拒绝/合并/重试
 ```
 
 ---
@@ -131,10 +134,10 @@ pnpm test
 
 1. **阅读优先**：阅读页是主界面；提问、边注、材料都在页边/抽屉里，不长期占正文版面。
 2. **内容只读 + 用户覆盖层**：正文按块编辑，改的是本机覆盖层；原文可恢复、可合并。
-3. **AI 是编辑，不是作者**：Wiki / 知识树的 AI 输出是提议或低风险自动应用；定义、合并、删除必须确认。
-4. **一切可追溯**：边注、问题、Wiki 断言、回顾题都带 `block_id`；没有出处的内容不进「已确认」。
-5. **知识树章末提议**：章末自动生成 `proposed` 节点，用户确认后才进树。
-6. **Wiki 先文件版**：V1 用 Markdown 文件 + 生成 index + append-only log；事件流、patch、版本表、多空间后置。
+3. **AI 是编辑，不是作者**：知识树的 AI 输出是提议或低风险自动应用；新概念、定义、关系、合并、删除必须确认。
+4. **一切可追溯**：边注、问题、知识树来源、回顾题都带 `block_id`；没有出处的内容不进「已确认」。
+5. **知识树随小节增长**：读完一节自动抽取，新概念 / 新边进入 `proposed`；已有确认概念追加来源，用户确认后才生效。
+6. **删除 Wiki，只留知识树**：树是唯一结构层，存 `~/.dsh/learning/tree/`（tree.json + extraction.json + log.jsonl + 快照）；不生成章节摘要或 Wiki 长文；事件流、版本表、多空间、embedding 后置。
 7. **3D 场景可选**：章节内可作为实验；不承担工作台骨架。
 8. **V1 不做重结构**：不建事件流、`wiki_patch`、`wiki_revision`、多 `wiki_space`、FSRS/embedding；出现具体不便再加。
 
@@ -146,16 +149,20 @@ pnpm test
 |---|---|
 | 这个项目为什么做、边界在哪 | `docs/design/00-项目约束.md` |
 | 工作台的产品 / 页面 / 数据 / 插件方案 | `docs/design/06-学习工作台-完整方案.md` |
-| LLM-Wiki 的目标形态 | `docs/design/07-LLM-Wiki-实现原理.md` |
-| V1 先做什么、不做什么 | `docs/design/08-LLM-Wiki-V1轻量实现.md` |
+| LLM-Wiki 的历史目标形态（已被 `20` 取代） | `docs/design/07-LLM-Wiki-实现原理.md` |
+| V1 Wiki 轻量实现（已被 `20` 取代） | `docs/design/08-LLM-Wiki-V1轻量实现.md` |
 | V1 端到端测试结果 / 已知限制 | `docs/design/09-V1-端到端测试报告.md` |
 | 课程地图 / 页边批注 / 伙伴小梯 | `docs/design/10-学习界面重构-课程地图与页边批注.md` |
 | 块级增删 / 推荐阅读 / 小梯按进度提问 | `docs/design/11-阅读页优化-块编辑-推荐阅读-小梯进度提问.md` |
 | 小梯双向问答 / 出题判卷 / 交互动效 | `docs/design/12-小梯双向交互与出题动效.md` |
 | 深空远征舱：工作台外壳、总览与左侧迷宫 | `docs/design/14-深空远征舱-科幻游戏化界面.md` |
-| 章节阅读页：纸面编辑台 / 内容呈现规范（第 3 章起照此写） | `docs/design/16-章节阅读页-DesignArena编辑台规范.md` |
+| **章节阅读页视觉系统（定稿：D · 黑场电光蓝；所有新章节 HTML 必须遵循）** | **`DESIGN.md`** |
+| 章节内容呈现规范：骨架 / 问题 / 实验 / 图表 / 自测的语义契约 | `docs/design/16-章节阅读页-DesignArena编辑台规范.md`（§6；视觉部分已被 `DESIGN.md` 取代） |
 | 重点段落挂候选阅读（论文 / 讲义 / GitHub，带位置） | `docs/design/17-正文素材关联-候选阅读.md` |
 | 边注句尾小标签 / 回顾只提问不记答案 | `docs/design/18-边注句尾标签与自测式回顾.md` |
+| 章节交互实验的准入、挂载与验证 | `docs/design/19-交互实验与验证.md` |
+| **知识树：从阅读中长出的概念网络（当前结构层，Wiki 已删除）** | **`docs/design/20-知识树-从阅读中长出的概念网络.md`** |
+| 逐章页面演化：四种「章格」与第 2–12 章排期（已并入 DESIGN.md v1.4 §11） | `docs/design/21-章格-逐章页面演化.md` |
 | 迷宫漫游：左侧可玩的休息模式 | `docs/design/15-迷宫漫游-左侧休息模式.md` |
 | 墨径：迷宫阅览室（历史尝试，已被取代） | `docs/design/13-墨径-迷宫阅览室视觉系统.md` |
 | 视觉原型 | `design/rl-workbench/` |

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>候选 E · 朱批 — RL 学习工作台</title>
+<meta name="dsh-design" content="web">
+<link rel="stylesheet" href="host.css">
+<style>
+/* ============================================================
+   E · 朱批
+   纯白、墨黑、只有朱砂红做记号。竖排章节脊、宋体长文、
+   细线批注，像一本被认真批注过的书，但页面是现代的。
+   ============================================================ */
+.e {
+  --e-ink: #121212;
+  --e-body: #2d2a26;
+  --e-muted: #716c64;
+  --e-faint: #746e65;
+  --e-line: #ebe7e0;
+  --e-line-strong: #d8d2c8;
+  --e-red: #b3382c;
+  --e-red-deep: #8e291f;
+  --e-red-soft: #fbf1ee;
+  --e-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --e-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --e-mono: "DejaVu Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--e-ink);
+  background: #fff;
+  font-family: var(--e-serif);
+  font-size: 14px;
+}
+.e *, .e *::before, .e *::after { box-sizing: border-box; }
+.e :focus-visible { outline: 2px solid var(--e-red); outline-offset: 2px; }
+
+/* top bar */
+.e-top {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex: 0 0 56px;
+  height: 56px;
+  padding: 0 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--e-line);
+}
+.e-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.e-seal {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--e-red);
+  color: var(--e-red);
+  font-family: var(--e-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-2deg);
+}
+.e-brand b { font-family: var(--e-serif); font-size: 14px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+.e-brand small { display: block; margin-top: 1px; color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .1em; white-space: nowrap; }
+.e-tabs { display: flex; align-self: stretch; align-items: stretch; gap: 0; }
+.e-tab {
+  position: relative;
+  height: 56px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--e-muted);
+  font-family: var(--e-sans);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.e-tab:hover { color: var(--e-ink); }
+.e-tab.is-active { color: var(--e-ink); font-weight: 600; }
+.e-tab.is-active::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 0; height: 1.5px; background: var(--e-red); }
+.e-top-right { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.e-top-btn { display: inline-flex; align-items: center; gap: 5px; height: 31px; padding: 0 8px; border: 0; border-radius: 5px; background: none; color: #55504a; font-family: var(--e-sans); font-size: 11.5px; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.e-top-btn:hover { color: var(--e-ink); background: #f7f5f1; }
+.e-top-btn .icon { width: 14px; height: 14px; }
+.e-iconbtn { display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 5px; background: none; color: #5f5a53; cursor: pointer; transition: background .16s ease, color .16s ease; }
+.e-iconbtn:hover { color: var(--e-ink); background: #f7f5f1; }
+.e-iconbtn .icon { width: 15px; height: 15px; }
+.e-review { display: inline-flex; align-items: center; gap: 5px; height: 31px; padding: 0 9px; border: 1px solid var(--e-line-strong); border-radius: 5px; background: #fff; color: var(--e-ink); font-family: var(--e-sans); font-size: 11.5px; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.e-review:hover { border-color: var(--e-red); background: var(--e-red-soft); }
+.e-review .icon { width: 13px; height: 13px; color: var(--e-red); }
+.e-review-badge { font-family: var(--e-mono); font-size: 9.5px; font-weight: 700; color: var(--e-red); }
+
+/* body */
+.e-body { position: relative; flex: 1; min-height: 0; }
+.e-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; scroll-padding-top: 18px; scrollbar-width: thin; }
+.e-scroll::-webkit-scrollbar { width: 10px; }
+.e-scroll::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 8px; background: rgba(18, 18, 18, .16); background-clip: padding-box; }
+.e-wrap { display: grid; grid-template-columns: 56px minmax(0, 1fr) 190px; gap: 24px; align-items: start; max-width: 1060px; margin: 0 auto; padding: 10px 24px 110px; }
+
+/* vertical spine */
+.e-spine { position: sticky; top: 18px; display: flex; flex-direction: column; align-items: center; min-height: 480px; padding-top: 22px; }
+.e-spine-title { writing-mode: vertical-rl; text-orientation: mixed; color: var(--e-ink); font-size: 12.5px; font-weight: 600; letter-spacing: .28em; }
+.e-spine-title b { display: block; color: var(--e-red); font-weight: 600; }
+.e-spine-line { width: 1px; height: 74px; margin: 18px 0; background: linear-gradient(to bottom, var(--e-red), var(--e-line)); }
+.e-spine-index { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.e-spine-dot { position: relative; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #756f66; font-family: var(--e-mono); font-size: 9.5px; cursor: pointer; transition: color .2s ease; }
+.e-spine-dot::before { content: ""; position: absolute; left: -8px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: #ddd7cc; transition: background .2s ease, transform .2s ease; }
+.e-spine-dot:hover { color: var(--e-ink); }
+.e-spine-dot.is-active { color: var(--e-red); font-weight: 700; }
+.e-spine-dot.is-active::before { background: var(--e-red); transform: scale(1.45); }
+.e-spine-foot { margin-top: auto; writing-mode: vertical-rl; color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .16em; }
+.e-spine-rule { width: 1px; height: 66px; margin: 12px 0; background: var(--e-line); }
+
+/* main */
+.e-main { min-width: 0; }
+.e-back { display: inline-flex; min-height: 24px; align-items: center; gap: 5px; margin: 0 0 25px; padding: 0; border: 0; background: none; color: var(--e-muted); font-family: var(--e-sans); font-size: 11.5px; cursor: pointer; transition: color .16s ease; }
+.e-back:hover { color: var(--e-ink); }
+.e-back .icon { width: 13px; height: 13px; }
+.e-head { position: relative; padding-bottom: 23px; border-bottom: 1px solid var(--e-line-strong); }
+.e-eyebrow { margin-bottom: 12px; color: var(--e-red); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; }
+.e-head h1 { margin: 0; padding-right: 56px; color: var(--e-ink); font-family: var(--e-serif); font-size: clamp(32px, 3vw, 41px); font-weight: 500; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+.e-head h1 span { display: block; }
+.e-stamp { position: absolute; top: 33px; right: 0; width: 43px; height: 43px; display: grid; place-items: center; border: 1.5px solid var(--e-red); color: var(--e-red); font-family: var(--e-serif); font-size: 11px; font-weight: 600; line-height: 1.35; letter-spacing: .1em; text-align: center; transform: rotate(3deg); opacity: .88; }
+.e-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 15px; color: var(--e-muted); font-family: var(--e-sans); font-size: 11.5px; }
+.e-meta .dot { color: #746e65; }
+.e-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.e-btn { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--e-muted); font-family: var(--e-sans); font-size: 11.5px; cursor: pointer; transition: color .16s ease; }
+.e-btn .icon { width: 13px; height: 13px; }
+.e-btn:hover { color: var(--e-ink); }
+.e-btn.primary { height: 31px; padding: 0 12px; border: 1px solid var(--e-red); background: var(--e-red); color: #fff; font-weight: 500; }
+.e-btn.primary .icon { color: #fff; }
+.e-btn.primary:hover { background: var(--e-red-deep); border-color: var(--e-red-deep); color: #fff; }
+.e-btn.primary:active { transform: scale(.985); }
+.e-btn.quiet { color: var(--e-faint); }
+.e-progress { margin-top: 22px; }
+.e-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--e-muted); font-family: var(--e-sans); font-size: 11px; }
+.e-progress-head b { color: var(--e-ink); font-family: var(--e-mono); font-size: 10px; font-weight: 500; }
+.e-progress-track { position: relative; height: 1px; background: var(--e-line-strong); }
+.e-progress-fill { position: relative; display: block; width: 0; height: 1px; background: var(--e-red); transition: width .25s ease; }
+.e-progress-fill::after { content: ""; position: absolute; right: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--e-red); }
+
+/* text */
+.e-article { padding-top: 25px; }
+.e-section { padding-top: 27px; margin-top: 27px; border-top: 1px solid var(--e-line); }
+.e-section:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.e-section h2 { display: flex; align-items: baseline; gap: 9px; margin: 0 0 14px; color: var(--e-ink); font-family: var(--e-serif); font-size: clamp(23px, 2.2vw, 27px); font-weight: 600; line-height: 1.42; letter-spacing: -.015em; text-wrap: balance; }
+.e-section h2 .n { flex: none; min-width: 14px; color: var(--e-red); font-family: var(--e-mono); font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.e-section h3 { margin: 25px 0 8px; color: var(--e-ink); font-family: var(--e-serif); font-size: 18px; font-weight: 600; line-height: 1.5; letter-spacing: -.005em; }
+.e-section p { margin: 0 0 1.06em; color: var(--e-body); font-family: var(--e-serif); font-size: 16px; line-height: 1.98; text-wrap: pretty; }
+.e-section p:last-child { margin-bottom: 0; }
+.e-section strong { color: var(--e-ink); font-weight: 700; }
+.e-section a { color: var(--e-red); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.e-section a:hover { color: var(--e-red-deep); }
+.e-mi { font-family: "DejaVu Serif", var(--e-serif); font-size: 1.03em; }
+.e-question-list { margin: 0 0 17px; padding: 0; list-style: none; counter-reset: eq; }
+.e-question-list li { position: relative; margin: 0 0 7px; padding-left: 27px; color: var(--e-body); font-family: var(--e-serif); font-size: 15.2px; line-height: 1.85; counter-increment: eq; }
+.e-question-list li::before { content: counter(eq, upper-roman) "."; position: absolute; left: 0; top: 0; color: var(--e-red); font-family: var(--e-serif); font-size: 12px; font-weight: 600; }
+.e-refs { margin: 15px 0 24px; padding: 12px 0 11px; border-top: 1px solid var(--e-ink); border-bottom: 1px solid var(--e-line); }
+.e-refs-label { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; color: var(--e-red); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .1em; }
+.e-refs-label::before { content: "※"; font-family: var(--e-serif); font-size: 10px; }
+.e-ref { display: flex; align-items: baseline; gap: 8px; padding: 4px 0; border: 0; background: none; color: #5e5850; font-family: var(--e-sans); font-size: 11.5px; line-height: 1.6; text-align: left; cursor: pointer; transition: color .16s ease; }
+.e-ref .kind { flex: none; color: var(--e-red); font-family: var(--e-serif); font-size: 10.5px; font-weight: 600; }
+.e-ref:hover { color: var(--e-ink); }
+.e-quote { margin: 24px 0 25px; padding: 1px 0 1px 19px; border-left: 1.5px solid var(--e-red); color: var(--e-ink); font-family: var(--e-serif); font-size: 20px; line-height: 1.86; letter-spacing: -.01em; }
+.e-quote p { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
+.e-eq { position: relative; margin: 22px 0; padding: 25px 0 20px; border-top: 1px solid var(--e-line-strong); border-bottom: 1px solid var(--e-line-strong); overflow-x: auto; }
+.e-eq-label { position: absolute; left: 0; top: 8px; color: var(--e-red); font-family: var(--e-serif); font-size: 9.5px; font-weight: 600; letter-spacing: .06em; }
+.e-eq math { display: block; margin: 0 auto; min-width: max-content; font-size: .99em; }
+.e-table-wrap { margin: 16px 0 24px; overflow-x: auto; }
+.e-table { width: 100%; min-width: 450px; border-collapse: collapse; color: var(--e-body); font-family: var(--e-serif); font-size: 12px; line-height: 1.65; }
+.e-table caption { margin-bottom: 7px; color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .06em; text-align: left; caption-side: top; }
+.e-table th { padding: 9px 10px 8px; border-bottom: 1px solid var(--e-ink); color: var(--e-ink); font-weight: 600; text-align: left; white-space: nowrap; }
+.e-table td { padding: 10px; border-bottom: 1px solid var(--e-line); vertical-align: top; }
+.e-table th:first-child, .e-table td:first-child { padding-left: 0; width: 30%; color: var(--e-ink); }
+.e-table th:last-child, .e-table td:last-child { padding-right: 0; }
+.e-table tbody tr:last-child td { border-bottom: 1px solid var(--e-line-strong); }
+.e-exp { position: relative; margin: 25px 0 4px; padding: 15px 0 16px; border-top: 1px solid var(--e-line-strong); border-bottom: 1px solid var(--e-line-strong); }
+.e-exp-mark { position: absolute; left: 0; top: 14px; color: var(--e-red); font-family: var(--e-serif); font-size: 11px; font-weight: 600; }
+.e-exp-inner { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 18px; align-items: center; padding-left: 24px; }
+.e-exp-kicker { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; color: var(--e-red); font-family: var(--e-mono); font-size: 9.5px; letter-spacing: .06em; }
+.e-exp-kicker::before { content: ""; width: 16px; height: 1px; background: var(--e-red); }
+.e-exp h3 { margin: 0 0 4px; color: var(--e-ink); font-family: var(--e-serif); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.e-exp p { margin: 0 0 9px; color: #5f5951; font-family: var(--e-sans); font-size: 11.5px; line-height: 1.65; }
+.e-exp-open { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--e-red); font-family: var(--e-sans); font-size: 11px; font-weight: 500; cursor: pointer; }
+.e-exp-open:hover { color: var(--e-red-deep); }
+.e-exp-open .icon { width: 13px; height: 13px; }
+.e-exp-chart { display: block; width: 100%; height: 82px; overflow: visible; }
+.e-exp-chart .axis { fill: #756f66; font-family: "DejaVu Sans Mono", monospace; font-size: 9.5px; }
+.e-exp-chart .bar { fill: #d9c9c4; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform .65s cubic-bezier(.22, 1, .36, 1); }
+.e-exp-chart .bar.hot { fill: var(--e-red); }
+.e-exp-chart .bar.is-in { transform: scaleY(1); }
+.e-exp-cap { margin-top: 3px; color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; }
+
+/* right margin */
+.e-right { position: sticky; top: 18px; padding-top: 26px; }
+.e-note-block { padding: 0 0 16px; margin-bottom: 17px; border-bottom: 1px solid var(--e-line); }
+.e-note-block:last-child { border-bottom: 0; }
+.e-note-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: var(--e-ink); font-family: var(--e-serif); font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.e-note-label em { padding: 1px 4px; border: 1px solid var(--e-red); color: var(--e-red); font-family: var(--e-mono); font-size: 9.5px; font-style: normal; font-weight: 400; }
+.e-note-label span { color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; font-weight: 400; letter-spacing: .08em; }
+.e-note-text { margin: 0; color: #5e5850; font-family: var(--e-sans); font-size: 11px; line-height: 1.75; }
+.e-note-text b { display: block; margin-bottom: 3px; color: var(--e-ink); font-family: var(--e-serif); font-size: 12px; font-weight: 600; }
+.e-note-link { display: inline-flex; min-height: 24px; align-items: center; gap: 4px; margin-top: 9px; padding: 0; border: 0; background: none; color: var(--e-red); font-family: var(--e-sans); font-size: 10.5px; font-weight: 500; cursor: pointer; }
+.e-note-link:hover { color: var(--e-red-deep); }
+.e-note-link .icon { width: 12px; height: 12px; }
+.e-seal-big { display: inline-grid; place-items: center; width: 48px; height: 48px; margin: 4px 0 11px; border: 1.5px solid var(--e-red); color: var(--e-red); font-family: var(--e-serif); font-size: 12px; font-weight: 600; line-height: 1.35; letter-spacing: .15em; text-align: center; transform: rotate(-2deg); }
+.e-due { display: flex; align-items: baseline; gap: 8px; font-family: var(--e-serif); }
+.e-due b { color: var(--e-red); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.e-due span { color: var(--e-muted); font-family: var(--e-sans); font-size: 10.5px; line-height: 1.6; }
+.e-right-foot { margin-top: 8px; color: var(--e-faint); font-family: var(--e-mono); font-size: 9.5px; line-height: 1.7; }
+
+/* motion */
+.e-reveal-ready { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .55s cubic-bezier(.22, 1, .36, 1); }
+.e-reveal-ready.is-in { opacity: 1; transform: none; }
+.e-head .e-rule { position: absolute; left: 0; bottom: -1px; width: 36px; height: 1.5px; background: var(--e-red); transform: scaleX(0); transform-origin: left; animation: e-rule .9s cubic-bezier(.22, 1, .36, 1) .2s forwards; }
+@keyframes e-rule { to { transform: scaleX(1); } }
+.e-stamp:hover { transform: rotate(0) scale(1.04); }
+
+@media (max-width: 1330px) {
+  .e-wrap { grid-template-columns: 56px minmax(0, 1fr); max-width: 900px; }
+  .e-right { display: none; }
+}
+@media (max-width: 1090px) {
+  .e-wrap { grid-template-columns: minmax(0, 1fr); max-width: 760px; padding-top: 18px; }
+  .e-spine { display: none; }
+  .e-top { gap: 14px; padding: 0 16px; }
+}
+@media (max-width: 760px) {
+  .e-brand small, .e-tab:not(.is-active), .e-top-btn span { display: none; }
+  .e-top { gap: 8px; }
+  .e-wrap { padding: 14px 16px 80px; }
+  .e-head h1 { font-size: 30px; padding-right: 0; }
+  .e-stamp { display: none; }
+  .e-actions { gap: 10px; }
+  .e-exp-inner { grid-template-columns: 1fr; padding-left: 20px; }
+  .e-exp-fig { max-width: 220px; }
+  .e-section p { font-size: 15.5px; line-height: 1.92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .e-scroll { scroll-behavior: auto; }
+  .e-reveal-ready { opacity: 1; transform: none; transition: none; }
+  .e-exp-chart .bar { transform: scaleY(1); transition: none; }
+  .e-head .e-rule { transform: scaleX(1); animation: none; }
+  .e *, .e *::before, .e *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+    <symbol id="dsh-logo" viewBox="0 0 23.16 17.04">
+      <path d="M22.9168 1.43018C22.6713 1.31018 22.5658 1.53918 22.4223 1.65519C22.3733 1.69269 22.3318 1.74169 22.2903 1.78669C21.9317 2.1697 21.5127 2.42121 20.9657 2.39121C20.1657 2.34621 19.4827 2.59771 18.8787 3.20973C18.7502 2.45521 18.3236 2.0047 17.6746 1.71569C17.3351 1.56568 16.9916 1.41518 16.7536 1.08867C16.5876 0.856163 16.5421 0.597155 16.4591 0.341647C16.4061 0.187643 16.3536 0.0301382 16.1761 0.00363739C15.9836 -0.0263635 15.9081 0.135141 15.8326 0.270145C15.5306 0.822162 15.4136 1.43018 15.4251 2.0462C15.4516 3.43174 16.0366 4.53527 17.1991 5.3203C17.3311 5.4103 17.3651 5.5003 17.3236 5.63181C17.2441 5.90231 17.1501 6.16482 17.0671 6.43533C17.0141 6.60784 16.9351 6.64584 16.7501 6.57033C16.1121 6.30383 15.5611 5.90931 15.074 5.4328C14.2475 4.63328 13.5 3.75075 12.568 3.05973C12.349 2.89822 12.13 2.74822 11.9034 2.60522C10.9524 1.68169 12.028 0.923165 12.277 0.833162C12.5375 0.739159 12.3675 0.41615 11.5259 0.42015C10.6844 0.42365 9.91439 0.705658 8.93286 1.08117C8.78935 1.13767 8.63835 1.17867 8.48384 1.21267C7.59332 1.04367 6.66829 1.00617 5.70226 1.11517C3.88321 1.31768 2.43016 2.1777 1.36213 3.64575C0.0790928 5.4103 -0.222916 7.41536 0.146595 9.50642C0.535106 11.7105 1.66014 13.535 3.38869 14.9616C5.18125 16.4406 7.24581 17.1657 9.60138 17.0266C11.0319 16.9441 12.6245 16.7526 14.421 15.2321C14.874 15.4576 15.3496 15.5476 16.1381 15.6151C16.7456 15.6716 17.3306 15.5851 17.7836 15.4911C18.4931 15.3411 18.4441 14.6841 18.1876 14.5636C16.1081 13.595 16.5646 13.9891 16.1496 13.67C17.2061 12.42 18.8202 10.1979 19.3182 7.17235C19.3672 6.83834 19.4297 6.36783 19.4222 6.09732C19.4182 5.93231 19.4562 5.86831 19.6447 5.84931C20.1657 5.78931 20.6712 5.64681 21.1357 5.3913C22.4833 4.65528 23.0268 3.44624 23.1548 1.9972C23.1738 1.77569 23.1508 1.54668 22.9168 1.43018ZM11.1749 14.4736C9.15936 12.889 8.18184 12.3675 7.77832 12.39C7.40081 12.4125 7.46881 12.8445 7.55182 13.126C7.63882 13.404 7.75182 13.5955 7.91033 13.8396C8.01983 14.0011 8.09533 14.2411 7.80083 14.4216C7.15181 14.8231 6.02327 14.2866 5.97027 14.2601C4.65673 13.4865 3.5587 12.4655 2.78467 11.069C2.03715 9.72493 1.60314 8.28289 1.53164 6.74384C1.51264 6.37233 1.62214 6.24082 1.99215 6.17332C2.47916 6.08332 2.98118 6.06432 3.46769 6.13582C5.52476 6.43633 7.27581 7.35586 8.74385 8.8129C9.58188 9.64243 10.2159 10.634 10.8689 11.6025C11.5634 12.631 12.3105 13.611 13.262 14.4146C13.598 14.6961 13.866 14.9101 14.1225 15.0681C13.349 15.1546 12.058 15.1731 11.1749 14.4746L11.1749 14.4736ZM12.141 8.25988C12.141 8.09488 12.273 7.96338 12.439 7.96338C12.4765 7.96338 12.5105 7.97088 12.541 7.98188C12.5825 7.99688 12.6205 8.01938 12.6505 8.05338C12.7035 8.10588 12.7335 8.18088 12.7335 8.25988C12.7335 8.42489 12.6015 8.55639 12.4355 8.55639C12.2695 8.55639 12.141 8.42489 12.141 8.25988ZM15.1415 9.79893C14.949 9.87793 14.7565 9.94544 14.5715 9.95294C14.2845 9.96794 13.9715 9.85143 13.8015 9.70893C13.5375 9.48742 13.3485 9.36342 13.2695 8.97691C13.2355 8.8119 13.2545 8.55639 13.2845 8.40989C13.3525 8.09438 13.277 7.89187 13.0545 7.70787C12.8735 7.55786 12.643 7.51636 12.39 7.51636C12.2955 7.51636 12.209 7.47486 12.1445 7.44136C12.039 7.38886 11.9519 7.25735 12.035 7.09585C12.0615 7.04335 12.19 6.91584 12.22 6.89334C12.5635 6.69784 12.9595 6.76184 13.326 6.90834C13.6655 7.04735 13.9225 7.30236 14.292 7.66287C14.6695 8.09838 14.7375 8.21838 14.9525 8.54539C15.1225 8.8009 15.277 9.06341 15.3831 9.36392C15.4471 9.55142 15.3641 9.70493 15.1415 9.79893Z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></symbol>
+    <symbol id="briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="kanban" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="learn" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+    <symbol id="dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#fff"/><circle cx="15" cy="17" r="2" fill="#fff"/></symbol>
+    <symbol id="folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v5M9.5 13.5h5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+    <symbol id="tree" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M6 8.2V11h12V8.2M12 11v4.8"/></symbol>
+    <symbol id="wiki" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v13l-5 5H5Z"/><path d="M14 21v-5h5M8 8h8M8 12h5"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Z"/><path d="m14 6 4 4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.2 8.2A7.5 7.5 0 0 1 19 11M17.8 15.8A7.5 7.5 0 0 1 5 13"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 15h10"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.7 2.7 0 1 1 4 2.3c-.9.5-1.5 1-1.5 2.2M12 17.2h.01"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8Z"/></symbol>
+    <symbol id="message" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4Z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  </defs></svg>
+<div class="dsh-app">
+  <aside class="dsh-side" aria-hidden="true">
+    <div class="dsh-logo-row">
+      <span class="dsh-logo"><svg class="icon"><use href="#dsh-logo"></use></svg></span>
+      <span class="dsh-brand">DSH 本地构建</span>
+      <span class="dsh-collapse"><svg class="icon"><use href="#collapse"></use></svg></span>
+    </div>
+    <div class="dsh-new"><svg class="icon"><use href="#plus"></use></svg>新会话</div>
+    <nav class="dsh-nav">
+      <div class="dsh-nav-item"><svg class="icon"><use href="#grid"></use></svg>插件</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#briefcase"></use></svg>自媒体工作台</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#clock"></use></svg>自动化任务</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#kanban"></use></svg>会话看板</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#folder"></use></svg>作品</div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#slides"></use></svg>幻灯片</div>
+      <div class="dsh-nav-item is-active"><svg class="icon"><use href="#learn"></use></svg>学习<span class="dsh-nav-end"><svg class="icon"><use href="#star"></use></svg></span></div>
+      <div class="dsh-nav-item"><svg class="icon"><use href="#dots"></use></svg>更多</div>
+    </nav>
+    <div class="dsh-ws">
+      <div class="dsh-ws-head"><span>工作区</span><span class="dsh-ws-tools"><svg class="icon"><use href="#search"></use></svg><svg class="icon"><use href="#sliders"></use></svg><svg class="icon"><use href="#folder-plus"></use></svg></span></div>
+      <div class="dsh-ws-name"><svg class="icon"><use href="#folder"></use></svg>LLM_RL_Book-main</div>
+      <div class="dsh-thread is-active"><span>前端页面五种视觉候选方案</span><time>现在</time></div>
+      <div class="dsh-thread"><span>实现创意实验工作台交互模块</span><time>16 小时</time></div>
+      <div class="dsh-thread"><span>文章冗余与表达不清的原因定位</span><time>2 天</time></div>
+      <div class="dsh-thread"><span>论文跳页高亮与筛选机制</span><time>2 天</time></div>
+      <div class="dsh-ws-more">展开其余 10 个会话</div>
+    </div>
+    <div class="dsh-side-foot"><svg class="icon"><use href="#dots"></use></svg>更多</div>
+  </aside>
+
+  <div class="dsh-main">
+    <div class="plugin e">
+      <header class="e-top">
+        <div class="e-brand">
+          <span class="e-seal" aria-hidden="true">学</span>
+          <span><b>RL 学习工作台</b><small>MARGINALIA / 01</small></span>
+        </div>
+        <nav class="e-tabs" aria-label="工作台视图">
+          <button class="e-tab" type="button">总览</button>
+          <button class="e-tab is-active" type="button" aria-current="page">阅读</button>
+          <button class="e-tab" type="button">知识树</button>
+          <button class="e-tab" type="button">Wiki</button>
+        </nav>
+        <div class="e-top-right">
+          <button class="e-top-btn" type="button"><svg class="icon"><use href="#map"></use></svg><span>路线图</span></button>
+          <button class="e-iconbtn" type="button" aria-label="刷新"><svg class="icon"><use href="#refresh"></use></svg></button>
+          <button class="e-review" type="button"><svg class="icon"><use href="#spark"></use></svg>回顾 <span class="e-review-badge">4</span></button>
+        </div>
+      </header>
+
+      <div class="e-body">
+        <div class="e-scroll">
+          <div class="e-wrap">
+            <aside class="e-spine" aria-label="章节位置">
+              <div class="e-spine-title"><b>第一章</b>· SFT 到底学到了什么</div>
+              <div class="e-spine-line"></div>
+              <div class="e-spine-index">
+                <button class="e-spine-dot is-active" type="button" data-to="e-s0" aria-label="第 0 节">0</button>
+                <button class="e-spine-dot" type="button" data-to="e-s1" aria-label="第 1 节">1</button>
+                <button class="e-spine-dot" type="button" data-to="e-s2" aria-label="第 2 节">2</button>
+                <button class="e-spine-dot" type="button" data-to="e-s3" aria-label="第 3 节">3</button>
+                <button class="e-spine-dot" type="button" data-to="e-s4" aria-label="第 4 节">4</button>
+              </div>
+              <div class="e-spine-rule"></div>
+              <div class="e-spine-foot">朱批 / NOTES</div>
+            </aside>
+
+            <main class="e-main">
+              <button class="e-back" type="button"><svg class="icon"><use href="#back"></use></svg>总览</button>
+              <header class="e-head">
+                <div class="e-eyebrow">Chapter 01 · SFT</div>
+                <h1>SFT 到底学到了什么：<span>点、归纳偏置与四个失效</span></h1>
+                <span class="e-stamp" aria-label="已编辑">已<br>编辑</span>
+                <div class="e-meta"><span>11 节</span><span class="dot">·</span><span>4h</span><span class="dot">·</span><span>0 条页边批注</span><span class="dot">·</span><span>已编辑</span></div>
+                <div class="e-actions">
+                  <button class="e-btn" type="button"><svg class="icon"><use href="#list"></use></svg>目录</button>
+                  <button class="e-btn" type="button"><svg class="icon"><use href="#note"></use></svg>记一条</button>
+                  <button class="e-btn" type="button"><svg class="icon"><use href="#pen"></use></svg>编辑页面</button>
+                  <button class="e-btn primary" type="button"><svg class="icon"><use href="#spark"></use></svg>整理本章</button>
+                  <button class="e-btn quiet" type="button">恢复原文</button>
+                </div>
+                <div class="e-progress">
+                  <div class="e-progress-head"><span>已读 <b id="e-pct">0%</b></span><span>每 10% 小梯问一句</span></div>
+                  <div class="e-progress-track" aria-hidden="true"><i class="e-progress-fill" id="e-bar"></i></div>
+                </div>
+                <span class="e-rule" aria-hidden="true"></span>
+              </header>
+
+              <article class="e-article">
+                <section class="e-section" id="e-s0">
+                  <h2><span class="n">〇</span>一个悖论</h2>
+                  <p>LIMA（Zhou et al., 2023）用 <strong>1000 条</strong>精挑的数据做 SFT，把 65B 的 LLaMA 基座模型变成了可用的助手。</p>
+                  <div class="e-refs e-reveal">
+                    <div class="e-refs-label">延伸阅读 · 候选</div>
+                    <button class="e-ref" type="button"><span class="kind">论文</span><span>LIMA（Zhou et al. 2023）—— 1000 条精挑数据为什么够用。</span></button>
+                    <button class="e-ref" type="button"><span class="kind">讲义</span><span>CS336 L15 p.31–34 —— 从模仿到优化，以及 G-V gap 的出处。</span></button>
+                  </div>
+                  <p>同一个 SFT 又会让模型：对不知道的事言之凿凿地编造，在长链条任务里越走越偏，风格套路化，水平被标注员封顶。</p>
+                  <blockquote class="e-quote e-reveal">
+                    <p>同一个损失，既“神奇地泛化”，又“系统性地失败”。损失只约束了 1000 个点，那 1000 个点之外的行为，是谁决定的？</p>
+                  </blockquote>
+                  <p><strong>本章要回答三个问题：</strong></p>
+                  <ol class="e-question-list">
+                    <li>SFT 的损失到底在约束什么？（§1）</li>
+                    <li>数据点之外的行为由什么决定？模型会在哪些地方系统性地失效？（§2–§5）</li>
+                    <li>这些失效对下一种学习信号提出了什么要求？（§6）</li>
+                  </ol>
+                </section>
+
+                <section class="e-section" id="e-s1">
+                  <h2><span class="n">一</span>设定：SFT 优化什么，我们想要什么</h2>
+                  <h3>1.1 目标函数</h3>
+                  <p>这里，<span class="e-mi">p̂</span> 是数据里的经验分布：同一个输入下，示范回答出现的频率。右边把交叉熵分成了两项。第一项是数据本身的熵，与 <span class="e-mi">θ</span> 无关；第二项是模型分布与数据分布之间的 KL。因此，SFT 实际在做的事是：把 <span class="e-mi">π<sub>θ</sub></span> 往 <span class="e-mi">p̂</span> 拉。</p>
+                  <div class="e-eq e-reveal">
+                    <span class="e-eq-label">式 1.1</span>
+                    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mstyle mathvariant="script"><mi>ℒ</mi></mstyle><mtext mathvariant="normal">SFT</mtext></msub><mo stretchy="false" form="prefix">(</mo><mi>θ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo>log</mo><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>x</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mi>x</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mstyle mathvariant="double-struck"><mi>𝔼</mi></mstyle><mi>x</mi></msub><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><mstyle mathvariant="normal"><mi>K</mi><mi>L</mi></mstyle><mo stretchy="false" form="prefix">(</mo><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">∥</mo><mspace width="0.167em"></mspace><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false" form="prefix">(</mo><mo>⋅</mo><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo></mrow></math>
+                  </div>
+                  <h3>1.2 “好”是什么</h3>
+                  <p>设人类对回答 <span class="e-mi">y</span> 的认可度为 <span class="e-mi">r<sup>*</sup>(x, y) ∈ [0, 1]</span>，门槛为 <span class="e-mi">τ</span>。认可度不低于门槛的回答是“好”，它们构成一个集合 <span class="e-mi">𝒢<sub>τ</sub>(x)</span>，不是一条标准答案。</p>
+                  <h3>1.3 Lemma 1：损失只依赖数据点上的数值</h3>
+                  <p>固定 <span class="e-mi">x</span>，数据里出现过的回答是 <span class="e-mi">y<sub>1</sub>, …, y<sub>k</sub></span>，它们的经验频率是 <span class="e-mi">p̂<sub>1</sub>, …, p̂<sub>k</sub></span>。损失只依赖这 <span class="e-mi">k</span> 个概率。对不在数据里的候选 <span class="e-mi">j</span>，<span class="e-mi">p̂<sub>j</sub> = 0</span>，它被怎样处理，与它本身好不好无关。</p>
+                  <div class="e-exp e-reveal">
+                    <span class="e-exp-mark">※</span>
+                    <div class="e-exp-inner">
+                      <div>
+                        <div class="e-exp-kicker">OBSERVATORY // I1</div>
+                        <h3>质量谱仪</h3>
+                        <p>损失对质量是盲的。训练 50 步后，③（好、反直觉、不在数据里）的概率会……先猜，再看。</p>
+                        <button class="e-exp-open" type="button">打开观测窗<svg class="icon"><use href="#arrow"></use></svg></button>
+                      </div>
+                      <figure class="e-exp-fig" style="margin:0">
+                        <svg class="e-exp-chart" viewBox="0 0 140 82" role="img" aria-label="六个候选答案的概率分布示意，第三个候选的概率几乎不变">
+                          <path d="M0 66h140M0 44h140M0 22h140" fill="none" stroke="#e4ded5" stroke-width="1"/>
+                          <rect class="bar" x="4" y="39" width="14" height="27"/>
+                          <rect class="bar" x="27" y="28" width="14" height="38"/>
+                          <rect class="bar hot" x="50" y="53" width="14" height="13"/>
+                          <rect class="bar hot" x="73" y="20" width="14" height="46"/>
+                          <rect class="bar" x="96" y="45" width="14" height="21"/>
+                          <rect class="bar" x="119" y="54" width="14" height="12"/>
+                          <text class="axis" x="8" y="79">1</text><text class="axis" x="31" y="79">2</text><text class="axis" x="54" y="79">3</text><text class="axis" x="77" y="79">4</text><text class="axis" x="100" y="79">5</text><text class="axis" x="123" y="79">6</text>
+                        </svg>
+                        <figcaption class="e-exp-cap">π / π₀</figcaption>
+                      </figure>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="e-section" id="e-s2">
+                  <h2><span class="n">二</span>数据点之外由什么决定：归纳偏置</h2>
+                  <p><strong>归纳偏置</strong>：当数据本身不能决定答案时，学习算法会按哪些先验规则做出选择。Mitchell（1980）指出：没有偏置，模型只能记住数据，无法泛化。所以偏置既创造了泛化，也限制了泛化。</p>
+                  <div class="e-table-wrap e-reveal">
+                    <table class="e-table">
+                      <caption>表 2.1 · SFT 的偏置来源</caption>
+                      <thead><tr><th>来源</th><th>它如何决定数据外的答案</th></tr></thead>
+                      <tbody>
+                        <tr><td>预训练权重</td><td><span class="e-mi">𝒢</span> 的大部分结构已经在其中，SFT 主要是在选择格式。LIMA 把这称为 Superficial Alignment 假说。</td></tr>
+                        <tr><td>架构与参数共享</td><td>相似前缀 → 相似表示 → 相似输出。</td></tr>
+                        <tr><td>优化器与早停</td><td>梯度下降更早学会平滑、低频的成分（谱偏置）。</td></tr>
+                        <tr><td>数据与损失</td><td>只提供数据点（Lemma 1）。</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <section class="e-section" id="e-s3">
+                  <h2><span class="n">三</span>示范者的上限：目标函数不会奖励超越</h2>
+                  <p>若数据来自 <span class="e-mi">y ~ p<sub>demo</sub>(· | x)</span>，则总体最优就是示范者分布。目标只奖励“更像示范”的回答，不会奖励超越示范的回答。</p>
+                  <p><strong>边界：</strong>低温解码、多数投票、best-of-N 能在不改变策略的情况下超过示范者平均；如果示范者有多位，噪声会被平均掉。严格的说法是：SFT 的目标不奖励超越，不等于不可能超越。</p>
+                </section>
+
+                <section class="e-section" id="e-s4">
+                  <h2><span class="n">四</span>训练时的前缀不是模型自己的前缀</h2>
+                  <p>Teacher forcing 下，训练时每一步都看着示范者的前缀；部署时，模型只能看自己生成的前缀。一旦模型偏离示范，后面就没有梯度。</p>
+                </section>
+              </article>
+            </main>
+
+            <aside class="e-right" aria-label="朱批">
+              <div class="e-note-block">
+                <div class="e-note-label">页边批注 <em>0</em></div>
+                <p class="e-note-text">还没有朱批。选中一句话，在页边留下第一笔。</p>
+                <button class="e-note-link" type="button"><svg class="icon"><use href="#plus"></use></svg>记一条</button>
+              </div>
+              <div class="e-note-block">
+                <div class="e-note-label">小梯 <span>LADDER</span></div>
+                <div class="e-seal-big" aria-hidden="true">问<br>答</div>
+                <p class="e-note-text"><b>读到 10% 我会停一下</b>试着自己回答：SFT 的损失，到底只约束了什么？</p>
+                <button class="e-note-link" type="button">现在问我<svg class="icon"><use href="#arrow"></use></svg></button>
+              </div>
+              <div class="e-note-block">
+                <div class="e-note-label">今天到期 <em>4</em></div>
+                <div class="e-due"><b>4</b><span>张卡到期。<br>先回顾，再继续读。</span></div>
+                <button class="e-note-link" type="button">开始回顾<svg class="icon"><use href="#arrow"></use></svg></button>
+              </div>
+              <p class="e-right-foot">MARGINALIA E<br>WHITE · BLACK · VERMILION</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const scroll = document.querySelector('.e-scroll');
+  if (!scroll) return;
+  const bar = document.getElementById('e-bar');
+  const pct = document.getElementById('e-pct');
+  const spine = Array.from(document.querySelectorAll('.e-spine-dot'));
+  const sections = spine.map((item) => document.getElementById(item.dataset.to)).filter(Boolean);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let frame = 0;
+
+  function measure() {
+    const max = scroll.scrollHeight - scroll.clientHeight;
+    const value = max > 0 ? Math.max(0, Math.min(100, (scroll.scrollTop / max) * 100)) : 0;
+    if (bar) bar.style.width = value.toFixed(1) + '%';
+    if (pct) pct.textContent = Math.round(value) + '%';
+  }
+  function spy() {
+    const fold = scroll.getBoundingClientRect().top + scroll.clientHeight * 0.42;
+    let current = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= fold) current = section;
+    }
+    spine.forEach((item) => {
+      const on = item.dataset.to === current.id;
+      item.classList.toggle('is-active', on);
+      item.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+  }
+  function schedule() {
+    if (frame) return;
+    frame = requestAnimationFrame(function () { frame = 0; measure(); spy(); });
+  }
+  scroll.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  measure();
+  spy();
+
+  spine.forEach((item) => item.addEventListener('click', function () {
+    const el = document.getElementById(item.dataset.to);
+    if (!el) return;
+    if (reduce) scroll.scrollTop = el.offsetTop - 18;
+    else el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+
+  if ('IntersectionObserver' in window) {
+    const exhibits = document.querySelectorAll('.e-reveal');
+    exhibits.forEach((el) => el.classList.add('e-reveal-ready'));
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { root: scroll, rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    exhibits.forEach((el) => io.observe(el));
+
+    const bars = document.querySelectorAll('.e-exp-chart .bar');
+    const io2 = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { bars.forEach((bar) => bar.classList.add('is-in')); io2.disconnect(); }
+      });
+    }, { root: scroll, rootMargin: '0px 0px -8% 0px', threshold: 0.2 });
+    if (bars.length) io2.observe(bars[0].closest('svg'));
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "screens": {
+    "ch02-a-spread.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "ch02-b-broadsheet.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "ch02-c-ledger.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "ch02-d-marginal.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "palettes.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "ch02-a-spread-red.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "ch02-a-spread-marks-red.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    }
+  },
+  "devices": [
+    "1440x900",
+    "1100x800"
+  ],
+  "format": "dsh-design-studio/page-settings@1"
+}

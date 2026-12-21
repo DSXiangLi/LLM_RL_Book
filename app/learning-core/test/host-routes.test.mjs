@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
@@ -44,27 +44,78 @@ async function call(route, method, url, body) {
   return res
 }
 
-test('host routes: status, write, read, lint', async () => {
+test('host routes: status, tree state and no Wiki routes', async () => {
   const { root, route, dispose } = await boot()
   try {
     let res = await call(route, 'GET', '/learning/api/status')
     assert.equal(res.status, 200)
-    assert.equal(res.json().pages, 0)
+    const status = res.json()
+    assert.equal(status.concepts, 0)
+    assert.equal(status.pages, undefined)
 
-    const page = `# 策略梯度\n\n> 一句话。\n\n## 我的理解\n\n想法。\n\n## 来源\n\n- ch04.4.2.p1\n`
-    res = await call(route, 'POST', '/learning/api/wiki/page', {
-      slug: 'policy-gradient', content: page, reason: 'test', allowHumanEdit: true,
+    res = await call(route, 'GET', '/learning/api/tree')
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.json().tree.nodes, [])
+    assert.equal(res.json().chapters.some((item) => item.id === 'ch01' && item.hasBlocks), true)
+
+    res = await call(route, 'GET', '/learning/api/tree/state')
+    assert.equal(res.status, 200)
+    assert.equal(res.json().stats.concepts, 0)
+
+    res = await call(route, 'GET', '/learning/api/wiki/pages')
+    assert.equal(res.status, 404)
+    res = await call(route, 'POST', '/learning/api/wiki/page', { slug: 'x', content: 'x' })
+    assert.equal(res.status, 404)
+    res = await call(route, 'POST', '/learning/api/ingest', { chapterId: 'ch01' })
+    assert.equal(res.status, 404)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('host routes: confirm, reject and definition edits on the tree', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    const treeFile = path.join(root, 'tree', 'tree.json')
+    const tree = JSON.parse(await readFile(treeFile, 'utf8'))
+    tree.nodes.push({
+      id: 'concept:sft',
+      type: 'concept',
+      title: 'SFT',
+      aliases: [],
+      definition: '在示范数据上做最大似然训练。',
+      definitionOrigin: 'ai',
+      status: 'proposed',
+      batchId: 'ex_ch01_01',
+      createdAt: '2026-12-21T07:00:00.000Z',
+      updatedAt: '2026-12-21T07:00:00.000Z',
+      sources: [{ chapterId: 'ch01', sectionId: 'ch01.b002', blockId: 'ch01.b003', role: 'definition', quote: 'SFT', blockHash: 'x' }],
     })
-    assert.equal(res.status, 200)
-    assert.equal(res.json().page.title, '策略梯度')
+    await writeFile(treeFile, JSON.stringify(tree, null, 2), 'utf8')
 
-    res = await call(route, 'GET', '/learning/api/wiki/page?slug=policy-gradient')
+    let res = await call(route, 'POST', '/learning/api/tree/definition', { id: 'concept:sft', definition: '我的定义。' })
     assert.equal(res.status, 200)
-    assert.match(res.json().page.content, /策略梯度/)
+    assert.equal(res.json().definition, '我的定义。')
 
-    res = await call(route, 'POST', '/learning/api/wiki/lint', {})
+    res = await call(route, 'POST', '/learning/api/tree/confirm', { kind: 'concept', id: 'concept:sft' })
     assert.equal(res.status, 200)
-    assert.equal(Array.isArray(res.json().issues), true)
+    assert.deepEqual(res.json().confirmedNodes, ['concept:sft'])
+
+    res = await call(route, 'POST', '/learning/api/tree/confirm', { kind: 'concept', id: 'concept:missing' })
+    assert.equal(res.status, 404)
+    res = await call(route, 'POST', '/learning/api/tree/reject', { kind: 'concept', id: 'concept:missing' })
+    assert.equal(res.status, 404)
+
+    res = await call(route, 'POST', '/learning/api/tree/reject', { kind: 'concept', id: 'concept:sft' })
+    assert.equal(res.status, 200)
+    res = await call(route, 'GET', '/learning/api/tree')
+    assert.equal(res.json().tree.nodes.find((node) => node.id === 'concept:sft').status, 'archived')
+
+    res = await call(route, 'POST', '/learning/api/tree/merge', { fromId: 'concept:sft' })
+    assert.equal(res.status, 400)
+    res = await call(route, 'POST', '/learning/api/tree/ingest', {})
+    assert.equal(res.status, 400)
   } finally {
     dispose()
     await rm(root, { recursive: true, force: true })
@@ -131,11 +182,11 @@ test('host routes: review add, due and grade', async () => {
 test('host routes: bad body and not found', async () => {
   const { root, route, dispose } = await boot()
   try {
-    let res = await call(route, 'POST', '/learning/api/wiki/page', { slug: 'Bad Slug', content: 'x' })
+    let res = await call(route, 'POST', '/learning/api/tree/confirm', { kind: 'nope', id: 'x' })
     assert.equal(res.status, 400)
     assert.equal(res.json().ok, false)
 
-    res = await call(route, 'GET', '/learning/api/wiki/page?slug=missing')
+    res = await call(route, 'GET', '/learning/api/tree/confirm')
     assert.equal(res.status, 404)
   } finally {
     dispose()

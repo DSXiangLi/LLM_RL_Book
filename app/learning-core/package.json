@@ -3,15 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "RL 学习工作台 V1：文件版个人 Wiki + 复习调度，DSH main 面板。",
+  "description": "RL 学习工作台 V1：从阅读中长出的知识树 + 复习调度，DSH main 面板。",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
-    "./wiki": "./src/wiki-store.mjs",
     "./review": "./src/review-store.mjs",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./tree": "./src/tree-store.mjs",
+    "./tree-extractor": "./src/tree-extractor.mjs"
   },
   "files": [
     "index.js",
