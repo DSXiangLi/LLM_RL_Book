@@ -1,0 +1,8 @@
+apps:
+  - port: 8765
+    run: bash scripts/cloudstudio_start.sh
+    root: ./
+    name: T1 过滤式 SFT 训练台
+    autoOpen: true
+    autoPreview: true
+    mainPort: true

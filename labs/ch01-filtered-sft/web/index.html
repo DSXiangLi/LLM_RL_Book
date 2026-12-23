@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T1 · 过滤式 SFT · 训练视窗</title>
+  <link rel="stylesheet" href="/static/shell.css">
+  <script>
+    if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+  </script>
+</head>
+<body>
+  <div class="shell-page">
+    <header class="shell-header">
+      <div class="shell-brand">
+        <div class="shell-mark" aria-hidden="true">T1</div>
+        <div class="shell-title-block">
+          <div class="shell-kicker">CH01 · TRAINING LAB · FILTERED SFT</div>
+          <h1>过滤式 SFT</h1>
+          <p class="shell-sub">多轮循环：采样 K 条 → 验证 → 过滤 → SFT → 评估</p>
+        </div>
+      </div>
+      <div class="shell-actions">
+        <span class="shell-chip">2–4h</span>
+        <span class="shell-chip shell-chip-quiet">演示 / 真实训练</span>
+        <a class="shell-link" href="/workbench" target="_blank" rel="noreferrer">单独打开工作台 ↗</a>
+      </div>
+    </header>
+
+    <main class="shell-main">
+      <section class="shell-pipeline" aria-labelledby="pipeline-title">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">EXPERIMENT PIPELINE</div>
+            <h2 id="pipeline-title">一轮实验在做什么</h2>
+          </div>
+          <p>第 1 轮从基座开始；之后每轮都从上一轮模型开始。</p>
+        </div>
+        <div class="pipeline">
+          <article class="pipe-step"><span class="pipe-index">01</span><h3>采样 K 条</h3><p>当前模型对训练集每题采 K 条；第 1 轮先跑探针看基座分布。</p></article>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <article class="pipe-step"><span class="pipe-index">02</span><h3>验证</h3><p>最终答案 exact match；parser failure 单独记录。</p></article>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <article class="pipe-step"><span class="pipe-index">03</span><h3>过滤</h3><p>只留最终答案正确的样本；第 1 轮另有等量随机过滤对照。</p></article>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <article class="pipe-step"><span class="pipe-index">04</span><h3>SFT</h3><p>用过滤后的样本做 LoRA SFT；第 1 轮从基座，之后从上一轮继续。</p></article>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <article class="pipe-step"><span class="pipe-index">05</span><h3>评估</h3><p>测试集 pass@1 / pass@K / 熵 / hard-frontier；并比较同一道题上基座与各轮的回答。</p></article>
+        </div>
+        <div class="pipeline-loop">
+          <span class="loop-label">↺ 下一轮</span>
+          <span>用本轮模型重新采样 K 条 → 验证 → 过滤 → 继续 SFT → 评估。</span>
+          <span class="loop-note">默认 2 轮，可配 1–4；探针只第 1 轮，随机对照只第 1 轮。</span>
+        </div>
+        <p class="pipeline-question">拿到每一轮的 <b>pass@1 / pass@K / hard-frontier / 熵</b>，回答：<strong>好区域是被扩大了，还是被更高效地利用了？</strong></p>
+      </section>
+
+      <section class="shell-brief" aria-label="实验任务">
+        <article class="brief-item brief-belief"><span>被推翻的信念</span><p>过滤式 SFT 只是把模型已经会的重复训练一遍；多过滤几轮，能力边界自然会扩开。</p></article>
+        <article class="brief-item"><span>先猜（运行前写）</span><p>pass@1 上升 / 持平 / 下降？pass@K 会变吗？熵会下降吗？训练集里有多少题能贡献至少一条正确样本？</p></article>
+        <article class="brief-item"><span>必做对照</span><p>随机过滤（第 1 轮，与正确样本等量）；选做：等量人类示范 SFT。</p></article>
+        <article class="brief-item"><span>交付</span><p>report.md：先猜 vs 实际；3 条判断；1 个失败；1 条边界。</p></article>
+      </section>
+
+      <section class="shell-split" aria-label="代码与低代码工作台对照">
+        <section class="lab-panel code-panel" aria-labelledby="code-title">
+          <header class="panel-head">
+            <div><div class="panel-kicker">CODE</div><h2 id="code-title">实现代码</h2></div>
+            <span class="panel-note">与右侧同一条 pipeline；工作台把验证 + 过滤合成一步</span>
+          </header>
+          <div class="code-tabs" id="codeTabs" role="tablist" aria-label="代码文件"></div>
+          <div class="code-filebar"><span id="codePath">正在读取代码…</span><span id="codeNote"></span></div>
+          <div class="code-view" id="codeView" role="tabpanel" tabindex="0" aria-label="代码内容"><div class="code-message">正在读取代码…</div></div>
+        </section>
+        <section class="lab-panel workbench-panel" aria-labelledby="workbench-title">
+          <header class="panel-head">
+            <div><div class="panel-kicker">WORKBENCH</div><h2 id="workbench-title">低代码工作台</h2></div>
+            <span class="panel-note">步骤 · 参数 · 先猜 · 观测 · <a href="/workbench" target="_blank" rel="noreferrer">单独打开 ↗</a></span>
+          </header>
+          <iframe id="workbenchFrame" src="/workbench?embed=1" title="T1 过滤式 SFT 低代码工作台"></iframe>
+        </section>
+      </section>
+
+      <footer class="shell-foot">
+        <span>代码：<code>labs/ch01-filtered-sft/src</code></span>
+        <span>演示模式无需 GPU</span>
+        <span>真实训练需 <code>requirements-train.txt</code>；Cloud Studio 入口在右侧工作台右上角</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/static/shell.js"></script>
+</body>
+</html>

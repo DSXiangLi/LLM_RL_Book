@@ -1,0 +1,8 @@
+data/
+models/
+runs/*
+!runs/.gitkeep
+reports/
+__pycache__/
+*.pyc
+.venv/

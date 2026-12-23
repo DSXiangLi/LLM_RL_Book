@@ -19,6 +19,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/preview.yml
 
 # AI 协作者的本地工作缓存，不入库
 .workbuddy/
