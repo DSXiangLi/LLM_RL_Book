@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""T1 filtered-SFT training workbench.
+"""T1 filtered-SFT workbench control plane.
 
-Demo mode runs without ML dependencies. Live mode delegates to the scripts in
-`src/` and needs torch/transformers/datasets/peft (and ideally a GPU).
+The browser workbench is a Google Colab remote console by default. The old
+local demo/live step APIs remain for offline development; live mode delegates
+to the scripts in `src/` and needs torch/transformers/datasets/peft.
 
 Run:
     python lab_server.py --port 8765
@@ -29,6 +30,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src import demo
+from src.colab_mcp import ColabError
+from src.colab_workbench import ColabWorkbench, ColabWorkbenchConflict
 from src.common import load_json, read_jsonl, save_json, write_jsonl
 from src.filter import accept, random_control
 from src.metrics import compute_hard_frontier, summarize_samples
@@ -62,6 +65,24 @@ CODE_FILES = [
     ("train", "SFT", "src/train.py", "在过滤样本上做 LoRA SFT。"),
     ("infer", "推理", "src/infer.py", "同一道题比较基座与各轮模型。"),
     ("metrics", "评估", "src/metrics.py", "pass@1 / pass@K / cover / hard-frontier / 熵。"),
+    (
+        "colab_mcp",
+        "Colab · MCP",
+        "src/colab_mcp.py",
+        "托管 MCP 的 runtime / session / execute_code 与 runtime 文件代理。",
+    ),
+    (
+        "colab_job",
+        "Colab · Job",
+        "scripts/colab_job.py",
+        "在 Colab 内安装依赖、启动 lab_server、跑完多轮 flow 并写状态与日志。",
+    ),
+    (
+        "colab_orchestrator",
+        "Colab · 编排",
+        "src/colab_workbench.py",
+        "本机控制台：连接、上传、启动远端 job、轮询状态和取回产物。",
+    ),
 ]
 FILE_LABELS = {
     "probe_base": "探针 · 基座",
@@ -444,6 +465,20 @@ class Store:
 
 
 store = Store()
+_colab_workbench: ColabWorkbench | None = None
+_colab_init_lock = threading.Lock()
+
+
+def get_colab_workbench() -> ColabWorkbench:
+    """Create the Colab controller on first use (keeps remote lab_server light)."""
+    global _colab_workbench
+    if _colab_workbench is None:
+        with _colab_init_lock:
+            if _colab_workbench is None:
+                _colab_workbench = ColabWorkbench()
+    return _colab_workbench
+
+
 app = FastAPI(title="T1 filtered-SFT lab")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
@@ -1349,7 +1384,6 @@ def api_next_round():
 
 def _check_dependencies(step: str) -> None:
     with store.lock:
-        predictions = store.state.get("predictions")
         steps = store.state.get("steps", {})
         if steps.get(step, {}).get("status") == "running":
             raise HTTPException(status_code=409, detail="step is already running")
@@ -1357,11 +1391,6 @@ def _check_dependencies(step: str) -> None:
             raise HTTPException(
                 status_code=409,
                 detail="step already done; reset the experiment to rerun it",
-            )
-        if step == "probe" and not predictions:
-            raise HTTPException(
-                status_code=400,
-                detail="先写下预测（先猜），再跑探针。",
             )
         order = STEPS
         index = order.index(step)
@@ -1499,10 +1528,6 @@ def api_report():
         json.dumps(state.get("config", {}), ensure_ascii=False, indent=2),
         "```",
         "",
-        "## 先猜",
-        "",
-        json.dumps(state.get("predictions"), ensure_ascii=False, indent=2),
-        "",
         "## 轮次对比",
         "",
     ]
@@ -1547,6 +1572,89 @@ def api_report():
         "> 本报告由 lab_server 自动生成；请补上三条判断、一个失败和一条边界。",
     ]
     return PlainTextResponse("\n".join(lines), media_type="text/markdown; charset=utf-8")
+
+
+@app.get("/api/colab/state")
+def api_colab_state():
+    return get_colab_workbench().snapshot()
+
+
+@app.post("/api/colab/connect")
+def api_colab_connect():
+    try:
+        return get_colab_workbench().connect()
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/colab/disconnect")
+def api_colab_disconnect():
+    try:
+        return get_colab_workbench().disconnect()
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/colab/config")
+def api_colab_config(patch: dict[str, Any]):
+    try:
+        return get_colab_workbench().configure(patch)
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/colab/run")
+def api_colab_run():
+    try:
+        return get_colab_workbench().start_run()
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ColabError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/colab/stop")
+def api_colab_stop():
+    try:
+        return get_colab_workbench().stop_run()
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ColabError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/colab/release")
+def api_colab_release():
+    try:
+        return get_colab_workbench().release_runtime()
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ColabError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+_COLAB_ARTIFACTS = {
+    "report": ("report.md", "text/markdown; charset=utf-8"),
+    "notebook": ("t1-filtered-sft.ipynb", "application/x-ipynb+json"),
+    "state": ("state.json", "application/json"),
+    "log": ("job.log", "text/plain; charset=utf-8"),
+    "flow_log": ("flow.log", "text/plain; charset=utf-8"),
+    "server_log": ("server.log", "text/plain; charset=utf-8"),
+}
+
+
+@app.get("/api/colab/artifact/{name}")
+def api_colab_artifact(name: str):
+    try:
+        path = get_colab_workbench().artifact(name)
+    except ColabWorkbenchConflict as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    filename, media_type = _COLAB_ARTIFACTS[name]
+    return FileResponse(
+        str(path),
+        media_type=media_type,
+        filename=filename,
+    )
 
 
 @app.get("/api/health")

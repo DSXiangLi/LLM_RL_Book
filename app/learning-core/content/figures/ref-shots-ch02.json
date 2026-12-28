@@ -1,0 +1,154 @@
+{
+  "chapter": "ch02",
+  "entries": [
+    {
+      "chapter": "ch02",
+      "materialId": "1706.03741",
+      "kind": "paper",
+      "title": "Deep reinforcement learning from human preferences",
+      "page": 8,
+      "image": "figures/ref-1706.03741-p8-4ceed82e.png",
+      "highlight": "This behavior was trained using 900 queries in less than an hour.",
+      "loc": "p.8 / §3.2 后空翻实验",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2305.18290",
+      "kind": "paper",
+      "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+      "page": 4,
+      "image": "figures/ref-2305.18290-p4-b0bbc2e8.png",
+      "highlight": "our goal is to derive a simple approach for policy optimization using preferences directly",
+      "loc": "p.4 / §4 Direct Preference Optimization",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "williams-1992",
+      "kind": "paper",
+      "title": "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning",
+      "page": 1,
+      "image": "figures/ref-williams-1992-p1-f8f6264f.png",
+      "highlight": "These algorithms, called REINFORCE algorithms",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2506.01347",
+      "kind": "paper",
+      "title": "The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning",
+      "page": 1,
+      "image": "figures/ref-2506.01347-p1-119fdd06.png",
+      "highlight": "training with only negative samples—without reinforcing correct responses—can be highly effective",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "dayan-hinton-1997",
+      "kind": "paper",
+      "title": "Using Expectation-Maximization for Reinforcement Learning",
+      "page": 3,
+      "image": "figures/ref-dayan-hinton-1997-p3-6fa3f218.png",
+      "highlight": "The guarantee comes for exactly the same reason as in the expectation-maximization (EM) algorithm",
+      "loc": "p.3 / EM 类比",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2501.12948",
+      "kind": "paper",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "page": 2,
+      "image": "figures/ref-2501.12948-p2-2fed6c8b.png",
+      "highlight": "we bypass the conventional supervised fine-tuning (SFT) phase before RL training",
+      "loc": "p.2 / §1",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2504.13837",
+      "kind": "paper",
+      "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
+      "page": 1,
+      "image": "figures/ref-2504.13837-p1-babb6cc9.png",
+      "highlight": "base models achieve higher pass@k score when k is large",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2505.24864",
+      "kind": "paper",
+      "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
+      "page": 1,
+      "image": "figures/ref-2505.24864-p1-360c2aee.png",
+      "highlight": "prolonged RL (ProRL) training can uncover novel reasoning strategies",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2210.10760",
+      "kind": "paper",
+      "title": "Scaling Laws for Reward Model Overoptimization",
+      "page": 1,
+      "image": "figures/ref-2210.10760-p1-31a831cf.png",
+      "highlight": "optimizing its value too much can hinder ground truth performance",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2401.01879",
+      "kind": "paper",
+      "title": "Theoretical guarantees on the best-of-n alignment policy",
+      "page": 1,
+      "image": "figures/ref-2401.01879-p1-6500cfff.png",
+      "highlight": "we disprove the validity of this claim, and show that it is an upper bound on the actual KL divergence",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2110.14168",
+      "kind": "paper",
+      "title": "Training Verifiers to Solve Math Word Problems",
+      "page": 1,
+      "image": "figures/ref-2110.14168-p1-d68cfe07.png",
+      "highlight": "we propose training verifiers to judge the correctness of model completions",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2305.20050",
+      "kind": "paper",
+      "title": "Let's Verify Step by Step",
+      "page": 1,
+      "image": "figures/ref-2305.20050-p1-937a169b.png",
+      "highlight": "process supervision significantly outperforms outcome supervision",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch02",
+      "materialId": "2411.15124",
+      "kind": "paper",
+      "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+      "page": 1,
+      "image": "figures/ref-2411.15124-p1-aba27a4c.png",
+      "highlight": "novel method we call Reinforcement Learning with Verifiable Rewards (RLVR)",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    }
+  ],
+  "skipped": [
+    {
+      "materialId": "2504.11343",
+      "reason": "hand-authored extra"
+    }
+  ]
+}

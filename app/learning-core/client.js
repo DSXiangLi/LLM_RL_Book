@@ -428,6 +428,12 @@ window.__ModuleLoader__.load({
         }
         if (Object.keys(extra).length) span.setAttribute('data-rlw-attrs', JSON.stringify(extra))
       }
+      const copyPaperMeta = (anchor, span) => {
+        for (const name of ['data-ref-authors', 'data-ref-year']) {
+          const value = anchor.getAttribute(name)
+          if (value) span.setAttribute(name, value)
+        }
+      }
       const pageOf = (anchor, fragment) => {
         const explicit = String(anchor.getAttribute('data-page') || '').trim()
         const raw = explicit || String(fragment || '').trim() || String(anchor.getAttribute('data-loc') || '').trim()
@@ -443,7 +449,7 @@ window.__ModuleLoader__.load({
         const item = anchor.closest?.('.rlw-ref-item')
         if (!item) return ''
         const copy = item.cloneNode(true)
-        for (const link of copy.querySelectorAll('a')) link.remove()
+        for (const node of copy.querySelectorAll('a, .rlw-ref-inline, .rlw-ref-kind, .rlw-paper-extra')) node.remove()
         return String(copy.textContent || '').replace(/^[\s—–-]+/, '').trim()
       }
       for (const anchor of [...holder.querySelectorAll('a.rlw-material, a[href]')]) {
@@ -488,6 +494,7 @@ window.__ModuleLoader__.load({
           span.setAttribute('data-ref-title', title)
           span.setAttribute('title', loc ? `${title} · ${loc}` : title)
           if (anchor.getAttribute('aria-label')) span.setAttribute('aria-label', anchor.getAttribute('aria-label'))
+          copyPaperMeta(anchor, span)
           extraAttributes(anchor, span)
           span.innerHTML = anchor.innerHTML || id
           anchor.replaceWith(span)
@@ -519,6 +526,7 @@ window.__ModuleLoader__.load({
         span.setAttribute('data-ref-title', title)
         span.setAttribute('title', loc ? `${title} · ${loc}` : title)
         if (anchor.getAttribute('aria-label')) span.setAttribute('aria-label', anchor.getAttribute('aria-label'))
+        copyPaperMeta(anchor, span)
         extraAttributes(anchor, span)
         span.innerHTML = anchor.innerHTML || href
         anchor.replaceWith(span)
@@ -580,7 +588,115 @@ window.__ModuleLoader__.load({
      * 阅读页 D 主题的纯视觉装饰，只作用于渲染用的 HTML 字符串。
      * 章节正文、block_id 与保存回写的内容都不经过这里，编辑模式下直接用原文。
      */
-    function decorateReaderHtml(html) {
+    function escapeReaderText(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    /** 章格 A 的证据栏：阅读态降级到正文时用的 HTML。 */
+    function readerEvidenceHtml(evidence) {
+      if (!evidence || !Array.isArray(evidence.items) || !evidence.items.length) return ''
+      const items = evidence.items.map((item) => `<div class="rlw-d-evidence-item"><span class="rlw-d-evidence-key">${escapeReaderText(item.key)}</span><div><b>${escapeReaderText(item.label)}</b><small>${escapeReaderText(item.value)}</small></div></div>`).join('')
+      const note = evidence.note ? `<p class="rlw-d-evidence-note">${escapeReaderText(evidence.note)}</p>` : ''
+      return `<section class="rlw-d-evidence rlw-d-evidence-inline" aria-label="本章证据"><div class="rlw-d-evidence-head"><span>EVIDENCE</span><span>${escapeReaderText(evidence.tag || '')}</span></div><div class="rlw-d-evidence-title">${escapeReaderText(evidence.title || '')}</div><div class="rlw-d-evidence-items">${items}</div>${note}</section>`
+    }
+
+    /**
+     * 把「延伸阅读」里的论文行折成可展开的小卡片。
+     * 只作用于阅读态 DOM；编辑模式仍保留原来的行内引用。
+     */
+    function decorateReferenceCards(holder) {
+      for (const item of [...holder.querySelectorAll('.rlw-ref-item')]) {
+        const link = item.querySelector('.rlw-ref-inline[data-rlw-ref]')
+        if (!link) continue
+        const kind = link.getAttribute('data-kind') || ''
+        const label = String(link.textContent || '').trim()
+        const title = link.getAttribute('data-ref-title') || link.getAttribute('title') || label
+        const authors = link.getAttribute('data-ref-authors') || ''
+        const year = link.getAttribute('data-ref-year') || ''
+        const loc = link.getAttribute('data-loc') || ''
+        const page = link.getAttribute('data-page') || ''
+        const highlight = link.getAttribute('data-highlight') || ''
+        const point = link.getAttribute('data-point') || ''
+        const extra = item.querySelector('.rlw-paper-extra')
+        const kindTag = item.querySelector('.rlw-ref-kind')
+        const card = document.createElement('details')
+        card.className = 'rlw-paper-card'
+        const materialId = link.getAttribute('data-local-material') || link.getAttribute('data-material') || ''
+        if (materialId) card.setAttribute('data-paper-id', materialId)
+        card.setAttribute('data-ref-kind', kind || 'ref')
+        const summary = document.createElement('summary')
+        summary.className = 'rlw-paper-card-summary'
+        if (kindTag) {
+          summary.appendChild(kindTag)
+        } else {
+          const tag = document.createElement('span')
+          tag.className = 'rlw-ref-kind'
+          tag.textContent = kind === 'lecture' ? '讲义' : kind === 'code' ? '代码' : '论文'
+          summary.appendChild(tag)
+        }
+        const labelEl = document.createElement('span')
+        labelEl.className = 'rlw-paper-card-label'
+        labelEl.textContent = label
+        summary.appendChild(labelEl)
+        if (point) {
+          const claim = document.createElement('span')
+          claim.className = 'rlw-paper-card-claim'
+          claim.textContent = `— ${point}`
+          summary.appendChild(claim)
+        }
+        const body = document.createElement('div')
+        body.className = 'rlw-paper-card-body'
+        const titleEl = document.createElement('div')
+        titleEl.className = 'rlw-paper-card-title'
+        titleEl.textContent = title
+        body.appendChild(titleEl)
+        const meta = [authors, year].filter(Boolean).join(' · ')
+        if (meta) {
+          const metaEl = document.createElement('div')
+          metaEl.className = 'rlw-paper-card-meta'
+          metaEl.textContent = meta
+          body.appendChild(metaEl)
+        }
+        if (loc) {
+          const locEl = document.createElement('div')
+          locEl.className = 'rlw-paper-card-loc'
+          const locLabel = kind === 'code' ? '源码位置' : kind === 'lecture' ? '讲义位置' : '原文位置'
+          locEl.textContent = `${locLabel}：${loc}`
+          body.appendChild(locEl)
+        }
+        const quoteRow = (() => {
+          if (!highlight) return null
+          const row = document.createElement('div')
+          row.className = 'rlw-paper-card-quote'
+          const keyEl = document.createElement('span')
+          keyEl.className = 'rlw-paper-card-key'
+          keyEl.textContent = '原文'
+          row.appendChild(keyEl)
+          const valueEl = document.createElement('span')
+          valueEl.textContent = `“${highlight}”`
+          row.appendChild(valueEl)
+          return row
+        })()
+        if (quoteRow) body.appendChild(quoteRow)
+        if (kind === 'code') link.textContent = '打开代码'
+        else if (page) link.textContent = `在页内查看原文 p.${page}`
+        else link.textContent = '打开链接'
+        link.classList.add('rlw-paper-card-open')
+        const actions = document.createElement('div')
+        actions.className = 'rlw-paper-card-actions'
+        actions.appendChild(link)
+        body.appendChild(actions)
+        if (extra) body.appendChild(extra)
+        card.appendChild(summary)
+        card.appendChild(body)
+        item.replaceWith(card)
+      }
+    }
+    function decorateReaderHtml(html, evidence = null) {
       const source = String(html || '')
       if (!source) return source
       const holder = document.createElement('div')
@@ -650,6 +766,25 @@ window.__ModuleLoader__.load({
           first.nodeValue = String(first.nodeValue || '').replace(new RegExp(`^\\s*${safe}\\s*[·:：]\\s*`), '')
         }
         item.insertBefore(tag, link)
+      }
+      decorateReferenceCards(holder)
+      if (evidence) {
+        const card = readerEvidenceHtml(evidence)
+        if (card) {
+          const anchor = String(evidence.anchor || '').trim()
+          let target = null
+          if (anchor) {
+            const escaped = anchor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            const re = new RegExp(`^\\s*${escaped}(?![\\d.])`)
+            target = [...holder.querySelectorAll('h2, h3')].find((node) => re.test(String(node.textContent || '').replace(/\s+/g, ' ').trim()))
+            if (!target && /^\d+$/.test(anchor)) {
+              target = [...holder.querySelectorAll('h2')].find((node) => node.getAttribute('data-rlw-sec') === anchor)
+            }
+          }
+          if (!target) target = holder.querySelector('h2')
+          if (target) target.insertAdjacentHTML('beforebegin', card)
+          else holder.insertAdjacentHTML('afterbegin', card)
+        }
       }
       return holder.innerHTML
     }
@@ -1447,6 +1582,35 @@ window.__ModuleLoader__.load({
       style.textContent = css
     }
 
+    function ensureT1LabStyles() {
+      ensureLabWindowStyles()
+      let style = document.getElementById('rlw-t1-lab-style')
+      if (!style) {
+        style = document.createElement('style')
+        style.id = 'rlw-t1-lab-style'
+        document.head.appendChild(style)
+      }
+      style.textContent = `
+        .rlw-t1-launch-body { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; height: 100%; padding: clamp(16px, 2.4vw, 26px); }
+        .rlw-t1-launch-body h3 { margin: 0; color: #fff; font: 800 clamp(20px, 2.3vw, 28px)/1.15 var(--d-sans); letter-spacing: -.03em; }
+        .rlw-t1-launch-body p { margin: 0; max-width: 52ch; color: #d2d2d2; font-size: 11.5px; line-height: 1.65; }
+        .rlw-t1-split-mini { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 2px; padding: 6px 9px; border: 1px solid #3a3f4a; background: #0b0d12; color: var(--d-tint); font: 700 9.5px/1.2 var(--d-mono); letter-spacing: .06em; }
+        .rlw-t1-split-mini i { color: var(--d-electric); font-style: normal; }
+        .rlw-t1-shell { overflow: hidden; gap: 10px; }
+        .rlw-t1-open { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+        .rlw-t1-hint { position: relative; z-index: 1; color: #9aa1ad; font: 500 10px/1.55 var(--d-mono); }
+        .rlw-t1-hint code { color: var(--d-tint); font: inherit; }
+        .rlw-t1-frame-wrap { position: relative; z-index: 1; flex: 1; min-height: 0; border: 1.5px solid #3a3f4a; background: #0f1115; }
+        .rlw-t1-frame { display: block; width: 100%; height: 100%; border: 0; background: #0f1115; }
+        .rlw-t1-loading { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 18px; background: #0f1115; color: var(--d-tint); font: 500 11px/1.6 var(--d-mono); text-align: center; }
+        .rlw-t1-loading[hidden] { display: none; }
+        @media (max-width: 720px) {
+          .rlw-t1-launch-body { padding: 16px; }
+          .rlw-t1-hint { font-size: 9.5px; }
+        }
+      `
+    }
+
     function labEsc(value) {
       return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
     }
@@ -1954,6 +2118,7 @@ window.__ModuleLoader__.load({
       chrome.dispose = () => {
         if (dialog.open) dialog.close()
         unlockScroll()
+        window.removeEventListener('message', onMessage)
         for (const name of stopEvents) host.removeEventListener(name, stop)
         if (dialog.parentNode) dialog.parentNode.removeChild(dialog)
         host.innerHTML = ''
@@ -2783,12 +2948,152 @@ window.__ModuleLoader__.load({
     }
 
 
+    function mountT1Lab(host) {
+      ensureT1LabStyles()
+      host.classList.add('rlw-experiment-lab')
+      const labBase = (host.getAttribute('data-lab-url') || 'http://127.0.0.1:8765').replace(/\/+$/, '')
+      const openUrl = `${labBase}/`
+      const embedUrl = `${openUrl}?embed=1`
+      const uid = `rlw-t1-${Math.random().toString(36).slice(2, 8)}`
+      const titleId = `${uid}-title`
+      host.innerHTML = `
+        <section class="rlw-lab-window" aria-label="动手训练 T1：过滤式 SFT">
+          <div class="rlw-lab-frame">
+            <div class="rlw-lab-glass">
+              <div class="rlw-lab-bar">
+                <span class="rlw-lab-bar-left"><i class="rlw-lab-led" aria-hidden="true"></i><span>TRAINING LAB // T1</span></span>
+                <span class="rlw-lab-bar-right"><span class="rlw-lab-mode">2–4h · 多轮</span><span class="rlw-lab-state-text">待机</span></span>
+              </div>
+              <div class="rlw-lab-viewport">
+                <div class="rlw-t1-launch-body">
+                  <div class="rlw-lab-eyebrow">EXPERIMENT T1 · FILTERED SFT</div>
+                  <h3>过滤式 SFT</h3>
+                  <p>打开实验视窗：看代码、连接 Google Colab，远端跑训练并取回结果与日志。</p>
+                  <div class="rlw-t1-split-mini" aria-hidden="true"><span>CODE</span><i>⇄</i><span>WORKBENCH</span></div>
+                </div>
+              </div>
+              <div class="rlw-lab-console">
+                <div class="rlw-lab-predict-q"><span class="rlw-lab-quote">实验视窗</span>多轮循环 · Google Colab 远端 · 自动启动本机控制台</div>
+                <div class="rlw-lab-actions">
+                  <span class="rlw-lab-stamp">COLAB MCP · T4 · 自动启动 8765</span>
+                  <button type="button" class="rlw-lab-enter rlw-t1-enter">打开实验视窗 <span class="rlw-lab-arrow" aria-hidden="true">↗</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `
+      const dialog = document.createElement('dialog')
+      dialog.className = 'rlw-lab-dialog rlw-t1-dialog'
+      dialog.setAttribute('aria-labelledby', titleId)
+      dialog.innerHTML = `
+        <div class="rlw-lab-shell rlw-t1-shell">
+          <header class="rlw-lab-head">
+            <div class="rlw-lab-heading">
+              <div class="rlw-lab-eyebrow">LAB WINDOW // T1 · FILTERED SFT</div>
+              <h2 id="${titleId}">动手训练 T1 · 过滤式 SFT</h2>
+            </div>
+            <div class="rlw-lab-head-right">
+              <a class="rlw-lab-close rlw-t1-open" href="${labEsc(openUrl)}" target="_blank" rel="noreferrer">在新标签打开 ↗</a>
+              <button type="button" class="rlw-lab-close rlw-t1-close">× 返回书页</button>
+            </div>
+          </header>
+          <div class="rlw-t1-hint">实验视窗由 <code>labs/ch01-filtered-sft</code> 提供；打开时自动启动本机控制台，远端训练在视窗内连接 Google Colab。</div>
+          <div class="rlw-t1-frame-wrap">
+            <iframe class="rlw-t1-frame" title="T1 过滤式 SFT 训练视窗"></iframe>
+            <div class="rlw-t1-loading" hidden>正在启动 T1 控制台…</div>
+          </div>
+        </div>
+      `
+      document.body.appendChild(dialog)
+      const stateText = host.querySelector('.rlw-lab-state-text')
+      const iframe = dialog.querySelector('.rlw-t1-frame')
+      const loading = dialog.querySelector('.rlw-t1-loading')
+      const hint = dialog.querySelector('.rlw-t1-hint')
+      const closeButton = dialog.querySelector('.rlw-t1-close')
+      const onMessage = (event) => {
+        if (event.source !== iframe.contentWindow) return
+        const data = event.data
+        if (data && data.type === 'rlw-t1-close') dialog.close()
+      }
+      window.addEventListener('message', onMessage)
+      const scroller = host.closest('.rlw-main')
+      let previousOverflow = null
+      let locked = false
+      let starting = false
+      let labReady = false
+      function lockScroll() {
+        if (!scroller || locked) return
+        previousOverflow = scroller.style.overflow
+        scroller.style.overflow = 'hidden'
+        locked = true
+      }
+      function unlockScroll() {
+        if (!scroller || !locked) return
+        scroller.style.overflow = previousOverflow || ''
+        locked = false
+      }
+      async function open() {
+        if (dialog.open) return
+        if (starting) return
+        if (labReady) {
+          dialog.showModal()
+          lockScroll()
+          if (stateText) stateText.textContent = '已打开'
+          return
+        }
+        starting = true
+        if (stateText) stateText.textContent = '启动中…'
+        hint.innerHTML = '正在启动本机 T1 控制台；首次启动需要几秒。'
+        if (loading) {
+          loading.hidden = false
+          loading.textContent = '正在启动 T1 控制台…'
+        }
+        dialog.showModal()
+        lockScroll()
+        try {
+          await api('/lab/t1/start', { method: 'POST' })
+          iframe.src = embedUrl
+          labReady = true
+          hint.innerHTML = '实验视窗由 <code>labs/ch01-filtered-sft</code> 提供；本机控制台已自动启动，远端训练在视窗内连接 Google Colab。'
+        } catch (error) {
+          if (stateText) stateText.textContent = '启动失败'
+          hint.innerHTML = `自动启动训练台失败：${labEsc(error.message || error)}。可在终端运行 <code>cd labs/ch01-filtered-sft &amp;&amp; python lab_server.py --port 8765</code> 后重试。`
+          if (loading) loading.textContent = '启动失败，请查看上方提示'
+        } finally {
+          starting = false
+        }
+      }
+      iframe.addEventListener('load', () => {
+        if (loading) loading.hidden = true
+        if (dialog.open && stateText) stateText.textContent = '已打开'
+      })
+      closeButton.addEventListener('click', () => dialog.close())
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close() })
+      dialog.addEventListener('close', () => {
+        unlockScroll()
+        if (stateText) stateText.textContent = '待机'
+      })
+      host.querySelector('.rlw-t1-enter').addEventListener('click', open)
+      const stop = (event) => event.stopPropagation()
+      const stopEvents = ['mousedown', 'mouseup', 'click', 'pointerdown']
+      for (const name of stopEvents) host.addEventListener(name, stop)
+      return () => {
+        if (dialog.open) dialog.close()
+        unlockScroll()
+        for (const name of stopEvents) host.removeEventListener(name, stop)
+        if (dialog.parentNode) dialog.parentNode.removeChild(dialog)
+        host.innerHTML = ''
+      }
+    }
+
     function mountLearningExperiment(host) {
       const kind = host.getAttribute('data-rlw-experiment') || ''
       if (kind === 'i5') return mountI5Experiment(host)
       if (kind === 'i1') return mountI1Experiment(host)
       if (kind === 'i2') return mountI2Experiment(host)
       if (kind === 'i3') return mountI3Experiment(host)
+      if (kind === 't1') return mountT1Lab(host)
       return undefined
     }
 
@@ -4795,6 +5100,11 @@ window.__ModuleLoader__.load({
       const readerTight = panelWidth > 0 && panelWidth < 810
       const readerSmall = panelWidth > 0 && panelWidth < 600
       const petAnimMeta = PET_ACTIONS.find((item) => item.id === petAnim)
+      const chapterLayout = chapter?.layout || 'base'
+      const chapterPalette = ['blue', 'red', 'green', 'magenta', 'amber', 'violet'].includes(chapter?.palette) ? chapter.palette : 'blue'
+      const chapterQuestions = chapterLayout === 'spread' && Array.isArray(chapter?.questions) ? chapter.questions : []
+      const chapterEvidence = chapterLayout === 'spread' && chapter?.evidence && Array.isArray(chapter.evidence.items) && chapter.evidence.items.length ? chapter.evidence : null
+      const spreadMid = chapterLayout === 'spread' && panelWidth >= 1060 && panelWidth < 1180
       const chapterView = React.useMemo(() => {
         if (!chapter?.html) return { html: '', refs: [], toc: [] }
         const view = extractChapterReferences(stripFirstHeading(chapter.html))
@@ -4802,8 +5112,8 @@ window.__ModuleLoader__.load({
         return { ...view, html: withToc.html, toc: withToc.toc }
       }, [chapter?.id, chapter?.html])
       const readerHtml = React.useMemo(
-        () => (chapterEditing ? chapterView.html : decorateReaderHtml(chapterView.html)),
-        [chapterView.html, chapterEditing],
+        () => (chapterEditing ? chapterView.html : decorateReaderHtml(chapterView.html, chapterEvidence)),
+        [chapterView.html, chapterEditing, chapterEvidence],
       )
       const chapterNo = /^第\s*(\d+)\s*章/.exec(chapter?.title || '')?.[1]?.padStart(2, '0') || ''
       const chapterTitle = chapterShortTitle(chapter?.title || '')
@@ -5126,7 +5436,9 @@ window.__ModuleLoader__.load({
 
       return h('div', {
         ref: rootRef,
-        className: `rlw${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}${mode === 'reader' ? ' rlw-d-reader' : ''}${mode === 'tree' ? ' rlw-tree-mode' : ''}${mode === 'reader' && readerCompact ? ' rlw-d-compact' : ''}${mode === 'reader' && readerTight ? ' rlw-d-tight' : ''}${mode === 'reader' && readerSmall ? ' rlw-d-small' : ''}`,
+        className: `rlw${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}${mode === 'reader' ? ' rlw-d-reader' : ''}${mode === 'tree' ? ' rlw-tree-mode' : ''}${mode === 'reader' && readerCompact ? ' rlw-d-compact' : ''}${mode === 'reader' && readerTight ? ' rlw-d-tight' : ''}${mode === 'reader' && readerSmall ? ' rlw-d-small' : ''}${mode === 'reader' && spreadMid ? ' rlw-d-spread-mid' : ''}${mode === 'reader' ? ' palette-marks' : ''}`,
+        'data-chapter-layout': chapterLayout,
+        'data-palette': chapterPalette,
       },
         styleTag(),
         h('header', { className: 'rlw-head' },
@@ -5650,6 +5962,14 @@ window.__ModuleLoader__.load({
                         ),
                       ),
                     ),
+                    chapterLayout === 'spread' && chapterQuestions.length ? h('div', { className: 'rlw-d-mast-questions', 'aria-label': '本章三问' },
+                      h('div', { className: 'rlw-d-mast-q-label' }, h('span', null, '本章三问'), h('b', null, '先看题，再读文')),
+                      chapterQuestions.map((question, index) => h('div', { className: 'rlw-d-mast-q', key: index },
+                        h('b', null, `Q.${String(index + 1).padStart(2, '0')}`),
+                        h('p', null, question?.text || ''),
+                        question?.refs ? h('span', null, `→ ${question.refs}`) : null,
+                      )),
+                    ) : null,
                   ),
                   h('div', { className: 'rlw-d-ribbon', 'aria-hidden': true },
                     h('div', { className: 'rlw-d-ribbon-track' },
@@ -5846,6 +6166,15 @@ window.__ModuleLoader__.load({
                       ),
                     ),
                     h('aside', { className: 'rlw-d-right', 'aria-label': '页边批注' },
+                      chapterEvidence ? h('section', { className: 'rlw-d-evidence', 'aria-label': '本章证据' },
+                        h('div', { className: 'rlw-d-evidence-head' }, h('span', null, 'EVIDENCE'), h('span', null, chapterEvidence.tag || '')),
+                        h('div', { className: 'rlw-d-evidence-title' }, chapterEvidence.title || ''),
+                        h('div', { className: 'rlw-d-evidence-items' }, chapterEvidence.items.map((item, index) => h('div', { className: 'rlw-d-evidence-item', key: index },
+                          h('span', { className: 'rlw-d-evidence-key' }, item.key),
+                          h('div', null, h('b', null, item.label), h('small', null, item.value)),
+                        ))),
+                        chapterEvidence.note ? h('p', { className: 'rlw-d-evidence-note' }, chapterEvidence.note) : null,
+                      ) : null,
                       h('section', { className: 'rlw-d-sticker', 'aria-label': '小梯' },
                         h('div', { className: 'rlw-d-sticker-head' }, h('span', null, '小梯 / LADDER'), h('span', null, 'ONLINE')),
                         h('div', { className: 'rlw-d-xiaoti' },
@@ -7827,7 +8156,8 @@ window.__ModuleLoader__.load({
         .rlw-modal-body h2 { margin:0 0 8px; font-family:var(--serif); font-size:23px; line-height:1.45; }
         .rlw-modal-body > p { margin:0 0 16px; font-size:12.5px; line-height:1.75; color:var(--muted); }
         .rlw-source { margin-bottom:8px; font-size:10.5px; color:var(--muted); }
-        .rlw-question { margin:0 0 10px !important; font-family:var(--serif); font-size:22px !important; line-height:1.55 !important; }
+        /* .rlw-question 也用于章节的【问题】段落；这几个 modal 字号规则必须限定在 review modal 内。 */
+        .rlw-modal-body .rlw-question { margin:0 0 10px !important; font-family:var(--serif); font-size:22px !important; line-height:1.55 !important; }
         .rlw-reason { margin-bottom:12px; padding:9px 11px; border-radius:10px; background:var(--yellow-soft); color:#675012; font-size:11px; line-height:1.6; }
         .rlw-review-think { display:flex; align-items:flex-start; gap:8px; margin:12px 0 4px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2, var(--surface)); color:var(--ink-soft); font-size:11.5px; line-height:1.65; }
         .rlw-review-think svg { flex:0 0 auto; margin-top:2px; color:var(--green); }
@@ -8423,7 +8753,7 @@ window.__ModuleLoader__.load({
         .rlw-modal-body { padding:20px; }
         .rlw-modal-body h2 { font-family:var(--serif); font-size:22px; font-weight:600; }
         .rlw-modal-body > p { font-size:12px; color:var(--muted); }
-        .rlw-question { font-size:21px !important; font-weight:600; }
+        .rlw-modal-body .rlw-question { font-size:21px !important; font-weight:600; }
         .rlw-reason { padding:9px 11px; border-left:2px solid var(--copper); border-radius:0; background:none; color:var(--ink-soft); font-size:11px; }
         .rlw-answer { min-height:98px; padding:10px 11px; border:1px solid var(--line); border-radius:2px; background:var(--paper); font-size:12px; }
         .rlw-answer:focus { border-color:var(--copper); outline:none; }
@@ -8917,7 +9247,7 @@ window.__ModuleLoader__.load({
         .rlw-modal-body { padding:20px; }
         .rlw-modal-body h2 { font-family:var(--display); font-size:22px; font-weight:700; color:#f0f9ff; }
         .rlw-modal-body > p { font-size:12px; color:var(--muted); }
-        .rlw-question { font-family:var(--display); font-size:21px !important; font-weight:700; color:#f2faff; }
+        .rlw-modal-body .rlw-question { font-family:var(--display); font-size:21px !important; font-weight:700; color:#f2faff; }
         .rlw-reason { padding:9px 11px; border-left:2px solid var(--amber); border-radius:0; background:rgba(255,181,71,.06); color:#d5c2a2; font-size:11px; }
         .rlw-answer { min-height:98px; padding:10px 11px; border:1px solid var(--line); border-radius:2px; background:rgba(4,11,21,.75); color:#dbe9fa; font-size:12px; }
         .rlw-answer:focus { border-color:rgba(91,231,255,.55); outline:none; box-shadow:0 0 16px -10px rgba(91,231,255,.7); }
@@ -10004,6 +10334,198 @@ window.__ModuleLoader__.load({
         .rlw-reading .rlw-refs .rlw-ref-item { display:block; color:var(--rp-body); }
         .rlw-reading .rlw-refs .rlw-ref-inline { font-weight:500; }
         .rlw-reading .rlw-refs .rlw-ref-inline:hover { color:var(--rp-accent-deep); }
+        .rlw-reading .rlw-refs .rlw-ref-item > .rlw-paper-extra { display:none; }
+
+        /* 论文卡片：延伸阅读里的论文行，默认是一行小卡，展开看题名、原文与配图 */
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card {
+          margin:2px 0;
+          padding:0;
+          overflow:hidden;
+          border:1px solid var(--rp-line-strong);
+          border-left:3px solid var(--rp-accent);
+          border-radius:7px;
+          background:var(--rp-paper);
+          color:var(--rp-body);
+          font-family:var(--rp-sans);
+          font-size:12px;
+          line-height:1.65;
+          box-shadow:none;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary {
+          display:flex;
+          flex-wrap:wrap;
+          align-items:center;
+          justify-content:flex-start;
+          gap:4px 6px;
+          margin:0;
+          padding:8px 10px;
+          border:0;
+          border-radius:0;
+          background:transparent;
+          color:var(--rp-body);
+          font-weight:500;
+          line-height:1.55;
+          cursor:pointer;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary:hover { background:rgba(72,114,101,.06); }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary::after {
+          content:"展开";
+          display:inline-flex;
+          align-items:center;
+          flex:0 0 auto;
+          width:auto;
+          height:auto;
+          margin:0 0 0 auto;
+          padding:2px 6px;
+          border:1px solid var(--rp-line-strong);
+          border-radius:4px;
+          background:var(--rp-paper);
+          color:var(--rp-accent-deep);
+          font-family:var(--rp-mono);
+          font-size:9px;
+          font-weight:700;
+          line-height:1.3;
+          transform:none;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary::after {
+          content:"收起";
+          background:var(--rp-accent-soft);
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary::before {
+          content:"+";
+          display:inline-grid;
+          place-items:center;
+          flex:0 0 auto;
+          width:17px;
+          height:17px;
+          margin-top:-1px;
+          border:1px solid var(--rp-line-strong);
+          border-radius:4px;
+          background:var(--rp-paper);
+          color:var(--rp-accent-deep);
+          font-family:var(--rp-mono);
+          font-size:11px;
+          font-weight:700;
+          line-height:1;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary::before { content:"−"; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary {
+          margin-bottom:0;
+          border-bottom:1px solid var(--rp-line);
+          border-radius:0;
+          background:var(--rp-accent-soft);
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-label { color:var(--rp-ink); font-weight:600; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-claim { color:var(--rp-muted); font-size:11.5px; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-body { padding:11px 12px 13px; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-title {
+          color:var(--rp-ink);
+          font-size:13.5px;
+          font-weight:700;
+          line-height:1.5;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-meta,
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-loc {
+          margin-top:4px;
+          color:var(--rp-muted);
+          font-size:10.5px;
+          line-height:1.55;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-point,
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-quote {
+          margin-top:8px;
+          font-size:11.5px;
+          line-height:1.65;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-quote {
+          padding:7px 9px;
+          border-left:2px solid var(--rp-accent);
+          background:var(--rp-accent-soft);
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-key {
+          display:inline-block;
+          margin-right:6px;
+          padding:1px 5px;
+          border-radius:4px;
+          background:var(--rp-paper);
+          color:var(--rp-accent-deep);
+          font-family:var(--rp-mono);
+          font-size:9px;
+          font-weight:700;
+          letter-spacing:.03em;
+          vertical-align:1px;
+          white-space:nowrap;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-actions { margin-top:10px; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-open,
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-open:hover {
+          display:inline-flex;
+          align-items:center;
+          min-height:28px;
+          padding:0 9px;
+          border:1px solid var(--rp-line-strong);
+          border-radius:6px;
+          background:var(--rp-paper);
+          color:var(--rp-accent-deep);
+          font-family:var(--rp-sans);
+          font-size:11.5px;
+          font-weight:700;
+          text-decoration:none;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-open:hover {
+          border-color:var(--rp-accent);
+          background:var(--rp-accent-soft);
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra {
+          display:block;
+          margin-top:12px;
+          padding-top:10px;
+          border-top:1px dashed var(--rp-line);
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra-copy {
+          color:var(--rp-muted);
+          font-size:11.5px;
+          line-height:1.65;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra .rlw-figure { margin:12px 0; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-figure-note {
+          margin-top:6px;
+          color:var(--rp-muted);
+          font-size:11px;
+          line-height:1.6;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table-wrap {
+          margin:12px 0;
+          overflow-x:auto;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table-caption {
+          margin-bottom:6px;
+          color:var(--rp-muted);
+          font-size:11px;
+          line-height:1.6;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table {
+          min-width:420px;
+          overflow:hidden;
+          border:1px solid var(--rp-line-strong);
+          border-radius:6px;
+          background:#fff;
+          font-size:11.5px;
+          line-height:1.5;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr {
+          display:grid;
+          grid-template-columns:1.4fr repeat(4, minmax(0, 1fr));
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr > span {
+          padding:6px 8px;
+          border-bottom:1px solid var(--rp-line);
+          text-align:left;
+        }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr > span + span { border-left:1px solid var(--rp-line); }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr:last-child > span { border-bottom:0; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr > span:first-child { color:var(--rp-ink); font-weight:600; }
+        .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-thead { background:var(--rp-accent-soft); font-weight:600; }
 
         /* 边注改为句尾小标签后，正文始终单列居中；不再有页边注轨需要收起 */
         @container rlw-reader (max-width:880px) {
@@ -10232,6 +10754,18 @@ window.__ModuleLoader__.load({
           --d-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
           background:#fff; color:var(--d-ink); color-scheme:light;
         }
+        /* 章节专色（DESIGN.md §11.3）：只换章节记号；行动蓝 / 焦点蓝 / 墨 / 纸不动。 */
+        .rlw-d-reader[data-palette="blue"] { --ch-primary:#3562d8; --ch-primary-deep:#2c50bb; --ch-blue:#4176e6; --ch-electric:#5f85ff; --ch-sky:#a9c2ff; --ch-tint:#dbe7ff; --ch-marker:#c9dcff; --d-tint:#dbe7ff; --d-marker:#c9dcff; }
+        .rlw-d-reader[data-palette="red"] { --ch-primary:#c0392b; --ch-primary-deep:#9f2b21; --ch-blue:#e25647; --ch-electric:#ff6f5e; --ch-sky:#ffb4a8; --ch-tint:#ffe0db; --ch-marker:#ffc9c0; --d-tint:#ffe0db; --d-marker:#ffc9c0; }
+        .rlw-d-reader[data-palette="green"] { --ch-primary:#1f7a4c; --ch-primary-deep:#155f3a; --ch-blue:#2da468; --ch-electric:#63e29b; --ch-sky:#b4f4cd; --ch-tint:#dbf6e6; --ch-marker:#c6f1d7; --d-tint:#dbf6e6; --d-marker:#c6f1d7; }
+        .rlw-d-reader[data-palette="magenta"] { --ch-primary:#b02a6b; --ch-primary-deep:#8c2056; --ch-blue:#d24a8d; --ch-electric:#ff73c6; --ch-sky:#ffbce2; --ch-tint:#ffe0ef; --ch-marker:#ffc9e4; --d-tint:#ffe0ef; --d-marker:#ffc9e4; }
+        .rlw-d-reader[data-palette="amber"] { --ch-primary:#a65a00; --ch-primary-deep:#844700; --ch-blue:#d17a1a; --ch-electric:#ffb52e; --ch-sky:#ffd79e; --ch-tint:#ffe9cb; --ch-marker:#ffd9a6; --d-tint:#ffe9cb; --d-marker:#ffd9a6; }
+        .rlw-d-reader[data-palette="violet"] { --ch-primary:#5a3fc0; --ch-primary-deep:#4830a0; --ch-blue:#7c5ee0; --ch-electric:#b79cff; --ch-sky:#d9ccff; --ch-tint:#e8e0ff; --ch-marker:#d8ccff; --d-tint:#e8e0ff; --d-marker:#d8ccff; }
+        .rlw-d-reader.palette-marks .rlw-d-no { color:var(--ch-electric); }
+        .rlw-d-reader.palette-marks .rlw-d-stamp { box-shadow:4px 4px 0 var(--ch-electric); }
+        .rlw-d-reader.palette-marks .rlw-d-kicker { color:var(--ch-sky); }
+        .rlw-d-reader.palette-marks .rlw-d-kicker::before { background:var(--ch-sky); }
+        .rlw-d-reader.palette-marks .rlw-d-ribbon { background:var(--ch-primary); }
         .rlw-d-reader *, .rlw-d-reader *::before, .rlw-d-reader *::after { box-sizing:border-box; }
         .rlw-d-reader .rlw-head,
         .rlw-d-reader .rlw-d-mast,
@@ -10436,6 +10970,145 @@ window.__ModuleLoader__.load({
         .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-kind { display:inline-block; margin-right:6px; padding:1px 4px; background:var(--d-ink); color:var(--d-tint); font-family:var(--d-mono); font-size:9.5px; font-weight:700; line-height:1.5; }
         .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-inline { padding:0; border:0; border-radius:0; background:none; color:var(--d-ink); font-family:var(--d-sans); font-size:inherit; font-weight:700; cursor:pointer; }
         .rlw-d-reader .rlw-reading .rlw-refs .rlw-ref-inline:hover { color:var(--d-primary); background:none; text-decoration:underline; text-underline-offset:3px; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card {
+          margin:6px 8px;
+          padding:0;
+          border:1.5px solid var(--d-ink);
+          border-left:3px solid var(--d-primary);
+          border-radius:0;
+          background:#fff;
+          color:var(--d-ink);
+          font-family:var(--d-sans);
+          font-size:11.5px;
+          line-height:1.6;
+          box-shadow:none;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary {
+          display:flex;
+          flex-wrap:wrap;
+          align-items:center;
+          justify-content:flex-start;
+          gap:4px 6px;
+          margin:0;
+          padding:8px 9px;
+          border:0;
+          border-radius:0;
+          background:transparent;
+          color:var(--d-ink);
+          font-weight:500;
+          line-height:1.55;
+          cursor:pointer;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary:hover { background:#f3f7ff; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary::before {
+          content:"+";
+          display:inline-grid;
+          place-items:center;
+          flex:0 0 auto;
+          width:18px;
+          height:18px;
+          margin-top:-1px;
+          border:0;
+          border-radius:0;
+          background:var(--d-ink);
+          color:var(--d-tint);
+          font-family:var(--d-mono);
+          font-size:12px;
+          font-weight:700;
+          line-height:1;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary::before { content:"−"; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary {
+          margin-bottom:0;
+          border-bottom:1.5px solid var(--d-ink);
+          border-radius:0;
+          background:var(--d-tint);
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card > summary::after {
+          content:"展开";
+          display:inline-flex;
+          align-items:center;
+          flex:0 0 auto;
+          width:auto;
+          height:auto;
+          margin:0 0 0 auto;
+          padding:2px 6px;
+          border:1px solid var(--d-ink);
+          border-radius:0;
+          background:#fff;
+          color:var(--d-ink);
+          font-family:var(--d-mono);
+          font-size:9px;
+          font-weight:700;
+          line-height:1.3;
+          transform:none;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card[open] > summary::after {
+          content:"收起";
+          background:var(--d-ink);
+          color:var(--d-tint);
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-label { color:var(--d-ink); font-weight:700; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-claim { color:var(--d-muted); font-size:11px; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-body { padding:11px 12px 13px; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-title { color:var(--d-ink); font-size:13.5px; font-weight:800; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-meta,
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-loc { margin-top:4px; color:var(--d-muted); font-size:10px; line-height:1.55; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-point,
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-quote { margin-top:9px; font-size:11.5px; line-height:1.7; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-quote {
+          padding:7px 9px;
+          border-left:3px solid var(--d-primary);
+          background:var(--d-tint);
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-key {
+          display:inline-block;
+          margin-right:6px;
+          padding:1px 4px;
+          background:var(--d-ink);
+          color:var(--d-tint);
+          font-family:var(--d-mono);
+          font-size:9px;
+          font-weight:700;
+          letter-spacing:.03em;
+          line-height:1.5;
+          vertical-align:1px;
+          white-space:nowrap;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-actions { margin-top:11px; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-open {
+          display:inline-flex;
+          align-items:center;
+          min-height:28px;
+          padding:0 9px;
+          border:1.5px solid var(--d-ink) !important;
+          border-radius:0;
+          background:var(--d-tint) !important;
+          color:var(--d-primary) !important;
+          font-family:var(--d-sans);
+          font-size:11px;
+          font-weight:800;
+          text-decoration:none !important;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-card-open:hover {
+          background:var(--d-primary) !important;
+          color:#fff !important;
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra {
+          margin-top:12px;
+          padding-top:10px;
+          border-top:1.5px dashed var(--d-ink);
+        }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra-copy { color:var(--d-muted); font-size:11px; line-height:1.65; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-extra .rlw-figure { margin:12px 0; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-figure-note { margin-top:6px; color:var(--d-muted); font-size:10.5px; line-height:1.6; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table-wrap { margin:12px 0; overflow-x:auto; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table-caption { margin-bottom:6px; color:var(--d-muted); font-size:10.5px; line-height:1.6; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-table { min-width:420px; border:1.5px solid var(--d-ink); background:#fff; color:var(--d-ink); font-family:var(--d-sans); font-size:11px; line-height:1.5; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr > span { border-bottom:1px solid var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr > span + span { border-left:1px solid var(--d-ink); }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-tr:last-child > span { border-bottom:0; }
+        .rlw-d-reader .rlw-reading .rlw-html .rlw-refs .rlw-paper-card .rlw-paper-thead { background:var(--d-tint); font-weight:800; }
 
         /* formulas, tables, details */
         .rlw-d-reader .rlw-reading .rlw-html math[display="block"] { display:block; margin:17px 0; padding:17px 13px; overflow-x:auto; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-ink); text-align:center; }
@@ -10750,6 +11423,50 @@ window.__ModuleLoader__.load({
         .rlw-d-small .rlw-d-toc-panel { width:100%; }
         .rlw-d-small .rlw-reading .rlw-experiment .rlw-exp-grid { grid-template-columns:1fr; }
 
+        /* ── 章格 A · 对开本（DESIGN.md §11.2） ─────────────────────── */
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-inner { align-items:start; max-width:1160px; padding-bottom:0; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-questions { display:grid; grid-template-columns:112px repeat(3, minmax(0, 1fr)); gap:18px; max-width:1160px; margin:18px auto 0; padding:14px 24px 16px; border-top:1px solid rgba(255,255,255,.28); color:#fff; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q-label { color:var(--ch-sky); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.07em; line-height:1.5; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q-label b { display:block; margin-top:4px; color:#fff; font-family:var(--d-sans); font-size:15px; font-weight:850; letter-spacing:-.02em; line-height:1.3; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q { min-width:0; padding-left:14px; border-left:1px solid rgba(255,255,255,.28); }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q > b { display:block; color:var(--ch-electric); font-family:var(--d-mono); font-size:9.5px; letter-spacing:.05em; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q p { margin:4px 0 0; color:#e9edf7; font-size:12px; line-height:1.55; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-mast-q > span { display:inline-block; margin-top:6px; color:var(--ch-sky); font-family:var(--d-mono); font-size:9.5px; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-grid { grid-template-columns:138px minmax(0, 1fr) 224px; max-width:1160px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-spread-mid .rlw-d-grid { grid-template-columns:132px minmax(0, 1fr) 216px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-compact .rlw-d-grid { grid-template-columns:156px minmax(0, 1fr); max-width:940px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-tight .rlw-d-grid { grid-template-columns:minmax(0, 1fr); max-width:780px; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-d-evidence-inline { display:none; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-compact .rlw-reading .rlw-md .rlw-d-evidence-inline { display:block; margin:0 0 22px; padding:14px; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question { position:relative; margin:0 0 16px; padding:12px 14px 12px 106px; border:0; border-radius:0; background:var(--d-ink); color:#eef2fb; font-size:13px; font-weight:400; line-height:1.7; box-shadow:none; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question > strong:first-child { display:none; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question::before { content:"Q"; position:absolute; left:16px; top:9px; color:var(--ch-electric); font-family:var(--d-sans); font-size:26px; font-weight:900; line-height:1; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question::after { content:"本节问题"; position:absolute; left:18px; top:40px; color:var(--ch-sky); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.02em; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question strong { color:#fff; }
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question math,
+        .rlw-d-reader[data-chapter-layout="spread"] .rlw-reading .rlw-md .rlw-question .rlw-mi { color:#eef2fb; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-tight .rlw-d-mast-questions { grid-template-columns:1fr; gap:10px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-tight .rlw-d-mast-q { padding-left:0; padding-top:9px; border-left:0; border-top:1px solid rgba(255,255,255,.18); }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-small .rlw-d-mast-questions { padding:14px 16px 16px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-small .rlw-reading .rlw-md .rlw-question { padding-left:56px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-small .rlw-reading .rlw-md .rlw-question::before { left:13px; }
+        .rlw-d-reader[data-chapter-layout="spread"].rlw-d-small .rlw-reading .rlw-md .rlw-question::after { display:none; }
+
+        /* 证据栏（章格 A） */
+        .rlw-d-reader .rlw-d-evidence { padding:12px; border:2px solid var(--d-ink); border-radius:0; background:#fff; box-shadow:4px 4px 0 var(--d-blue); }
+        .rlw-d-reader .rlw-d-evidence-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; padding-bottom:6px; border-bottom:2px solid var(--d-ink); color:var(--d-ink); font-family:var(--d-mono); font-size:9.5px; font-weight:700; letter-spacing:.05em; }
+        .rlw-d-reader .rlw-d-evidence-head span:last-child { color:var(--d-muted); font-weight:400; }
+        .rlw-d-reader .rlw-d-evidence-title { color:var(--d-ink); font-size:14px; font-weight:850; letter-spacing:-.02em; line-height:1.35; }
+        .rlw-d-reader .rlw-d-evidence-items { margin-top:9px; }
+        .rlw-d-reader .rlw-d-evidence-item { display:grid; grid-template-columns:26px minmax(0, 1fr); gap:8px; align-items:start; margin-top:9px; }
+        .rlw-d-reader .rlw-d-evidence-key { display:grid; place-items:center; width:26px; height:26px; background:var(--d-ink); color:var(--ch-tint); font-family:"DejaVu Serif",Georgia,serif; font-size:15px; line-height:1; }
+        .rlw-d-reader .rlw-d-evidence-item b { display:block; color:var(--d-ink); font-family:var(--d-sans); font-size:11.5px; font-weight:800; line-height:1.4; }
+        .rlw-d-reader .rlw-d-evidence-item small { display:block; color:var(--d-muted); font-family:var(--d-mono); font-size:9.5px; line-height:1.6; }
+        .rlw-d-reader .rlw-d-evidence-note { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--d-hair); color:var(--d-muted); font-size:10.5px; line-height:1.65; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-d-evidence-inline .rlw-d-evidence-items { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 14px; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-d-evidence-inline .rlw-d-evidence-item { margin-top:0; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-d-evidence-inline .rlw-d-evidence-note { margin:10px 0 0; padding-top:8px; border-top:1px solid var(--d-hair); color:var(--d-muted); font-size:10.5px; line-height:1.65; }
+        .rlw-d-reader .rlw-reading .rlw-md .rlw-d-evidence-inline { box-shadow:4px 4px 0 var(--d-blue); }
 
         /* ============================================================
            知识树：焦点图 + 检查卡 + 待确认（docs/design/20）
@@ -11057,6 +11774,8 @@ window.__ModuleLoader__.load({
           if (span.getAttribute('data-page')) anchor.setAttribute('data-page', span.getAttribute('data-page'))
           if (span.getAttribute('data-highlight')) anchor.setAttribute('data-highlight', span.getAttribute('data-highlight'))
           if (span.getAttribute('data-local-material')) anchor.setAttribute('data-local-material', span.getAttribute('data-local-material'))
+          if (span.getAttribute('data-ref-authors')) anchor.setAttribute('data-ref-authors', span.getAttribute('data-ref-authors'))
+          if (span.getAttribute('data-ref-year')) anchor.setAttribute('data-ref-year', span.getAttribute('data-ref-year'))
         } else {
           continue
         }

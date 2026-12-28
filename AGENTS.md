@@ -10,7 +10,7 @@
 
 - 学科内容：LLM 的强化学习训练（对齐 → RLVR → 系统 → 环境 → 智能体）
 - 形态：DSH 插件（独立 main 面板 + 侧栏入口），本地优先
-- 当前阶段：**V1 全链路已接入 DSH**（`app/learning-core`：总览 / 章节 HTML+MathML 阅读 / 块级增删与公式编辑 / block_id 划词边注与提问 / 推荐阅读与页内抽屉 / 小梯按阅读进度提问 / 知识树 / 复习调度 + main 面板）；**Wiki 已按 `docs/design/20` 删除**，旧目录归档为 `~/.dsh/learning/wiki-archive/`；自由图、交互沙盒待做
+- 当前阶段：**V1 全链路已接入 DSH**（`app/learning-core`：总览 / 章节 HTML+MathML 阅读 / 块级增删与公式编辑 / block_id 划词边注与提问 / 推荐阅读与页内抽屉 / 小梯按阅读进度提问 / 知识树 / 复习调度 + main 面板）；**Wiki 已按 `docs/design/20` 删除**，旧目录归档为 `~/.dsh/learning/wiki-archive/`；**T1 训练台已改为 Google Colab 远端执行**；自由图、交互沙盒待做
 - 3D 场景保留为章节内的可选实验，不再承担工作台骨架（见 `docs/design/06` §1.3）
 
 **目标不是「做一个好看的课程页」，而是做一种新的学习模式**：纸面阅读 + 页边批注 + 可追溯的概念—论文知识树 + 基于历史的提取练习。
@@ -61,6 +61,14 @@
 │       ├── content/chapters/        章节正文与 chXX.blocks.json（构建时打包）
 │       ├── bin/build-content.mjs
 │       └── test/
+├── labs/
+│   └── ch01-filtered-sft/     # T1 过滤式 SFT 动手训练台（Colab 远端）
+│       ├── lab_server.py      # FastAPI：Colab 控制 API、源码、报告与旧步骤兼容
+│       ├── web/               # 训练台前端（无构建步骤）
+│       ├── src/               # 答案校验 / 指标 / 采样 / SFT / 推理 + Colab 编排
+│       ├── scripts/colab_job.py # 在 Colab 内安装依赖并跑完整 flow
+│       ├── COLAB.md           # Google Colab 设置与运行
+│       └── README.md
 ├── design/
 │   ├── rl-workbench/          视觉原型（home / reader / tree / wiki）
 │   └── reader-candidates/     章节阅读页 5 个视觉候选与定稿样张
@@ -103,6 +111,15 @@
 - 视觉资产（3D 模型、贴图、音效）必须自制或有明确可商用授权。
 - 课程视频素材**不得**剪进产品对外发布。
 
+### 3.7 章节动手训练（T）
+- 每章 1 个 `T<n>` 动手训练；它不是章内交互，**不占** 3 个交互名额，另计 2–4h。规则见 `docs/design/22-每章动手训练-Lab规范与第1章过滤式SFT.md`。
+- T 是本仓库代码 + 真实训练 + 报告，不做成页内滑块；必须先猜、有一个对照、有一份报告。
+- 第 1 章 T1 = 过滤式 SFT（默认 2 轮：采样 → 过滤 → SFT → 再采样），训练台在 `labs/ch01-filtered-sft/`；章节只放入口，不写训练代码。
+- 免费云 GPU 路线：**Google Colab 托管 MCP**（默认 T4），本机工作台负责连接 / 上传 / 启动 / 回传，训练在 Colab 后台执行。设置见 `labs/ch01-filtered-sft/COLAB.md`，设计见 `docs/design/25-Colab-远端训练工作台.md`。
+- 托管 MCP 没有 `create_notebook` 工具；工作台生成 `.ipynb` 并随源码上传。浏览器版 `colab-mcp` 依赖已打开的笔记本标签页，不能替代无人值守训练。
+- 分享入口：`labs/ch01-filtered-sft/notebooks/T1-filtered-sft.ipynb` 通过 GitHub 直接 clone 原仓库并运行原始 `src/` / `scripts/`，不内嵌源码；他人从 GitHub 或 Colab badge 打开。改 notebook 入口逻辑后运行 `scripts/build_colab_notebook.py` 刷新。
+- 参考代码许可要写明；无显式许可的仓库只引链接与概念，不复制。模型与数据许可也要可追溯。
+
 ---
 
 ## 4. 命令
@@ -113,6 +130,20 @@ cd app/learning-core && npm test
 
 # 重新编译章节 HTML 与块索引（需要 pandoc）
 cd app/learning-core && npm run content:build
+
+# 第 1 章 T1 动手训练台（本机控制台 + Google Colab 远端）
+cd labs/ch01-filtered-sft && python -m pip install -r requirements.txt && python lab_server.py --port 8765
+
+# T1 一次性 Google 认证（详见 COLAB.md）
+# gcloud services enable colaboratory.googleapis.com --project <PROJECT_ID>
+# gcloud auth application-default login --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
+# gcloud auth application-default set-quota-project <PROJECT_ID>
+
+# T1 测试：MCP / runtime 文件 / 编排 / 页面
+cd labs/ch01-filtered-sft && python -m unittest discover -s tests -v
+
+# 旧 Cloud Studio 路线（历史备选，不在工作台 UI）
+cd labs/ch01-filtered-sft && bash scripts/cloudstudio_run.sh
 
 # 手动验收知识树：阅读页越过小节标题自动整理；树页可确认/拒绝/合并/重试
 ```
@@ -140,6 +171,7 @@ cd app/learning-core && npm run content:build
 6. **删除 Wiki，只留知识树**：树是唯一结构层，存 `~/.dsh/learning/tree/`（tree.json + extraction.json + log.jsonl + 快照）；不生成章节摘要或 Wiki 长文；事件流、版本表、多空间、embedding 后置。
 7. **3D 场景可选**：章节内可作为实验；不承担工作台骨架。
 8. **V1 不做重结构**：不建事件流、`wiki_patch`、`wiki_revision`、多 `wiki_space`、FSRS/embedding；出现具体不便再加。
+9. **T1 训练在 Colab 远端**：本机 `lab_server.py` 是控制面，不承担 GPU 训练；只通过托管 MCP 管 runtime/session/执行，长作业后台跑，日志和结果用 runtime 文件接口回传。浏览器版 notebook MCP 只作交互式备选，不替代无人值守路线。
 
 ---
 
@@ -163,6 +195,11 @@ cd app/learning-core && npm run content:build
 | 章节交互实验的准入、挂载与验证 | `docs/design/19-交互实验与验证.md` |
 | **知识树：从阅读中长出的概念网络（当前结构层，Wiki 已删除）** | **`docs/design/20-知识树-从阅读中长出的概念网络.md`** |
 | 逐章页面演化：四种「章格」与第 2–12 章排期（已并入 DESIGN.md v1.4 §11） | `docs/design/21-章格-逐章页面演化.md` |
+| **每章动手训练 T：规范与第 1 章过滤式 SFT 训练台（含前端）** | `docs/design/22-每章动手训练-Lab规范与第1章过滤式SFT.md` |
+| **论文卡片的关键信息（截图 / 图表）：抽取与注入标准** | `docs/design/23-论文卡片-关键信息抽取标准.md` |
+| **动手实验 T1：独立训练视窗，左代码 / 右低代码工作台（旧本地路线）** | `docs/design/24-动手实验-T1-训练视窗.md` |
+| **T1 Colab 远端训练工作台（当前）** | **`docs/design/25-Colab-远端训练工作台.md`** |
+| **Google Colab API / 托管 MCP / runtime 文件接口参考** | **`docs/reference/Colab-API与MCP.md`** |
 | 迷宫漫游：左侧可玩的休息模式 | `docs/design/15-迷宫漫游-左侧休息模式.md` |
 | 墨径：迷宫阅览室（历史尝试，已被取代） | `docs/design/13-墨径-迷宫阅览室视觉系统.md` |
 | 视觉原型 | `design/rl-workbench/` |

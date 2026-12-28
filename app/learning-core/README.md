@@ -50,6 +50,12 @@ npm run content:build   # 需要 pandoc；同时输出 chXX.blocks.json 与论�
 
 `blocks.json` 的 `blockId` 与阅读页 HTML 的 `data-block-id` 一一对应，内容测试会核对；论文 refs 只保留能落到 `content/materials.json` 的本地论文。
 
+发现 / 讲义 / 代码卡片的关键信息截图可用 `npm run refs:refresh -- ch02` 重新生成并注入（脚本与标准见 `docs/design/23-论文卡片-关键信息抽取标准.md`）。
+
+章节 Markdown 里的 `<img src="figures/<name>">` 会在构建时改写成 `/learning/api/figure?name=<name>`；图片由 Host 从 `content/figures/` 提供并缓存，不再把几十张卡片图塞进同一份章节 HTML。
+
+论文链接会按 `content/materials.json` 补上完整题名、作者和年份；阅读页把「延伸阅读」里的论文行折成可展开的论文卡片，展开看关键信息并跳到原文。论文专属的截图 / 表格放在该论文的 `.rlw-refs` 项里（`.rlw-paper-extra`，只用 div / img，避免新增 `data-block-id`）。
+
 ## 测试
 
 ```bash
@@ -66,4 +72,7 @@ npm test
 - `POST /tree/ingest`：报告阅读边界（后台队列）
 - `POST /tree/retry`：手动整理 / 失败重试 / 原稿更新后重新整理（`force`）
 - `POST /tree/confirm` / `reject` / `merge` / `definition`
+- `POST /lab/t1/start`：检测 8765，未运行则按 `labDir` 后台启动 T1 训练台（`lab_server.py`），健康后返回；阅读视窗打开时调用
 - 阅读、边注、章节覆盖层、复习与 `/pet/*` 路由保持不变；Wiki 路由已删除
+
+T1 的默认目录由插件配置 `labDir` 指定（默认本仓库 `labs/ch01-filtered-sft`）。如果只安装插件包而不携带 lab，需要显式配置 `labDir`。

@@ -7,6 +7,16 @@
 
   let files = [];
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || window.parent === window) return;
+    window.parent.postMessage({ type: "rlw-t1-close" }, "*");
+  });
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "rlw-t1-close" && window.parent !== window) {
+      window.parent.postMessage({ type: "rlw-t1-close" }, "*");
+    }
+  });
+
   function renderCode(content) {
     viewEl.textContent = "";
     const lines = String(content || "").replace(/\r\n/g, "\n").split("\n");

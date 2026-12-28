@@ -1,12 +1,14 @@
 # 在 Cloud Studio 免费 T4 上跑 T1
 
+> **2026-12-24 起为历史备选**：T1 工作台已改为 Google Colab 远端执行，入口见 [COLAB.md](./COLAB.md) 与 `docs/design/25-Colab-远端训练工作台.md`。本页的命令和脚本仍可手动使用，但工作台右上角的 Cloud Studio 按钮与 README 徽标已移除。
+
 > 这是 T1 的免费云 GPU 路线：用腾讯云 Cloud Studio 的免费 GPU 机时，在 T4 上跑**非常小**的模型。
 > 默认预设是 `Qwen/Qwen2.5-0.5B-Instruct`，一次完整流程为 **2 轮**过滤式 SFT。
 > 机时规则可能变化，以 Cloud Studio 页面为准；本文按 2026-12 的官方文档整理。
 
 ## 一键入口
 
-训练台右上角有 **Cloud Studio** 按钮；README 顶部也有徽标：
+当时的训练台右上角有 **Cloud Studio** 按钮；README 顶部也有徽标（两者现已移除）：
 
 [![Run on Cloud Studio](https://cs-res.codehub.cn/common/assets/icon-badge.svg)](https://cloudstudio.net#https://github.com/DSXiangLi/LLM_RL_Book)
 
@@ -37,7 +39,7 @@ bash scripts/cloudstudio_run.sh
 
 1. 如果 8765 还没启动，自己拉起服务器；已经启动则复用；
 2. 切到 `live`，应用 `configs/cloudstudio-t4.json`；
-3. 自动写先猜、重置实验；
+3. 重置实验；
 4. 跑完第 1 轮的探针 → 采样（推理）→ 验证过滤 → SFT → 评估；
 5. 开始下一轮，用第 1 轮模型重新采样、过滤、继续 SFT、评估；
 6. 把报告保存到 `reports/cloudstudio-<run_id>.md`。

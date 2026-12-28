@@ -5,5 +5,6 @@
         root: '~/.dsh/learning'
         topic: 'LLM RL'
         referenceDir: '/home/lixiang/Desktop/LLM_RL_Book-main/docs/reference'
+        labDir: '/home/lixiang/Desktop/LLM_RL_Book-main/labs/ch01-filtered-sft'
         pet:
           everyPercent: 10

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Drive one complete filtered-SFT run through the local lab API.
+"""Drive one complete filtered-SFT run through the lab API.
 
-This is the Cloud Studio/headless counterpart of clicking through the workbench:
-it switches to the requested mode, applies a preset, records predictions, runs
+This is the headless counterpart of clicking through the workbench; it runs on
+the Colab remote job and in the legacy Cloud Studio scripts:
+it switches to the requested mode, applies a preset, runs
 every step and every configured round, and saves the Markdown report.
 
 Examples:
@@ -136,12 +137,6 @@ def main() -> int:
     api(base, "/api/mode", "POST", {"mode": args.mode})
     api(base, "/api/config", "POST", config)
     api(base, "/api/reset", "POST")
-    api(
-        base,
-        "/api/predictions",
-        "POST",
-        {"pass1": "up", "passk": "flat", "entropy": "down", "retention": 55},
-    )
     state = api(base, "/api/state")
     target_rounds = int(state.get("max_rounds") or config.get("rounds") or 1)
     print(

@@ -3,10 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>T1 · 过滤式 SFT · 低代码工作台</title>
+  <title>T1 · 过滤式 SFT · Colab 远端训练台</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script>
-    if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");
+    (() => {
+      if (!new URLSearchParams(location.search).has("embed")) return;
+      document.documentElement.classList.add("embed");
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && window.parent !== window) {
+          window.parent.postMessage({ type: "rlw-t1-close" }, "*");
+        }
+      });
+    })();
   </script>
 </head>
 <body>
@@ -14,233 +22,156 @@
     <div class="header-main">
       <div class="chapter-mark" aria-hidden="true">T1</div>
       <div class="title-block">
-        <div class="kicker">CH01 · TRAINING LAB · FILTERED SFT</div>
+        <div class="kicker">CH01 · TRAINING LAB · COLAB REMOTE</div>
         <h1>过滤式 SFT</h1>
-        <p class="subtitle">采样 → 验证 → 过滤 → SFT → 推理观测</p>
+        <p class="subtitle">连接 Colab → 启动远端训练 → 取回结果与日志</p>
       </div>
     </div>
     <div class="header-actions">
-      <a id="cloudstudioButton" class="ghost-button" href="https://cloudstudio.net" target="_blank" rel="noreferrer" title="在 Cloud Studio 中打开本仓库（需已推送到 GitHub）">Cloud Studio</a>
-      <button id="modeButton" class="ghost-button" type="button" title="切换演示 / 真实训练">演示模式</button>
-      <button id="reportButton" class="ghost-button" type="button">下载报告</button>
-      <button id="resetButton" class="ghost-button danger" type="button">重置实验</button>
+      <button id="refreshButton" class="ghost-button" type="button">刷新状态</button>
+      <a id="colabOpen" class="ghost-button" href="https://colab.research.google.com" target="_blank" rel="noreferrer">Colab 主页 ↗</a>
     </div>
   </header>
-  <div class="marquee">
-    <span>LEARN BY DOING · 先猜 → 采样 K 条 → 验证 → 只留正确 → 再训练 → 看它变好还是变窄</span>
-  </div>
 
-  <main class="layout">
-    <aside class="sidebar">
-      <section class="panel steps-panel">
-        <div class="panel-head">
-          <h2>训练步骤</h2>
-          <span class="hint" id="progressHint">0 / 5</span>
+  <main class="layout simple">
+    <section class="panel connection-panel" aria-labelledby="connection-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">GOOGLE COLAB // MCP</div>
+          <h2 id="connection-title">远端连接</h2>
         </div>
-        <div class="round-line">
-          <span class="round-badge" id="roundBadge">第 1 / 2 轮</span>
-          <span class="micro" id="roundStart">起点：基座</span>
+        <span id="connectionBadge" class="status-pill idle">未连接</span>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">连接</span>
+          <strong id="connectionDetail">尚未连接</strong>
         </div>
-        <ol id="stepper" class="stepper"></ol>
-        <div class="step-controls">
-          <button id="runCurrentButton" class="primary-button" type="button">运行选中步骤</button>
-          <button id="runAllButton" class="secondary-button" type="button">自动跑完本轮</button>
-          <button id="nextRoundButton" class="secondary-button" type="button" disabled>开始下一轮</button>
+        <div class="summary-item">
+          <span class="summary-label">Google 凭据</span>
+          <strong id="authDetail">正在检查…</strong>
         </div>
-        <p class="micro" id="stepHint">先写下预测，再逐段跑。</p>
-      </section>
+        <div class="summary-item">
+          <span class="summary-label">Colab runtime</span>
+          <strong id="runtimeDetail">尚未创建 / 复用</strong>
+        </div>
+      </div>
+      <details id="authHelp" class="auth-help" hidden>
+        <summary>本机 Google 认证设置</summary>
+        <p>在终端完成一次登录，确认 quota project 里已启用 Colab API，然后回到这里点「连接 Colab」。</p>
+        <pre><code><span id="authLogin"></span>
+<span id="authQuota"></span>
+<span id="authEnable"></span></code></pre>
+        <p class="micro">托管 MCP 需要 Google 凭据；本工作台不会把 access token 写入状态文件或页面。</p>
+      </details>
+      <div class="action-row">
+        <button id="connectButton" class="primary-button" type="button">连接 Colab</button>
+        <button id="disconnectButton" class="secondary-button" type="button" disabled>断开连接</button>
+        <button id="releaseButton" class="secondary-button danger" type="button" disabled>释放本次 runtime</button>
+      </div>
+      <p class="micro" id="connectionHint">连接会复用可用的 T4 runtime；没有时新建。断开只关闭 session，不删除 runtime。</p>
+    </section>
 
-      <section class="panel params-panel">
-        <div class="panel-head">
-          <h2>参数</h2>
-          <span class="hint">只暴露实验旋钮</span>
+    <section class="panel notebook-panel" aria-labelledby="notebook-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">NOTEBOOK</div>
+          <h2 id="notebook-title">远端 Notebook</h2>
         </div>
-        <div class="field-grid" id="configFields"></div>
-        <details class="advanced">
-          <summary>高级参数</summary>
-          <div class="field-grid" id="advancedFields"></div>
-        </details>
-        <div class="config-actions">
-          <button id="applyConfigButton" class="secondary-button" type="button" disabled>应用参数</button>
-          <span class="micro" id="configDirtyHint">参数未改动</span>
+        <span id="notebookState" class="status-pill idle">未生成</span>
+      </div>
+      <div class="notebook-row">
+        <div class="notebook-file">
+          <span class="notebook-ext" aria-hidden="true">IPYNB</span>
+          <div>
+            <strong>t1-filtered-sft.ipynb</strong>
+            <span class="micro" id="notebookRemote">运行开始时生成并上传到 Colab runtime。</span>
+          </div>
         </div>
-        <p class="micro" id="capabilityLine">正在检查真实训练环境…</p>
-      </section>
+        <button id="notebookButton" class="secondary-button" type="button" disabled>下载 Notebook</button>
+      </div>
+      <p class="micro">托管 MCP 不提供新建 notebook 文件的工具；本工作台生成标准 <code>.ipynb</code>（实验配置、远端重跑入口、结果读取单元），随源码一起放进远端，训练结束后回传。</p>
+    </section>
 
-      <section class="panel log-panel">
-        <div class="panel-head">
-          <h2>实验记录</h2>
-          <span class="hint" id="runId"></span>
+    <section class="panel run-panel" aria-labelledby="run-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">REMOTE RUN</div>
+          <h2 id="run-title">远端训练</h2>
         </div>
-        <div id="predictionSummary" class="prediction-summary"></div>
-        <details open>
-          <summary>日志</summary>
-          <pre id="logView" class="log-view">尚未运行。</pre>
-        </details>
-      </section>
-    </aside>
+        <span id="runBadge" class="status-pill idle">待机</span>
+      </div>
+      <div class="run-controls">
+        <button id="runButton" class="primary-button" type="button">开始远端训练</button>
+        <button id="stopButton" class="secondary-button danger" type="button" disabled>停止训练</button>
+      </div>
+      <div class="run-meta">
+        <div><span>run</span><code id="runId">—</code></div>
+        <div><span>phase</span><code id="runPhase">—</code></div>
+        <div><span>remote root</span><code id="runRoot">—</code></div>
+      </div>
+      <p class="run-message" id="runMessage">连接 Colab 后开始训练；也可以在未连接时直接开始，工作台会先自动连接。</p>
+      <p class="micro" id="runHint">训练在 Colab 后台运行。本机控制台保持运行时自动轮询；关闭训练视窗不会停止远端作业。</p>
+    </section>
 
-    <section class="workspace">
-      <section id="predictPanel" class="panel predict-panel">
-        <div class="panel-head">
-          <h2>先猜</h2>
-          <span class="hint">运行前写下判断，允许猜错</span>
+    <section class="panel params-panel" aria-labelledby="params-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">CONFIG</div>
+          <h2 id="params-title">实验参数</h2>
         </div>
-        <div class="predict-grid">
-          <div class="predict-item">
-            <span class="predict-label">pass@1</span>
-            <div class="segmented" role="radiogroup" aria-label="pass@1 方向">
-              <label><input type="radio" name="pass1" value="up"><span>↑ 上升</span></label>
-              <label><input type="radio" name="pass1" value="flat"><span>→ 持平</span></label>
-              <label><input type="radio" name="pass1" value="down"><span>↓ 下降</span></label>
-            </div>
-            <p class="micro">过滤式 SFT 之后，测试集 pass@1 会怎么走？</p>
-          </div>
-          <div class="predict-item">
-            <span class="predict-label">pass@K</span>
-            <div class="segmented" role="radiogroup" aria-label="pass@K 方向">
-              <label><input type="radio" name="passk" value="up"><span>↑ 上升</span></label>
-              <label><input type="radio" name="passk" value="flat"><span>→ 持平</span></label>
-              <label><input type="radio" name="passk" value="down"><span>↓ 下降</span></label>
-            </div>
-            <p class="micro">大 k 的覆盖率会变吗？hard-frontier 会移动吗？</p>
-          </div>
-          <div class="predict-item">
-            <span class="predict-label">熵 / 多样性</span>
-            <div class="segmented" role="radiogroup" aria-label="熵方向">
-              <label><input type="radio" name="entropy" value="up"><span>↑ 上升</span></label>
-              <label><input type="radio" name="entropy" value="flat"><span>→ 持平</span></label>
-              <label><input type="radio" name="entropy" value="down"><span>↓ 下降</span></label>
-            </div>
-            <p class="micro">只训正确样本，会不会越来越窄？</p>
-          </div>
-          <div class="predict-item">
-            <span class="predict-label">训练集保留率</span>
-            <div class="retention-control">
-              <input id="predRetention" type="range" min="0" max="100" step="1" value="55" aria-label="训练集保留率预测">
-              <output id="predRetentionOut">55%</output>
-            </div>
-            <p class="micro">至少有一条正确样本的 prompt 占多少？</p>
-          </div>
-        </div>
-        <div class="predict-actions">
-          <button id="savePredictions" class="primary-button" type="button">记录预测</button>
-          <button id="predictionEdit" class="secondary-button" type="button" hidden>修改预测</button>
-        </div>
-        <div id="predictionResult" class="prediction-result"></div>
-      </section>
+        <span class="hint" id="configScope">下一次运行生效</span>
+      </div>
+      <div class="field-grid" id="configFields"></div>
+      <details class="advanced">
+        <summary>高级参数</summary>
+        <div class="field-grid" id="advancedFields"></div>
+      </details>
+      <div class="config-actions">
+        <button id="applyConfigButton" class="secondary-button" type="button" disabled>应用参数</button>
+        <span class="micro" id="configDirtyHint">参数未改动</span>
+      </div>
+      <p class="micro">默认采用免费 T4 路线：Qwen2.5-0.5B-Instruct，K=4，2 轮。改动会清空当前结果，下一次运行重新开始。</p>
+    </section>
 
-      <section class="panel observation-panel">
-        <div class="panel-head dark">
-          <h2>观测窗</h2>
-          <span class="hint">OBSERVATION</span>
+    <section class="panel observation-panel" aria-labelledby="results-title">
+      <div class="panel-head dark">
+        <div>
+          <div class="panel-kicker">RESULTS</div>
+          <h2 id="results-title">每轮结果</h2>
         </div>
-        <div class="observation-body">
-          <div class="metrics-head">
-            <div>
-              <span class="kicker">CURRENT SLICE</span>
-              <h3 id="metricTitle">还没有结果</h3>
-            </div>
-            <div class="mode-chip" id="obsMode">演示模式</div>
-          </div>
-          <div id="metricCards" class="metric-cards"></div>
-          <div class="metric-table-wrap">
-            <table id="metricTable" class="metric-table">
-              <thead>
-                <tr><th>指标</th><th>基座</th><th id="metricRandomHeader">随机对照</th><th id="metricFilteredHeader">过滤后</th><th>变化</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="round-compare-wrap">
-            <div class="chart-head">
-              <h3>轮次：采样 → 验证 → 过滤 → 训练 → 再评估</h3>
-              <span id="roundCompareHint"></span>
-            </div>
-            <table id="roundCompareTable" class="metric-table round-table">
-              <thead>
-                <tr>
-                  <th>轮次</th><th>采样样本</th><th>保留样本</th><th>retention</th><th>yield</th>
-                  <th>pass@1</th><th id="roundPassKHeader">pass@K</th><th>熵</th><th>final loss</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="chart-row">
-            <div class="chart-card">
-              <div class="chart-head"><h3>训练损失</h3><span id="lossSummary"></span></div>
-              <div id="lossChart" class="chart"></div>
-            </div>
-            <div class="chart-card">
-              <div class="chart-head"><h3>数据漏斗</h3><span id="funnelSummary"></span></div>
-              <div id="funnel" class="funnel"></div>
-            </div>
-          </div>
+        <div class="result-head-actions">
+          <span class="hint" id="roundCompareHint"></span>
+          <button id="reportButton" class="ghost-button compact" type="button" disabled>下载报告</button>
         </div>
-      </section>
-
-      <section class="panel samples-panel">
-        <div class="panel-head">
-          <h2>样本与过滤</h2>
-          <span class="hint">看模型写了什么、哪些被留下</span>
-        </div>
-        <div class="table-toolbar">
-          <div id="sampleTabs" class="tabs"></div>
-          <div class="filters">
-            <label class="micro" for="sampleFilter">筛选</label>
-            <select id="sampleFilter">
-              <option value="all">全部</option>
-              <option value="correct">正确</option>
-              <option value="wrong">错误</option>
-            </select>
-            <span id="sampleCount" class="micro"></span>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table id="sampleTable" class="sample-table">
+      </div>
+      <div class="observation-body">
+        <div class="round-compare-wrap">
+          <table id="roundCompareTable" class="metric-table round-table">
             <thead>
-              <tr><th>题</th><th>模型回答</th><th>抽取答案</th><th>判分</th></tr>
+              <tr>
+                <th>轮次</th><th>采样样本</th><th>保留样本</th><th>retention</th><th>yield</th>
+                <th>pass@1</th><th id="roundPassKHeader">pass@K</th><th>熵</th><th>final loss</th>
+              </tr>
             </thead>
-            <tbody></tbody>
+            <tbody>
+              <tr><td colspan="9">远端训练完成后，这里会列出基座、每轮和随机对照的结果。</td></tr>
+            </tbody>
           </table>
-          <div id="sampleEmpty" class="empty-state">运行探针或生成后，样本会出现在这里。</div>
         </div>
-        <div class="pager">
-          <button id="prevPage" class="secondary-button" type="button">上一页</button>
-          <span id="pageInfo" class="micro"></span>
-          <button id="nextPage" class="secondary-button" type="button">下一页</button>
-        </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel infer-panel">
-        <div class="panel-head">
-          <h2>模型推理</h2>
-          <span class="hint">看同一个 prompt 在训练前后的回答</span>
+    <section class="panel log-panel" aria-labelledby="log-title">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">LOG</div>
+          <h2 id="log-title">远端日志</h2>
         </div>
-        <div class="infer-controls">
-          <label class="field">
-            <span>题目</span>
-            <select id="promptSelect"></select>
-          </label>
-          <label class="field wide">
-            <span>实验推理输入</span>
-            <textarea id="inferPrompt" rows="4" placeholder="编辑题目，或用上面的预置题；真实模式可输入任意题。"></textarea>
-          </label>
-        </div>
-        <div class="infer-reference">
-          <span class="kicker">REFERENCE</span>
-          <span id="inferReference">—</span>
-        </div>
-        <div class="infer-actions">
-          <div id="inferModels" class="model-checks"></div>
-          <label class="field inline"><span>K</span><input id="inferK" type="number" min="1" max="8" value="2"></label>
-          <label class="field inline"><span>温度</span><input id="inferTemp" type="number" min="0" max="2" step="0.1" value="0.8"></label>
-          <button id="inferButton" class="primary-button" type="button">生成</button>
-        </div>
-        <p class="micro" id="inferHint">演示模式使用预置样本；真实模式会加载模型，第一次生成较慢。</p>
-        <div id="inferResults" class="infer-results"></div>
-      </section>
+        <span class="hint" id="logHint">等待启动</span>
+      </div>
+      <pre id="logView" class="log-view">尚未启动远端训练。</pre>
+      <div class="log-downloads" id="logDownloads"></div>
     </section>
   </main>
 

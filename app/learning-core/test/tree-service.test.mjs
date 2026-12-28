@@ -258,7 +258,7 @@ test('content hash changes mark the chapter for reorganizing and force re-extrac
 
     await service.requestTreeIngest({ chapterId: 'ch01', throughBlockId: blocks.blocks[50].id, reason: 'section' }, llm)
     await service.waitForTree('ch01')
-    assert.match(prompts[1], /\[ch01\.b001\]/, 're-extraction starts from the first block after a source update')
+    assert.ok(prompts[1].includes(`[${blocks.blocks[0].id}]`), 're-extraction starts from the first block after a source update')
     view = await service.getTree()
     assert.equal(view.chapters.find((item) => item.id === 'ch01').needsReorg, false)
   } finally {
@@ -289,7 +289,7 @@ test('force reorganize resets the waterline while keeping confirmed concepts; so
     const llm = async (prompt) => { calls.push(promptIds(prompt)[0]); return JSON.stringify({ concepts: [], edges: [], questions: [] }) }
     await service.retryTree({ chapterId: 'ch01', force: true }, llm)
     await service.waitForTree('ch01')
-    assert.equal(calls[0], 'ch01.b001')
+    assert.equal(calls[0], blocks.blocks[0].id)
     view = await service.getTree()
     assert.equal(view.tree.nodes.find((node) => node.id === 'concept:sft').status, 'confirmed')
     assert.equal(view.chapters.find((item) => item.id === 'ch01').covered, true)

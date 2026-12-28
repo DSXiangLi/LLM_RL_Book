@@ -1,0 +1,83 @@
+{
+  "chapter": "ch01",
+  "entries": [
+    {
+      "chapter": "ch01",
+      "materialId": "2305.11206",
+      "kind": "paper",
+      "title": "LIMA: Less Is More for Alignment",
+      "page": 2,
+      "image": "figures/ref-2305.11206-p2-f28a5106.png",
+      "highlight": "We define the Superficial Alignment Hypothesis",
+      "loc": "p.2 / §2 Alignment Data",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "1806.07572",
+      "kind": "paper",
+      "title": "Neural Tangent Kernel: Convergence and Generalization in Neural Networks",
+      "page": 5,
+      "image": "figures/ref-1806.07572-p5-59b614b7.png",
+      "highlight": "with respect to the neural tangent kernel (NTK)",
+      "loc": "p.5 / §4 Neural tangent kernel",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "1806.08734",
+      "kind": "paper",
+      "title": "On the Spectral Bias of Neural Networks",
+      "page": 3,
+      "image": "figures/ref-1806.08734-p3-de61e6ad.png",
+      "highlight": "We refer to this phenomenon as the spectral bias",
+      "loc": "p.3 / §3 Lower Frequencies",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "2009.01325",
+      "kind": "paper",
+      "title": "Learning to summarize from human feedback",
+      "page": 2,
+      "image": "figures/ref-2009.01325-p2-d168d34a.png",
+      "highlight": "Summaries from our human feedback models are preferred by our labelers to the original human demonstrations in the dataset",
+      "loc": "p.2 / 主要结果",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "1011.0686",
+      "kind": "paper",
+      "title": "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning",
+      "page": 2,
+      "image": "figures/ref-1011.0686-p2-b8de0714.png",
+      "highlight": "implies the following performance guarantee with respect to any task cost function C bounded in [0, 1]",
+      "loc": "p.2 / Theorem 2.1",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "1511.06732",
+      "kind": "paper",
+      "title": "Sequence Level Training with Recurrent Neural Networks",
+      "page": 1,
+      "image": "figures/ref-1511.06732-p1-56db1461.png",
+      "highlight": "As a result the errors made along the way will quickly accumulate. We refer to this discrepancy as exposure bias",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    },
+    {
+      "chapter": "ch01",
+      "materialId": "2405.05904",
+      "kind": "paper",
+      "title": "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?",
+      "page": 1,
+      "image": "figures/ref-2405.05904-p1-b26e87fa.png",
+      "highlight": "the examples with new knowledge are eventually learned, they linearly increase the model’s tendency to hallucinate",
+      "loc": "p.1 / 摘要",
+      "landscape": false
+    }
+  ],
+  "skipped": []
+}

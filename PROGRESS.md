@@ -820,3 +820,29 @@
 
 - 本轮只改文档：`DESIGN.md`、`docs/design/21`、`design/chapter-layouts/README.md`、`AGENTS.md`、`PROGRESS.md`；未改 `app/learning-core`、章节内容与 `block_id`。
 - 样张 / 调色盘页此前已用 Playwright 在 1440 / 1100 / 900 / 760 / 390 检查：无页面横向溢出、控制台无错误。
+
+
+---
+
+## 22. 2026-12-22 · 第 2 章按 DESIGN v1.5 接入 A 对开本 + 朱砂红
+
+> 请求：使用新的 `DESIGN.md` 优化第 2 章样式。
+
+### 做了什么
+
+- 新增 `app/learning-core/content/chapters/reading-themes.json`：`ch02` 的 `layout: spread`、`palette: red`、三问与证据栏配置；`LearningService` 在 `listChapters` / `readChapter` 合并主题字段，不写进章节正文与 `build-content` 产物。
+- `client.js`：
+  - 阅读器根加 `data-chapter-layout` / `data-palette` 与 `palette-marks`；`spread` 的章格样式：封面三问带、3 栏网格、问题黑底条、右栏证据栏、`<1060px` 证据栏降为对应小节前的正文横条（`<810px` 单列等按既有断点）。
+  - 专色只作用于章节记号：章节号、stamp 硬影、kicker、跑马灯、tint/marker；`--d-primary` / `--d-primary-deep` / `--d-blue` 保持电光蓝，小梯、实验控件等不受影响。
+  - 1060–1179px 三栏收窄为 132 / 1fr / 216，右栏保留；真实 profile 面板 1160px 下右栏与证据栏正常显示。
+- `DESIGN.md` 升 v1.5：更新 §4.2 / §11.2 / §11.5 / §11.6 / §10 状态与实测；新增变更记录。`docs/design/21`、样张 README 同步。
+- 测试新增：主题文件取值校验、章节列表/读取的主题合并（`npm test` 65/65 通过）。
+
+### 验证
+
+- `npm test`：65/65 通过；`node --check client.js` 通过。
+- 同步 profile → 重载学习插件 → Playwright 走真实 3080（1440 / 1280 视口）：
+  - 1440 视口：学习面板 1160px，`data-chapter-layout="spread"`、`data-palette="red"`、右栏 `flex`、证据栏 `block`、内联证据 `none`，问题段背景为 `rgb(15,17,21)`，章节号 `rgb(255,111,94)`，主按钮仍为行动蓝 `rgb(53,98,216)`；
+  - 1280 视口：面板 1000px，右栏隐藏、证据栏在 §2.2 前以内联横条显示；无控制台错误、无横向溢出。
+- 实机截图：`design/chapter-layouts/preview/live-ch02-spread.png`、`live-ch02-spread-inline.png`。
+- 第 1 章保持基准格 + 电光蓝；章格 B/C/D 与第 3–12 章尚未接入。

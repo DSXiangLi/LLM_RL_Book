@@ -1,7 +1,5 @@
 # T1 · 过滤式 SFT 动手训练台
 
-[![Run on Cloud Studio](https://cs-res.codehub.cn/common/assets/icon-badge.svg)](https://cloudstudio.net#https://github.com/DSXiangLi/LLM_RL_Book)
-
 第 1 章「动手训练」环节：亲手跑完**多轮**过滤式 SFT：
 
 ```
@@ -12,80 +10,91 @@
 
 默认 `rounds=2`，可配 1–4；探针只跑第 1 轮，随机对照只跑第 1 轮。
 
-训练台只暴露**步骤和参数**。代码在这里，但你不需要先读代码才能开始；
-真实训练时也只需要点步骤、调参数、看指标。
+训练在 **Google Colab 远端**执行：本机工作台只做连接、编排和结果查看，训练由 Colab runtime 跑完，再回传状态、报告、notebook 和日志。
 
-## 先跑起来（演示模式）
+> 从阅读页的 T1 入口打开视窗时，宿主会自动启动本机 `lab_server.py`（8765）并等待健康检查；不需要先手动开终端。连接 Google Colab 的认证与 quota project 需要在本机一次性设置。
 
-需要 Python 3.10+。建议用独立的 virtualenv/conda 环境；依赖装进共享环境时，pip 可能提示与其他包的版本冲突。
+## 训练视窗（2026-12-24，Colab 远端版）
 
-演示模式不依赖 GPU，也不需要 torch/transformers。它用预置样本模拟每一步，
-用来熟悉流程、看板与推理对比；**数据明确标为“预置样本”，不是训练结果**。
+打开 `http://127.0.0.1:8765` 现在是 T1 的训练视窗：
+
+- 顶部一行实验设计：采样 → 验证 → 过滤 → SFT → 评估，下一轮从本轮模型继续；
+- 左侧 `CODE`：真实源码，tabs 对应 采样 / 验证 / 过滤 / SFT / 推理 / 评估，以及 Colab MCP / 远端 job / 编排；数据来自 `GET /api/code`；
+- 右侧 `COLAB REMOTE`：连接状态、Notebook、远端运行、参数、每轮结果、日志；也可单独打开 `http://127.0.0.1:8765/workbench`；
+- 阅读页第 1 章的 T1 入口卡会打开这个视窗；`?embed=1` 时隐藏视窗自己的大标题，供阅读器全屏视窗嵌入。
+
+右侧不是本地步骤按钮，而是 Colab 远端控制台：先连接（或用「开始远端训练」自动连接），工作台会把源码、当前参数和生成的 `.ipynb` 上传到 Colab，通过托管 MCP 启动后台训练，再通过 runtime 文件接口轮询状态与日志。
+
+## Colab Notebook（GitHub 单一源，推荐）
+
+[notebooks/T1-filtered-sft.ipynb](./notebooks/T1-filtered-sft.ipynb) 是给 Colab 的入口。它**不内嵌也不复制源码**，而是从 GitHub 原仓库 sparse clone 后，直接运行原始 `src/` 与 `scripts/`：
+
+1. 在 GitHub 打开该 notebook，点页面上的 **Open in Colab**（或直接上传到 Colab）；
+2. `Runtime → Change runtime type` 选择 **T4 GPU**；
+3. 从上到下运行：clone 原仓库 → 安装依赖 → 跑完整多轮流程 → 显示报告并打包下载。
+
+分享给他人时，给 GitHub 链接或 notebook 里的 Colab badge 即可；别人不需要接收一个离线 `.ipynb` 附件。改训练代码只改仓库里的 `src/`，notebook 不需要同步第二份。生成器是 `scripts/build_colab_notebook.py`；改过 notebook 的入口逻辑后重新运行它。
+
+> 直接上传 `.ipynb` 仍然可用，但只适合个人一次性使用；项目分享应以 GitHub 链接为主。
+
+## 先跑起来（Google Colab）
+
+需要 Python 3.10+、`gcloud`，以及一个启用了 Colab API 的 Google Cloud 项目。建议用独立的 virtualenv/conda 环境。
+
+本机控制台的依赖很轻（FastAPI + google-auth + requests）：
 
 ```bash
 cd labs/ch01-filtered-sft
 python -m pip install -r requirements.txt
+```
+
+一次性设置 Google 认证和 quota project：
+
+```bash
+gcloud services enable colaboratory.googleapis.com --project <YOUR_GCP_PROJECT_ID>
+gcloud auth application-default login \
+  --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
+gcloud auth application-default set-quota-project <YOUR_GCP_PROJECT_ID>
+```
+
+然后启动本机控制台：
+
+```bash
 python lab_server.py --port 8765
 ```
 
-打开 <http://127.0.0.1:8765>。
-
-演示模式的流程：
-
-1. 在「先猜」里写下 4 个预测（pass@1 / pass@K / 熵 / 保留率）。
-2. 依次点「探针 → 采样（推理）→ 验证与过滤 → SFT 训练 → 评估」；也可以点「自动跑完本轮」。
-3. 第 1 轮评估完成后点「开始下一轮」：第 2 轮会用第 1 轮的模型重新采样、过滤、继续训练；轮次条和轮次对比表会记录每一轮。
-4. 在观测窗看当前轮指标、轮次对比表、训练损失、数据漏斗；在「样本与过滤」里看当前轮样本与判分。
-5. 在「模型推理」里选一道题，勾选基座 / 第 1 轮 / 第 2 轮 …，看同一个 prompt 在各轮模型上的回答对比。
-6. 点「下载报告」，把当前状态导成 Markdown；再补上三条判断、一个失败、一条边界。
-
-## Cloud Studio 免费 T4（无 GPU 时）
-
-训练台右上角有 **Cloud Studio** 按钮；仓库推送到 GitHub 后，点它会用 Cloud Studio 官方徽标链接打开仓库。
-打开后 `.vscode/preview.yml` 会自动安装依赖并在 8765 端口启动训练台，默认用：
-
-- `configs/cloudstudio-t4.json`：`Qwen/Qwen2.5-0.5B-Instruct`，100 训练 / 50 测试 / 50 探针，K=4，2 轮；
-- `configs/cloudstudio-t4-1.5b.json`：`Qwen/Qwen2.5-Math-1.5B`，同规模缩小配置，信号更好但更慢。
-
-一次完整流程（自动起服务 + 2 轮 + 报告）：
+打开 <http://127.0.0.1:8765>，在右侧点「连接 Colab」，再点「开始远端训练」。也可以用环境变量覆盖目标加速器：
 
 ```bash
-cd labs/ch01-filtered-sft
-bash scripts/cloudstudio_run.sh
+COLAB_ACCELERATOR=L4 python lab_server.py --port 8765
 ```
 
-免费机时、端口和“不上传 GitHub”的替代做法见 [CLOUD_STUDIO.md](./CLOUD_STUDIO.md)。
-Cloud Studio 是会话式云端 IDE，不是 24/7 服务器；机时用完后会自动转按量付费，离开前手动停止。
+默认预设是 `configs/colab-t4.json`（免费 T4 路线）：`Qwen/Qwen2.5-0.5B-Instruct`，100 训练 / 50 测试 / 50 探针，K=4，2 轮；`configs/colab-t4-1.5b.json` 是信号更好但更慢的 1.5B 版本。参数可以在工作台里改，改动在下一次运行时生效。
 
-## 真实训练（1 卡 24GB 目标）
+完整设置、架构、故障排查和真实验收步骤见 [COLAB.md](./COLAB.md)，API 依据见 [`docs/reference/Colab-API与MCP.md`](../../docs/reference/Colab-API与MCP.md)。
 
-安装训练依赖，并在页面右上角切到「真实训练」：
+## 远端训练做什么
 
-```bash
-python -m pip install -r requirements-train.txt
-python lab_server.py --port 8765
-```
+- 工作台生成标准 `.ipynb` 和源码 tarball，上传到 runtime；不把本机数据或 GPU 依赖搬上云。
+- 远端的 `scripts/colab_job.py` 安装控制与训练依赖（`fastapi` / `uvicorn` / `requests` + Transformers 等，跳过 torch）、启动远端 `lab_server.py`、调用现有的 `scripts/run_full_flow.py`。
+- 训练在远端后台跑，本机轮询 `status.json` 和日志；完成后取回 `state.json`、`report.md`、notebook 和日志，落到 `runs/colab/<run_id>/`。
+- MCP 单次 `execute_code` 只用于启动和停止等短操作；2–4 小时的训练不会被 600 秒上限截断。
 
-它会：下载 `Qwen/Qwen2.5-Math-1.5B` 与 `openai/gsm8k`，在训练集上采样 K 条，
-用最终答案 exact match 过滤，LoRA SFT，再在测试集上评估。默认参数见
-`configs/default.json`：训练 300 题、测试 200 题、K=8、rounds=2、1 epoch、LoRA r=16。
+## Cloud Studio（历史备选，已退出工作台）
 
-- 首次运行会下载模型和数据，确认磁盘/显存。
-- 真实模式每次推理会重新加载模型，第一次较慢；**训练中不要关闭服务器**。
-- 如果默认配置没有信号（基座几乎全错 / 全对），先换 Instruct 模型或换 MATH 子集、
-  增大 K；具体诊断见报告模板。
-- 无 CUDA 时也能跑，但会非常慢。建议至少 1 张 24GB GPU。
+旧的 Cloud Studio 脚本和 [CLOUD_STUDIO.md](./CLOUD_STUDIO.md) 仍保留，供已有工作空间或离线演示参考；T1 工作台不再提供 Cloud Studio 按钮，也不再默认走本地 GPU。
+
+旧本地步骤 API（`/api/step/*`、`/api/mode` 等）保留用于离线开发和兼容，但工作台界面已经不再调用。
 
 ## 每一轮在做什么
 
 | 步骤 | 做什么 | 关键要看 |
 |---|---|---|
-| 先猜 | 运行前写方向预测 | 后面「命中 / 未命中」与差值 |
 | 探针 | 抽一小部分题看基座分布 | 有没有“部分会、部分不会”的题 |
 | 采样（推理） | 用当前模型对训练集每题采 K 条 | retention（有正确样本的题占比）、yield（正确样本占比） |
 | 过滤 | 只留最终答案正确的样本 | 被留下的样本长什么样；parser failure |
 | 训练 | 过滤式 SFT；第 1 轮另有随机对照 | 训练损失、样本数、随机对照是否也涨 |
-| 评估 | 测试集 pass@1 / pass@K / cover@τ / hard-frontier | 是“更高效利用”还是“扩展边界”；熵是否下降 |
+| 评估 | 测试集 pass@1 / pass@K / cover@τ / hard-frontier | 每轮结果表里的 pass@1 / 熵 / 噪声 |
 | 下一轮 | 用本轮模型重新采样 → 过滤 → 从本轮 checkpoint 继续训练 | 轮次对比：pass@1 / 熵 / hard-frontier 是否还在动 |
 
 「随机对照」用与正确样本**同样数量**、但随机抽的样本训练。它控制“只是多训了模型
@@ -102,20 +111,21 @@ python lab_server.py --port 8765
 - `parser failure`：抽不出最终答案的比例；它会伪装成“模型不会”。
 - `长度`：平均生成 token 数；注意长度膨胀。
 
-演示模式的数字由 `src/demo.py` 的预置样本计算；**不是模型结果**。
+离线开发仍可用 `src/demo.py` 的预置样本；**它们不是模型结果**。
 
-**已验证**：演示模式用 HTTP 与 Playwright 跑通多轮全流程（第 1 轮 → 开始下一轮 → 第 2 轮 → 多模型推理）；
-`scripts/run_full_flow.py --mode demo` 也跑通了完整 2 轮 + 报告；真实模式的 `prepare_data` / `generate` /
-LoRA `train` / `infer`（含 adapter，以及第 2 轮 `--resume-adapter`）用
-`hf-internal-testing/tiny-random-LlamaForCausalLM` 在 CPU 上做过机制冒烟。
-**未用 Qwen2.5-Math-1.5B 或 Qwen2.5-0.5B-Instruct 跑真实训练**；需要 GPU（本地 1×24GB 或 Cloud Studio T4）验收。
+**已验证**：本地 30 项测试通过，覆盖 MCP 的 JSON / SSE / 错误解析、runtime 文件上传下载与 Range、T4 spec 选择、runtime 复用 / 创建 / 释放、notebook 与源码 tarball、GitHub 版 notebook 的 sparse clone / 源码链接 / 不内嵌源码、用假 Colab 服务跑完整本地编排和停止流程；工作台页面用无头 Chromium 检查，无 JS 报错。
+
+**待真实验收**：仓库内没有 Google 账号凭据，因此真实 ADC 登录、T4 runtime 创建、Colab 内 GPU 训练和真实结果回传仍需按 [COLAB.md](./COLAB.md) 在本机验收。旧的 Qwen2.5 真实训练也只做过 CPU tiny-model 机制冒烟，未在真实 T4 上跑过。
 
 ## 代码结构
 
 ```
 labs/ch01-filtered-sft/
-  lab_server.py          # FastAPI：步骤状态机、任务、推理、样本、报告
+  lab_server.py          # FastAPI：Colab 控制 API、源码、报告与旧步骤兼容
   src/
+    colab_mcp.py         # 托管 MCP、Google ADC、runtime 文件代理
+    colab_workbench.py   # 本机编排：连接、上传、启动、轮询、取回
+    colab_notebook.py    # 生成 .ipynb
     common.py            # 答案抽取 / 判分 / JSONL
     verify.py            # 答案校验的单一入口（可换任务）
     filter.py            # 只留正确样本 + 随机对照
@@ -130,18 +140,24 @@ labs/ch01-filtered-sft/
   web/                   # 训练台前端（无构建步骤）
   configs/
     default.json         # 1×24GB 主线
-    cloudstudio-t4.json  # 免费 T4：Qwen2.5-0.5B-Instruct
+    colab-t4.json        # 默认 Colab T4：Qwen2.5-0.5B-Instruct
+    colab-t4-1.5b.json   # 可选加大版
+    cloudstudio-t4.json  # 历史 Cloud Studio 预设
     cloudstudio-t4-1.5b.json
   scripts/
-    run_full_flow.py     # 无头驱动完整多轮流程
+    run_full_flow.py     # 无头驱动完整多轮流程（远端也用它）
+    colab_job.py         # 在 Colab 内安装依赖、起 server、跑 flow
+    build_colab_notebook.py # 生成 GitHub 单一源版 .ipynb
     cloudstudio_start.sh # Cloud Studio 起服务
     cloudstudio_run.sh   # 起服务 + 完整流程 + 报告
-  CLOUD_STUDIO.md        # 免费 T4 路线
+  COLAB.md               # Google Colab 设置与运行
+  notebooks/
+    T1-filtered-sft.ipynb # 手动上传到 Colab 的独立训练 notebook
+  CLOUD_STUDIO.md        # 历史路线
   tests/
 ```
 
-真实模式调用 `src/*.py`；演示模式不加载模型。代码是参考实现，不是黑盒框架——
-想改验证器、指标或提示模板，直接改 `src/` 后重启服务器。
+工作台调用 `/api/colab/*`；远端 job 调用的仍是 `scripts/run_full_flow.py` 与 `src/*.py`。代码是参考实现，不是黑盒框架——想改验证器、指标或提示模板，直接改 `src/` 后重新运行远端训练。
 
 ## 来源与许可
 

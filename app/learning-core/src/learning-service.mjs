@@ -290,6 +290,15 @@ export class LearningService {
     return chapter
   }
 
+  async #readingThemes() {
+    try {
+      return JSON.parse(await readFile(path.join(this.contentDir, 'reading-themes.json'), 'utf8'))
+    } catch (error) {
+      if (error?.code === 'ENOENT') return {}
+      throw error
+    }
+  }
+
   async #chapterBlocks(chapterId) {
     const file = path.join(this.contentDir, `${chapterId}.blocks.json`)
     try {
@@ -404,6 +413,7 @@ export class LearningService {
     await this.init()
     const index = JSON.parse(await readFile(path.join(this.contentDir, 'index.json'), 'utf8'))
     const extraction = await this.tree.readExtraction()
+    const themes = await this.#readingThemes()
     const chapters = []
     for (const chapter of index) {
       const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
@@ -414,6 +424,7 @@ export class LearningService {
       const entry = extraction.chapters?.[chapter.id] || {}
       chapters.push({
         ...chapter,
+        ...(themes[chapter.id] || {}),
         sections: countSections(html),
         notes: this.review.listNotes(chapter.id).length,
         edited: Boolean(this.review.getChapterEdit(chapter.id)),
@@ -429,6 +440,7 @@ export class LearningService {
   async readChapter(id) {
     await this.init()
     const chapter = await this.#requireChapter(id)
+    const theme = (await this.#readingThemes())[chapter.id] || {}
     const markdown = await readFile(path.join(this.contentDir, chapter.file), 'utf8')
     const htmlFile = chapter.html || chapter.file.replace(/\.md$/, '.html')
     let html = null
@@ -438,7 +450,7 @@ export class LearningService {
     const edit = this.review.getChapterEdit(id)
     return {
       ok: true,
-      chapter: { ...chapter, sections: countSections(html) },
+      chapter: { ...chapter, ...theme, sections: countSections(html) },
       markdown,
       html: edit ? edit.html : html,
       canonicalHtml: html,

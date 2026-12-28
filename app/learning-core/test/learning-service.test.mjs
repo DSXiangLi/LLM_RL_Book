@@ -71,3 +71,24 @@ test('reading a chapter does not complete it; explicit completion is idempotent'
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('chapter list and read expose the reading theme without changing content', async () => {
+  const { root, service } = await makeService()
+  try {
+    const list = await service.listChapters()
+    const ch02 = list.chapters.find((item) => item.id === 'ch02')
+    assert.equal(ch02.layout, 'spread')
+    assert.equal(ch02.palette, 'red')
+    assert.equal(ch02.questions.length, 3)
+    assert.equal(ch02.evidence.items.length, 2)
+    const read = await service.readChapter('ch02')
+    assert.equal(read.chapter.layout, 'spread')
+    assert.equal(read.chapter.palette, 'red')
+    assert.equal(read.chapter.evidence.title, '同一个梯度，两个旋钮')
+    const ch01 = list.chapters.find((item) => item.id === 'ch01')
+    assert.equal(ch01.layout, undefined)
+  } finally {
+    service.close()
+    await rm(root, { recursive: true, force: true })
+  }
+})

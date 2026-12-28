@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
 
-async function boot() {
+async function boot(overrides = {}) {
   const root = await mkdtemp(path.join(tmpdir(), 'host-'))
   let route
   const ctx = {
@@ -16,7 +16,7 @@ async function boot() {
       register(next) { route = next; return () => {} },
     },
   }
-  const dispose = await apply(ctx, { root, topic: 'LLM RL' })
+  const dispose = await apply(ctx, { root, topic: 'LLM RL', ...overrides })
   return { root, route, dispose }
 }
 
@@ -44,6 +44,19 @@ async function call(route, method, url, body) {
   return res
 }
 
+test('host routes: T1 lab auto-start reports a missing lab directory', async () => {
+  const missingLab = path.join(tmpdir(), `missing-t1-lab-${Date.now()}`)
+  const { root, route, dispose } = await boot({ labDir: missingLab })
+  try {
+    const res = await call(route, 'POST', '/learning/api/lab/t1/start')
+    assert.equal(res.status, 500)
+    assert.match(res.json().message, /找不到 T1 控制台/)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test('host routes: status, tree state and no Wiki routes', async () => {
   const { root, route, dispose } = await boot()
   try {
@@ -67,6 +80,24 @@ test('host routes: status, tree state and no Wiki routes', async () => {
     res = await call(route, 'POST', '/learning/api/wiki/page', { slug: 'x', content: 'x' })
     assert.equal(res.status, 404)
     res = await call(route, 'POST', '/learning/api/ingest', { chapterId: 'ch01' })
+    assert.equal(res.status, 404)
+  } finally {
+    dispose()
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('host routes: chapter card figures are served from content/figures', async () => {
+  const { root, route, dispose } = await boot()
+  try {
+    let res = await call(route, 'GET', '/learning/api/figure?name=ch02-xiong2025-p8-claim.png')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['content-type'], 'image/png')
+    assert.ok(Buffer.isBuffer(res.body) && res.body.length > 1000)
+
+    res = await call(route, 'GET', '/learning/api/figure?name=../package.json')
+    assert.equal(res.status, 400)
+    res = await call(route, 'GET', '/learning/api/figure?name=missing.png')
     assert.equal(res.status, 404)
   } finally {
     dispose()

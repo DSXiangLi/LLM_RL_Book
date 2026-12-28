@@ -1,0 +1,38 @@
+{
+  "ch02": {
+    "layout": "spread",
+    "palette": "red",
+    "questions": [
+      {
+        "text": "SFT、过滤式 SFT 和策略梯度，是不是同一类方法？它们的差别在哪？",
+        "refs": "§2"
+      },
+      {
+        "text": "把示范换成评价后，原来的问题消失了吗？它转移到了哪里？",
+        "refs": "§1 · §3 · §4"
+      },
+      {
+        "text": "RL 的收益和边界，能说到多精确？",
+        "refs": "§6"
+      }
+    ],
+    "evidence": {
+      "anchor": "2.2",
+      "tag": "§2.2 · ★",
+      "title": "同一个梯度，两个旋钮",
+      "items": [
+        {
+          "key": "q",
+          "label": "采样分布",
+          "value": "SFT 数据 p̂ / REINFORCE πθ"
+        },
+        {
+          "key": "w",
+          "label": "权重",
+          "value": "1 / R / R−b / 1[R≥τ]/Z"
+        }
+      ],
+      "note": "SFT 和 RL 用的并不是完全不同的梯度：差别在采样分布 q 与权重 w 怎么选。"
+    }
+  }
+}

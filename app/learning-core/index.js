@@ -7,9 +7,10 @@
 import os from 'node:os'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { setTimeout as delay } from 'node:timers/promises'
 import { LearningService } from './src/learning-service.mjs'
 import { TreeError } from './src/tree-store.mjs'
 import { ReviewError } from './src/review-store.mjs'
@@ -20,6 +21,9 @@ export const inject = ['webServer', 'llm']
 const API_PREFIX = '/learning/api'
 const MAX_BODY = 2 * 1024 * 1024
 const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url))
+const T1_LAB_URL = 'http://127.0.0.1:8765'
+const T1_LAB_START_TIMEOUT_MS = 15_000
+let t1LabStart = null
 const PUBLISHED_FILES = new Map([
   ['/paper/view', ['viewer/paper-viewer.html', 'text/html; charset=utf-8']],
   ['/paper/viewer.css', ['viewer/paper-viewer.css', 'text/css; charset=utf-8']],
@@ -28,11 +32,69 @@ const PUBLISHED_FILES = new Map([
   ['/paper/pdfjs/pdf.worker.min.mjs', ['viewer/pdfjs/pdf.worker.min.mjs', 'text/javascript; charset=utf-8']],
 ])
 
+async function t1LabHealthy() {
+  try {
+    const response = await fetch(`${T1_LAB_URL}/api/health`, {
+      signal: AbortSignal.timeout(1_200),
+      cache: 'no-store',
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+async function ensureT1Lab(labDir) {
+  if (t1LabStart) return t1LabStart
+  t1LabStart = (async () => {
+    if (!labDir || !existsSync(path.join(labDir, 'lab_server.py'))) {
+      throw httpError(500, `找不到 T1 控制台：${labDir || '未配置 labDir'}。请在插件配置里设置 labDir。`)
+    }
+    if (await t1LabHealthy()) {
+      return { ok: true, started: false, url: T1_LAB_URL, message: 'T1 控制台已在运行' }
+    }
+
+    let spawnError = null
+    let exitCode = null
+    const python = process.env.T1_LAB_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+    const child = spawn(python, ['lab_server.py', '--port', '8765'], {
+      cwd: labDir,
+      detached: true,
+      stdio: 'ignore',
+      env: process.env,
+    })
+    child.on('error', (error) => { spawnError = error })
+    child.on('exit', (code) => { exitCode = code })
+    child.unref()
+
+    const deadline = Date.now() + T1_LAB_START_TIMEOUT_MS
+    while (Date.now() < deadline) {
+      await delay(250)
+      if (await t1LabHealthy()) {
+        return { ok: true, started: true, url: T1_LAB_URL, pid: child.pid, message: 'T1 控制台已启动' }
+      }
+      if (spawnError) {
+        throw httpError(500, `T1 控制台启动失败：${spawnError.message}。可在终端运行 python lab_server.py --port 8765。`)
+      }
+      if (exitCode !== null) {
+        throw httpError(500, `T1 控制台启动失败（退出码 ${exitCode}）。可在终端运行 python lab_server.py --port 8765 查看错误。`)
+      }
+    }
+    throw httpError(500, 'T1 控制台启动超时。可在终端运行 python lab_server.py --port 8765，然后重开视窗。')
+  })()
+  try {
+    return await t1LabStart
+  } finally {
+    t1LabStart = null
+  }
+}
+
 export function apply(ctx, config = {}) {
   return ctx.effect(async () => {
     const root = expandRoot(config.root || '~/.dsh/learning')
     const topic = String(config.topic || 'LLM RL')
     const referenceDir = config.referenceDir || '/home/lixiang/Desktop/LLM_RL_Book-main/docs/reference'
+    const labDir = expandRoot(config.labDir || path.resolve(PLUGIN_ROOT, '../../labs/ch01-filtered-sft'))
     const petEveryPercent = config.pet?.everyPercent
     const service = new LearningService({ root, topic, referenceDir, petEveryPercent })
     const llmConfig = { provider: config.provider, model: config.model }
@@ -43,7 +105,7 @@ export function apply(ctx, config = {}) {
       kind: 'prefix',
       path: API_PREFIX,
       auth: 'required',
-      handler: (req, res) => handle(service, llmConfig, ctx, req, res),
+      handler: (req, res) => handle(service, llmConfig, ctx, req, res, { labDir }),
     })
 
     return () => {
@@ -53,7 +115,7 @@ export function apply(ctx, config = {}) {
   }, 'rl-learning-workbench: routes')
 }
 
-async function handle(service, llmConfig, ctx, req, res) {
+async function handle(service, llmConfig, ctx, req, res, options = {}) {
   try {
     const url = new URL(req.url || '/', 'http://learning.invalid')
     const route = url.pathname.slice(API_PREFIX.length) || '/'
@@ -69,6 +131,42 @@ async function handle(service, llmConfig, ctx, req, res) {
       })
       res.end(body)
       return
+    }
+    if (method === 'GET' && route === '/figure') {
+      const name = required(url.searchParams.get('name'), 'name')
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes('..')) {
+        return json(res, 400, { ok: false, error: 'bad-figure-name' })
+      }
+      const figuresDir = path.resolve(PLUGIN_ROOT, 'content', 'figures')
+      const absPath = path.resolve(figuresDir, name)
+      if (!absPath.startsWith(figuresDir + path.sep)) {
+        return json(res, 400, { ok: false, error: 'bad-figure-name' })
+      }
+      const contentType = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.webp': 'image/webp',
+        '.svg': 'image/svg+xml',
+      }[path.extname(name).toLowerCase()]
+      if (!contentType) return json(res, 400, { ok: false, error: 'bad-figure-type' })
+      let body
+      try {
+        body = await readFile(absPath)
+      } catch {
+        return json(res, 404, { ok: false, error: 'figure-not-found' })
+      }
+      res.writeHead(200, {
+        'content-type': contentType,
+        'content-length': String(body.length),
+        'cache-control': 'private, max-age=3600',
+        'x-content-type-options': 'nosniff',
+      })
+      res.end(body)
+      return
+    }
+    if (method === 'POST' && route === '/lab/t1/start') {
+      return json(res, 200, await ensureT1Lab(options.labDir))
     }
     if (method === 'GET' && route === '/status') return json(res, 200, await service.status())
     if (method === 'GET' && route === '/tree') return json(res, 200, await service.getTree())

@@ -1,13 +1,13 @@
 {
   "chapterId": "ch02",
-  "contentHash": "4b85eded4c126404",
+  "contentHash": "4fd108944405eca5",
   "blocks": [
     {
-      "id": "ch02.b001",
+      "id": "ch02.b145",
       "kind": "quote",
       "sectionId": null,
-      "text": "课时 4h ｜ 前置：第 1 章；期望、对数导数 ｜ 范围：RL 的 最小骨架 （目标、梯度的统一形式、采样、奖励的来源）。PPO / GRPO 的细节、KL 的工程形式留给后续章 讲义： S15 p.31–33、 R01 p.16–17、 R05 p.5、 R03 p.44。",
-      "hash": "79b5f0edcf0b8d20"
+      "text": "课时 4h ｜ 前置：第 1 章；期望、对数导数 ｜ 范围：RL 的 最小骨架 （目标、梯度的统一形式、采样、奖励的来源）。PPO / GRPO 的细节、KL 的工程形式留给后续章",
+      "hash": "2b47bdcc490ad092"
     },
     {
       "id": "ch02.b002",
@@ -32,7 +32,7 @@
       "hash": "87e680df8b42619d"
     },
     {
-      "id": "ch02.b005",
+      "id": "ch02.b146",
       "kind": "paragraph",
       "sectionId": "ch02.b002",
       "text": "已经有人做过类似的对照：把拒绝采样做得足够认真（例如 RAFT++），在部分推理任务上，训练前期的表现能追上 GRPO；较大的差别出现在训练后期，比如熵和探索上（Xiong et al., 2025）。",
@@ -58,42 +58,6 @@
       "sectionId": "ch02.b002",
       "text": "SFT、过滤式 SFT 和策略梯度，是不是同一类方法？它们的差别在哪？（§2） 把示范换成评价后，原来的问题消失了吗？它转移到了哪里？（§1、§3、§4） RL 的收益和边界，能说到多精确？（§6）",
       "hash": "4a2c41c3be9630c2"
-    },
-    {
-      "id": "ch02.b009",
-      "kind": "heading",
-      "sectionId": "ch02.b009",
-      "text": "前置检查",
-      "hash": "7dce3ede27c0fc12",
-      "level": 2
-    },
-    {
-      "id": "ch02.b010",
-      "kind": "details",
-      "sectionId": "ch02.b009",
-      "text": "答案 ∑ y π ∇ log π = ∑ y ∇ π = ∇ ∑ y π = ∇ 1 = 0 \\sum_y\\pi\\nabla\\log\\pi=\\sum_y\\nabla\\pi=\\nabla\\sum_y\\pi=\\nabla 1=0 。这是 §2 里“基线不改变期望梯度”的全部依据。",
-      "hash": "3a7a19eaecdfd830"
-    },
-    {
-      "id": "ch02.b011",
-      "kind": "details",
-      "sectionId": "ch02.b009",
-      "text": "答案 e y − π e_y-\\pi 。对 j ≠ y j\\ne y 为 − π j -\\pi_j 。这是第 1 章 Lemma 1(b) 的“采样版”，§2.3 要用。",
-      "hash": "78ad3cb08d38f80c"
-    },
-    {
-      "id": "ch02.b012",
-      "kind": "paragraph",
-      "sectionId": "ch02.b009",
-      "text": "Q3.（预测题，不给答案） 写下你认为“过滤式 SFT”和“RL”的差别，列三条。§2.5 后对照。",
-      "hash": "b13c8edea55bc648"
-    },
-    {
-      "id": "ch02.b013",
-      "kind": "hr",
-      "sectionId": "ch02.b009",
-      "text": "",
-      "hash": "e3b0c44298fc1c14"
     },
     {
       "id": "ch02.b014",
@@ -240,7 +204,7 @@
       "hash": "b39a74e014fe4ca5"
     },
     {
-      "id": "ch02.b034",
+      "id": "ch02.b147",
       "kind": "hr",
       "sectionId": "ch02.b014",
       "text": "",
@@ -284,11 +248,11 @@
       "hash": "1463c82dac37a2bf"
     },
     {
-      "id": "ch02.b040",
+      "id": "ch02.b148",
       "kind": "paragraph",
       "sectionId": "ch02.b035",
-      "text": "基线 ：对任何不依赖 y y 的 b ( x ) b(x) ，由前置 Q1， 𝔼 π [ b ∇ log π ] = 0 \\mathbb E_\\pi[b\\,\\nabla\\log\\pi]=0 ，所以把 R R 换成 R − b R-b ，期望不变。",
-      "hash": "84b46ff181cc757c"
+      "text": "基线 ：对任何不依赖 y y 的 b ( x ) b(x) ，因为 𝔼 π [ ∇ log π ] = 0 \\mathbb E_\\pi[\\nabla\\log\\pi]=0 ，所以 𝔼 π [ b ∇ log π ] = 0 \\mathbb E_\\pi[b\\,\\nabla\\log\\pi]=0 ，把 R R 换成 R − b R-b ，期望不变。",
+      "hash": "41d3d8fda139add3"
     },
     {
       "id": "ch02.b041",
@@ -377,18 +341,18 @@
       "hash": "f45f388f94a9c98b"
     },
     {
-      "id": "ch02.b053",
+      "id": "ch02.b149",
       "kind": "paragraph",
       "sectionId": "ch02.b035",
-      "text": "证明 ：它们彼此相差一个常数，而常数项的期望为零（Q1）。∎",
-      "hash": "db2c1cd02be7f600"
+      "text": "证明 ：它们彼此相差一个常数，而常数项的期望为零（因为 𝔼 π [ ∇ log π ] = 0 \\mathbb E_\\pi[\\nabla\\log\\pi]=0 ）。∎",
+      "hash": "2172090a9a842c69"
     },
     {
-      "id": "ch02.b054",
+      "id": "ch02.b150",
       "kind": "paragraph",
       "sectionId": "ch02.b035",
-      "text": "推论 ：在 on-policy 且基线精确的条件下，“负样本带来全新信息”在 总体期望 层面不成立。差别全在 有限样本的动力学 上。看表格式的单样本更新（Q2）：",
-      "hash": "ac4072f099369b90"
+      "text": "推论 ：在 on-policy 且基线精确的条件下，“负样本带来全新信息”在 总体期望 层面不成立。差别全在 有限样本的动力学 上。看表格式的单样本更新：",
+      "hash": "b51b40bf804d5e95"
     },
     {
       "id": "ch02.b055",
@@ -519,7 +483,7 @@
       "hash": "0d2fceca3885fe5f"
     },
     {
-      "id": "ch02.b073",
+      "id": "ch02.b151",
       "kind": "hr",
       "sectionId": "ch02.b035",
       "text": "",
@@ -686,7 +650,7 @@
       "hash": "0b5c77ccc2628f9a"
     },
     {
-      "id": "ch02.b096",
+      "id": "ch02.b152",
       "kind": "hr",
       "sectionId": "ch02.b074",
       "text": "",
@@ -803,7 +767,7 @@
       "hash": "3f02969c30f4f660"
     },
     {
-      "id": "ch02.b112",
+      "id": "ch02.b153",
       "kind": "hr",
       "sectionId": "ch02.b097",
       "text": "",
@@ -883,7 +847,7 @@
       "hash": "45bec56eb4c6072d"
     },
     {
-      "id": "ch02.b123",
+      "id": "ch02.b154",
       "kind": "hr",
       "sectionId": "ch02.b113",
       "text": "",
@@ -910,136 +874,6 @@
       "sectionId": "ch02.b124",
       "text": "RL 没有让这些问题消失，而是把它们重新分配到别处。 每一行的右列就是后面一章的入口：方差与信用分配（策略梯度章）、信赖域与 KL（PPO 章）、代理奖励（奖励章）、熵与崩溃（诊断章）。",
       "hash": "ef333228d5a38359"
-    },
-    {
-      "id": "ch02.b127",
-      "kind": "hr",
-      "sectionId": "ch02.b124",
-      "text": "",
-      "hash": "e3b0c44298fc1c14"
-    },
-    {
-      "id": "ch02.b128",
-      "kind": "heading",
-      "sectionId": "ch02.b128",
-      "text": "7. 自测",
-      "hash": "b1d434bf9675a5bf",
-      "level": 2
-    },
-    {
-      "id": "ch02.b129",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 SFT： q = p ̂ q=\\hat p ， w = 1 w=1 。过滤式： q = π k q=\\pi_k ， w = 1 [ R ≥ τ ] / Z w=\\mathbb 1[R\\ge\\tau]/Z 。REINFORCE： q = π θ q=\\pi_\\theta ， w = R w=R （可减基线）。",
-      "hash": "74592a0ec13bb079"
-    },
-    {
-      "id": "ch02.b130",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 成功： ( 1 , 0 , 0.8 ) (1,\\,0,\\,0.8) 。失败： ( 0 , − 1 , − 0.2 ) (0,\\,-1,\\,-0.2) 。三者期望梯度都等于 ∇ J \\nabla J （相差常数，期望为零）；但单样本的更新方向和方差不同。",
-      "hash": "d2f1a5b2f3cc15c2"
-    },
-    {
-      "id": "ch02.b131",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 π ref \\pi_{\\text{ref}} ； arg max R \\arg\\max R 上的 delta。支撑 ⊆ π ref \\pi_{\\text{ref}} 的支撑。",
-      "hash": "c9759a3819224bc5"
-    },
-    {
-      "id": "ch02.b132",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 0.984 0.984 ， ≈ 63 \\approx63 ； 0.88 0.88 ， ≈ 8 \\approx8 。",
-      "hash": "4d688c85158ff25d"
-    },
-    {
-      "id": "ch02.b133",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 这是 RFT： q = π 0 q=\\pi_0 （若不迭代， q q 固定）， w = 1 [ 最高分 ] w=\\mathbb 1[\\text{最高分}] ，最大化 log J \\log J 一类的量。若迭代多轮、每轮用新模型重采，就是 ReST / expert iteration。它是策略梯度族的相邻成员，属于 RL 这一族，但不是在线 RL。区别在刷新频率、有无负权重、权重粒度和是否有 KL。",
-      "hash": "5562312e5f182d47"
-    },
-    {
-      "id": "ch02.b134",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 当 p → 0 p\\to0 时梯度 p ( 1 − p ) → 0 p(1-p)\\to0 ，零方差组比例高，训练起不来。改进：① 先 SFT 抬高 p 0 p_0 ，或过滤掉全对 / 全错的题（动态采样，DAPO 一类）。② 给部分分（稠密化），风险是扩大可被利用的面（§4.4）。",
-      "hash": "6dd0bff11e1d9921"
-    },
-    {
-      "id": "ch02.b135",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 (a) 错。“一定”过强：受限于起步概率、采样支撑、方差、步数。(b)(c) 对。",
-      "hash": "672e6688a44107d6"
-    },
-    {
-      "id": "ch02.b136",
-      "kind": "details",
-      "sectionId": "ch02.b128",
-      "text": "答案 q q ：固定 vs 在线（或刷新间隔）； w w 符号：只正 vs 正负； w w 粒度： 0 / 1 0/1 vs 连续。固定奖励与总采样量，记录 pass@1、pass@ k k 、熵、起步时间。",
-      "hash": "97327a0bc2586c94"
-    },
-    {
-      "id": "ch02.b137",
-      "kind": "hr",
-      "sectionId": "ch02.b128",
-      "text": "",
-      "hash": "e3b0c44298fc1c14"
-    },
-    {
-      "id": "ch02.b138",
-      "kind": "heading",
-      "sectionId": "ch02.b138",
-      "text": "8. 常见误解",
-      "hash": "33ad6fc0bcfa031d",
-      "level": 2
-    },
-    {
-      "id": "ch02.b139",
-      "kind": "table",
-      "sectionId": "ch02.b138",
-      "text": "误解 精确化 “RL 是另一个物种” 同属 ( q , w ) (q,w) 族；差别在 q q 和 w w 的选择 “有了奖励就不需要在线采样” 是否在线是一个连续的量，且受起步概率支配 “负样本把模型推向好答案” 负样本的更新按现有概率重新分配，不指向“好” “RL 的分布更厚” 无正则的最优解是 delta；形状由 β \\beta 与 π ref \\pi_{\\text{ref}} 决定 “奖励的定义域是整个 𝒴 \\mathcal Y ，所以覆盖面” 值是外推出来的，问题转移到奖励泛化 “RL 探索整个回答空间” 受采样支撑和起步概率约束；KL 只是部分配方的额外约束 “模型知道答案但不说” 一部分是真的：采样成功率低但非零，RL 把它抬高（锐化）；是否产生新能力有争议（§3.5） “稠密奖励总是更好” 起步更容易，但可被利用的面更大",
-      "hash": "1b9968d36b771c58"
-    },
-    {
-      "id": "ch02.b140",
-      "kind": "heading",
-      "sectionId": "ch02.b140",
-      "text": "9. 可证伪判断（均为猜想）",
-      "hash": "d9b8980816e8c233",
-      "level": 2
-    },
-    {
-      "id": "ch02.b141",
-      "kind": "list",
-      "sectionId": "ch02.b140",
-      "text": "H4 ：二元奖励任务上，迭代过滤式 SFT 与 on-policy 策略梯度在早期 pass@1 的差距小；差距主要出现在训练后期的熵与大 k k 的 pass@ k k 上（来自 Xiong et al., 2025 的对照）。 H5 ：每题的学习启动时间 ∝ 1 / ( G p 0 ) \\propto 1/(G\\,p_0) （对 p 0 p_0 小的题）；SFT 过窄（大 SFT 后熵低）的 π 0 \\pi_0 使后续 RL 的探索更慢。 H6 ：过优化曲线中，真实奖励的峰值位置随奖励模型训练数据量增大而右移（峰值对应的优化强度变大）（与 Gao et al., 2022 的实验方向一致）。",
-      "hash": "bda5055eeaa30658"
-    },
-    {
-      "id": "ch02.b142",
-      "kind": "paragraph",
-      "sectionId": "ch02.b140",
-      "text": "反驳条件 ：如果 H4 中差距在早期就显著，H5 中启动时间与 1 / ( G p 0 ) 1/(Gp_0) 偏离量级，或 H6 中峰值位置与数据量无关，这些猜想就被推翻。",
-      "hash": "b7af68864fc1cc78"
-    },
-    {
-      "id": "ch02.b143",
-      "kind": "heading",
-      "sectionId": "ch02.b143",
-      "text": "10. 论文卡片",
-      "hash": "96be42b342364bd3",
-      "level": 2
-    },
-    {
-      "id": "ch02.b144",
-      "kind": "table",
-      "sectionId": "ch02.b143",
-      "text": "挂在哪 出处 读法 编号 §1.1 Christiano et al. 2017 看后空翻实验的标注量 arXiv:1706.03741 §1.2 Bradley–Terry 1952；Ziegler 2019；Stiennon 2020；Ouyang 2022 成对偏好如何变成奖励模型 Biometrika 39(3/4)；arXiv:1909.08593；arXiv:2009.01325；arXiv:2203.02155 §1.3 Peters & Schaal 2007；Levine 2018；Rafailov et al. 2023 闭式最优解的出处 ICML 2007；arXiv:1805.00909；arXiv:2305.18290 §2.1 Williams 1992；Sutton et al. 1999 REINFORCE 与策略梯度定理 Machine Learning 8:229–256；NeurIPS 1999 §2.4 Singh et al. 2023（ReST-EM）；Dong 2023（RAFT）；Zelikman 2022（STaR）；Anthony 2017 迭代过滤式 SFT 的变体 arXiv:2312.06585；arXiv:2304.06767；arXiv:2203.14465；arXiv:1705.08439 §0 / §2.5 Xiong et al. 2025 RAFT++ 对 GRPO arXiv:2504.11343 §2.3 Zhu et al. 2025；Tajwar et al. 2024 负样本、on-policy 数据的作用 arXiv:2506.01347；arXiv:2404.14367 §3.3 Shao 2024（GRPO）；DeepSeek-R1 2025；Liu 2025（Dr. GRPO，标准差归一的争议） R1-Zero 与组内基线 arXiv:2402.03300；arXiv:2501.12948；arXiv:2503.20783 §3.2 / §5.2 Yu et al. 2025（DAPO） 动态采样、去 KL arXiv:2503.14476 §4.1 Gao, Schulman & Hilton 2022 过优化曲线 arXiv:2210.10760 §4.2 Nakano 2021；Beirami 2024 best-of-N 的 KL arXiv:2112.09332；arXiv:2401.01879 §3.5 Yue et al. 2025；Liu et al. 2025（ProRL）；Kirk et al. 2023 锐化 vs 扩展 arXiv:2504.13837；arXiv:2505.24864；arXiv:2310.06452 §5.1 Lambert et al. 2024（Tülu 3） RLVR 一词 arXiv:2411.15124 §4.4 Cobbe et al. 2021；Lightman et al. 2023 结果与过程验证器 arXiv:2110.14168；arXiv:2305.20050",
-      "hash": "0a54fd7ea6a4f25d"
     }
   ],
   "refs": [
@@ -1069,18 +903,6 @@
     },
     {
       "id": "ref_ch02_003",
-      "sectionId": "ch02.b014",
-      "anchorBlockId": "ch02.b033",
-      "kind": "paper",
-      "materialId": "2503.14476",
-      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
-      "loc": "p.2 / §1 贡献",
-      "page": 2,
-      "highlight": "Clip-Higher, which promotes the diversity of the system and avoids entropy collapse",
-      "claim": "动态采样、去 KL 与 clip-higher"
-    },
-    {
-      "id": "ref_ch02_004",
       "sectionId": "ch02.b035",
       "anchorBlockId": "ch02.b041",
       "kind": "paper",
@@ -1092,7 +914,7 @@
       "claim": "REINFORCE 原始论文"
     },
     {
-      "id": "ref_ch02_005",
+      "id": "ref_ch02_004",
       "sectionId": "ch02.b035",
       "anchorBlockId": "ch02.b056",
       "kind": "paper",
@@ -1104,7 +926,7 @@
       "claim": "负样本与输出多样性"
     },
     {
-      "id": "ref_ch02_006",
+      "id": "ref_ch02_005",
       "sectionId": "ch02.b035",
       "anchorBlockId": "ch02.b062",
       "kind": "paper",
@@ -1116,31 +938,31 @@
       "claim": "过滤式 SFT 与 EM 的关系"
     },
     {
+      "id": "ref_ch02_006",
+      "sectionId": "ch02.b035",
+      "anchorBlockId": "ch02.b066",
+      "kind": "paper",
+      "materialId": "2504.11343",
+      "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
+      "loc": "p.8 / §5.1",
+      "page": 8,
+      "highlight": "due to the lack of continued exploration, RAFT++ quickly plateaus, while GRPO continues to improve and ultimately surpasses it",
+      "claim": "过滤式 SFT 对 GRPO 的对照"
+    },
+    {
       "id": "ref_ch02_007",
       "sectionId": "ch02.b035",
       "anchorBlockId": "ch02.b066",
       "kind": "paper",
       "materialId": "2504.11343",
       "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
-      "loc": "p.1 / 摘要",
-      "page": 1,
-      "highlight": "a simple rejection sampling baseline, RAFT, which trains only on positively rewarded samples, yields competitive performance than GRPO and PPO",
-      "claim": "过滤式 SFT 对 GRPO 的对照"
+      "loc": "p.8 / §5.1",
+      "page": 8,
+      "highlight": "RAFT++ exhibits faster early-stage learning compared to GRPO",
+      "claim": ""
     },
     {
       "id": "ref_ch02_008",
-      "sectionId": "ch02.b035",
-      "anchorBlockId": "ch02.b066",
-      "kind": "paper",
-      "materialId": "2203.14465",
-      "title": "STaR: Bootstrapping Reasoning With Reasoning",
-      "loc": "p.1 / 摘要",
-      "page": 1,
-      "highlight": "if the generated answers are wrong, try again to generate a rationale given the correct answer",
-      "claim": "自举推理"
-    },
-    {
-      "id": "ref_ch02_009",
       "sectionId": "ch02.b074",
       "anchorBlockId": "ch02.b088",
       "kind": "paper",
@@ -1152,7 +974,7 @@
       "claim": "不经 SFT 的 R1-Zero 与冷启动"
     },
     {
-      "id": "ref_ch02_010",
+      "id": "ref_ch02_009",
       "sectionId": "ch02.b074",
       "anchorBlockId": "ch02.b094",
       "kind": "paper",
@@ -1164,7 +986,7 @@
       "claim": "RLVR 后大 k 的 pass@k"
     },
     {
-      "id": "ref_ch02_011",
+      "id": "ref_ch02_010",
       "sectionId": "ch02.b074",
       "anchorBlockId": "ch02.b094",
       "kind": "paper",
@@ -1176,7 +998,7 @@
       "claim": "长程 RL 是否扩展能力边界"
     },
     {
-      "id": "ref_ch02_012",
+      "id": "ref_ch02_011",
       "sectionId": "ch02.b097",
       "anchorBlockId": "ch02.b102",
       "kind": "paper",
@@ -1188,7 +1010,7 @@
       "claim": "过优化曲线"
     },
     {
-      "id": "ref_ch02_013",
+      "id": "ref_ch02_012",
       "sectionId": "ch02.b097",
       "anchorBlockId": "ch02.b106",
       "kind": "paper",
@@ -1200,7 +1022,7 @@
       "claim": "best-of-N 的 KL 上界"
     },
     {
-      "id": "ref_ch02_014",
+      "id": "ref_ch02_013",
       "sectionId": "ch02.b097",
       "anchorBlockId": "ch02.b111",
       "kind": "paper",
@@ -1212,7 +1034,7 @@
       "claim": "用结果验证器评测推理"
     },
     {
-      "id": "ref_ch02_015",
+      "id": "ref_ch02_014",
       "sectionId": "ch02.b097",
       "anchorBlockId": "ch02.b111",
       "kind": "paper",
@@ -1224,7 +1046,7 @@
       "claim": "Let’s Verify Step by Step"
     },
     {
-      "id": "ref_ch02_016",
+      "id": "ref_ch02_015",
       "sectionId": "ch02.b113",
       "anchorBlockId": "ch02.b118",
       "kind": "paper",
@@ -1234,292 +1056,6 @@
       "page": 1,
       "highlight": "novel method we call Reinforcement Learning with Verifiable Rewards (RLVR)",
       "claim": "RLVR 一词与配方"
-    },
-    {
-      "id": "ref_ch02_017",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "1706.03741",
-      "title": "Deep reinforcement learning from human preferences",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_018",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "1909.08593",
-      "title": "Fine-Tuning Language Models from Human Preferences",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_019",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2009.01325",
-      "title": "Learning to summarize from human feedback",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_020",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2203.02155",
-      "title": "Training language models to follow instructions with human feedback",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_021",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "1805.00909",
-      "title": "Reinforcement Learning and Control as Probabilistic Inference: Tutorial and Review",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_022",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2305.18290",
-      "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_023",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2312.06585",
-      "title": "Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_024",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2304.06767",
-      "title": "RAFT: Reward rAnked FineTuning for Generative Foundation Model Alignment",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_025",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2203.14465",
-      "title": "STaR: Bootstrapping Reasoning With Reasoning",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_026",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "1705.08439",
-      "title": "Thinking Fast and Slow with Deep Learning and Tree Search",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_027",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2504.11343",
-      "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_028",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2506.01347",
-      "title": "The Surprising Effectiveness of Negative Reinforcement in LLM Reasoning",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_029",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2404.14367",
-      "title": "Preference Fine-Tuning of LLMs Should Leverage Suboptimal, On-Policy Data",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_030",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2402.03300",
-      "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_031",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2501.12948",
-      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_032",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2503.20783",
-      "title": "Understanding R1-Zero-Like Training: A Critical Perspective",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_033",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2503.14476",
-      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_034",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2210.10760",
-      "title": "Scaling Laws for Reward Model Overoptimization",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_035",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2112.09332",
-      "title": "WebGPT: Browser-assisted question-answering with human feedback",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_036",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2401.01879",
-      "title": "Theoretical guarantees on the best-of-n alignment policy",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_037",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2504.13837",
-      "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_038",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2505.24864",
-      "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_039",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2310.06452",
-      "title": "Understanding the Effects of RLHF on LLM Generalisation and Diversity",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_040",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2411.15124",
-      "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_041",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2110.14168",
-      "title": "Training Verifiers to Solve Math Word Problems",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
-    },
-    {
-      "id": "ref_ch02_042",
-      "sectionId": "ch02.b143",
-      "anchorBlockId": "ch02.b144",
-      "kind": "paper",
-      "materialId": "2305.20050",
-      "title": "Let's Verify Step by Step",
-      "loc": "",
-      "highlight": "",
-      "claim": ""
     }
   ]
 }

@@ -13,7 +13,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -120,6 +120,77 @@ function addMaterialLinks(html, materials, codes) {
     })
   }
   return annotateMaterialPages(out)
+}
+
+/* ------------------------------------------------------------------ */
+/* 图表：把章节里 `figures/<name>` 的图片内联成 data URI               */
+/* ------------------------------------------------------------------ */
+
+const FIGURE_MIME = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+}
+
+/**
+ * 章节 HTML 最终是插进阅读页 DOM 的，相对路径会按宿主页面解析。
+ * 图片改由 Host 的 `/learning/api/figure` 提供；这里只把 `figures/<name>`
+ * 改写成可缓存的绝对 API 地址，避免把几十张卡片图塞进同一份 HTML。
+ * 只允许 figures/ 下的单个文件名，不做目录穿越。
+ */
+async function rewriteFigures(html, figuresDir) {
+  const re = /<img\b([^>]*?)src="figures\/([^"]+)"([^>]*)>/gi
+  const names = new Set()
+  let match
+  while ((match = re.exec(html)) !== null) names.add(match[2])
+  if (!names.size) return html
+  for (const name of names) {
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) throw new Error(`图表文件名不合法：${name}`)
+    if (!FIGURE_MIME[path.extname(name).toLowerCase()]) throw new Error(`不支持的图表类型：${name}`)
+    await access(path.join(figuresDir, name))
+  }
+  re.lastIndex = 0
+  return html.replace(re, (whole, before, name, after) => {
+    const url = `/learning/api/figure?name=${encodeURIComponent(name)}`
+    return `<img${before}src="${url}"${after}>`
+  })
+}
+
+/**
+ * 给论文 / 讲义 / 代码候选补上卡片需要的元数据：
+ * 论文带完整题名、作者、年份；讲义带 material 库里的完整标题。
+ * 正文里的短标签保留，卡片不再要求作者把长题名抄进 Markdown。
+ */
+function annotateReferenceMeta(html, materials) {
+  return html.replace(/<a\b([^>]*)>/gi, (whole, attrs) => {
+    let materialId = ''
+    const local = /\bdata-local-material="([^"]+)"/.exec(attrs)
+    const dataMaterial = /\bdata-material="([^"]+)"/.exec(attrs)
+    const hrefMaterial = /\bhref="material:([^"#]+)/.exec(attrs)
+    materialId = local?.[1] || dataMaterial?.[1] || hrefMaterial?.[1] || ''
+    if (!materialId) return whole
+    const meta = materials[materialId]
+    if (!meta) return whole
+    let extra = ''
+    if (meta.title && !/\bdata-ref-title\s*=/.test(attrs)) {
+      extra += ` data-ref-title="${escapeAttribute(meta.title)}"`
+    }
+    if (meta.kind === 'paper') {
+      if (Array.isArray(meta.authors) && meta.authors.length && !/\bdata-ref-authors\s*=/.test(attrs)) {
+        const authors = meta.authors.length > 3
+          ? `${meta.authors.slice(0, 3).join('; ')} et al.`
+          : meta.authors.join('; ')
+        extra += ` data-ref-authors="${escapeAttribute(authors)}"`
+      }
+      if (Number.isFinite(meta.year) && !/\bdata-ref-year\s*=/.test(attrs)) {
+        extra += ` data-ref-year="${meta.year}"`
+      }
+    }
+    return `<a${attrs}${extra}>`
+  })
 }
 
 /* ------------------------------------------------------------------ */
@@ -363,6 +434,44 @@ function buildBlockIndex(html, chapterId, materials) {
   }
 }
 
+/**
+ * 保留旧块的 data-block-id：按 (kind, text hash) 对回上一版 blocks.json。
+ * 删节、改写后剩下的块不会整体顺延，边注 / 知识树里引用的旧 block_id 仍然指向同一内容；
+ * 新块从旧最大编号之后接着编号，不与保留的旧 id 冲突。
+ */
+function preserveBlockIds(html, chapterId, previousBlocks) {
+  if (!Array.isArray(previousBlocks) || !previousBlocks.length) return html
+  const currentBlocks = extractBlocks(html, chapterId)
+  const queues = new Map()
+  for (const block of previousBlocks) {
+    if (!block) continue
+    const key = `${block.kind}:${block.hash}`
+    if (!queues.has(key)) queues.set(key, [])
+    queues.get(key).push(block.id)
+  }
+  let maxNumber = 0
+  for (const block of previousBlocks) {
+    const match = /\.b(\d+)$/.exec(block.id || '')
+    if (match) maxNumber = Math.max(maxNumber, Number(match[1]))
+  }
+  const mapping = new Map()
+  for (const block of currentBlocks) {
+    const key = `${block.kind}:${block.hash}`
+    const queue = queues.get(key)
+    const preserved = queue && queue.length ? queue.shift() : ''
+    if (preserved) {
+      mapping.set(block.id, preserved)
+    } else {
+      maxNumber += 1
+      mapping.set(block.id, `${chapterId}.b${String(maxNumber).padStart(3, '0')}`)
+    }
+  }
+  return html.replace(/data-block-id="([^"]+)"/g, (whole, id) => {
+    const next = mapping.get(id)
+    return next ? `data-block-id="${next}"` : whole
+  })
+}
+
 async function main() {
   const files = (await readdir(sourceDir))
     .filter((name) => /^\d{2}-.*\.md$/.test(name))
@@ -382,6 +491,12 @@ async function main() {
     const markdown = await readFile(path.join(sourceDir, file), 'utf8')
     const title = titleOf(markdown)
     await writeFile(path.join(outDir, `${id}.md`), markdown, 'utf8')
+    const blocksPath = path.join(outDir, `${id}.blocks.json`)
+    let previousBlocks = []
+    try {
+      const previous = JSON.parse(await readFile(blocksPath, 'utf8'))
+      previousBlocks = Array.isArray(previous.blocks) ? previous.blocks : []
+    } catch { /* 首次构建没有上一版 */ }
     let html = execFileSync('pandoc', [
       path.join(outDir, `${id}.md`),
       '-f', 'markdown',
@@ -392,6 +507,8 @@ async function main() {
     ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
     html = addBlockIds(html, id)
     html = addMaterialLinks(html, materials, codes)
+    html = annotateReferenceMeta(html, materials)
+    html = await rewriteFigures(html, path.join(outDir, '../figures'))
     if (id === 'ch01') {
       try {
         const plane = await readFile(path.join(outDir, '../figures/ch01-plane.svg'), 'utf8')
@@ -403,9 +520,10 @@ async function main() {
         })
       } catch { /* 没有图就保持原样 */ }
     }
+    html = preserveBlockIds(html, id, previousBlocks)
     await writeFile(path.join(outDir, `${id}.html`), html, 'utf8')
     const blocks = buildBlockIndex(html, id, materials)
-    await writeFile(path.join(outDir, `${id}.blocks.json`), JSON.stringify(blocks, null, 2) + '\n', 'utf8')
+    await writeFile(blocksPath, JSON.stringify(blocks, null, 2) + '\n', 'utf8')
     index.push({ id, title, file: `${id}.md`, html: `${id}.html`, hours: hoursOf(markdown) })
     console.log(`[content] ${id} ${title} (${html.length} bytes, ${blocks.blocks.length} blocks, ${blocks.refs.length} refs)`)
   }
