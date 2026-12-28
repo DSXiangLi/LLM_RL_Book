@@ -373,6 +373,12 @@ window.__ModuleLoader__.load({
       return String(title || '').replace(/^第\s*\d+\s*章\s*[·:：-]?\s*/, '') || String(title || '')
     }
 
+    function chapterRouteLabel(title) {
+      const full = chapterShortTitle(title)
+      const head = full.split(/[：:，,；;·]/)[0].trim()
+      return head.length >= 2 ? head : full
+    }
+
     function referenceKindLabel(item) {
       const kind = String(item?.kind || '').toLowerCase()
       if (kind === 'paper') return '论文'
@@ -2575,7 +2581,7 @@ window.__ModuleLoader__.load({
             <input id="${lab.uid}-sigma" data-i2="sigma" type="range" min="0.3" max="5" step="0.1" value="2">
           </div>
           <div class="rlw-lab-control">
-            <label for="${lab.uid}-alpha">先验强度 α <b data-i2="alphaText">0.50</b></label>
+            <label for="${lab.uid}-alpha">先验回拉 α（玩具正则） <b data-i2="alphaText">0.50</b></label>
             <input id="${lab.uid}-alpha" data-i2="alpha" type="range" min="0" max="2" step="0.05" value="0.5">
           </div>
           <div class="rlw-lab-btnrow">
@@ -2589,7 +2595,7 @@ window.__ModuleLoader__.load({
         </div>
         <div class="rlw-lab-hint" data-i2="hint"></div>
         <div class="rlw-lab-prednote" data-i2="predNote"></div>
-        <div class="rlw-lab-note">模型：π = softmax(z)，核梯度流；单步 logit 变化上限 0.5。步数不对应真实训练步数。先验 p₀ 取平面上略偏左的宽分布（示意）。</div>
+        <div class="rlw-lab-note">模型：π = softmax(z)，核梯度流；单步 logit 变化上限 0.5。步数不对应真实训练步数。先验 p₀ 取平面上略偏左的宽分布（示意）；α 是回拉先验的玩具正则，不是真实 SFT 超参。</div>
       `
       const model = labFieldModel(40)
       model.sigma = 2
@@ -2625,7 +2631,7 @@ window.__ModuleLoader__.load({
         if (model.steps === 0) text = '初始分布 = 先验 p₀。先预测：示范点都在左块，训练后右块（需求 C）的可达质量会怎样？'
         else if (sigma < 0.6 && current.pG > 0.9) text = `σ 很小：质量被钉在示范点附近，π(G) = ${labPct(current.pG)} 很高，但有效回答数 exp(H) 只有 ${current.eff.toFixed(1)}——全对，只会少数几种。`
         else if (current.pRight < start.pRight * 0.5) text = `右块 C 的可达质量从 ${labPct(start.pRight)} 降到 ${labPct(current.pRight)}。示范全在左块时，损失里没有任何一项为右块说话。`
-        else if (alpha >= 1) text = `先验强度 α = ${alpha.toFixed(2)} 把分布拉回宽而偏左的 p₀：覆盖变广，但质量更难集中。`
+        else if (alpha >= 1) text = `先验回拉 α = ${alpha.toFixed(2)} 把分布拉回宽而偏左的 p₀：覆盖变广，但质量更难集中。`
         else if (sigma >= 3.5) text = 'σ 很大：核把梯度抹得更宽，覆盖变广；看 π(G) 和 exp(H) 是否一起变化。'
         else text = '继续训练，或调整 σ / α，对照三个读数：示范点、π(G)、右块 C。'
         if (showPrior) text = '当前画面显示先验 p₀（读数仍按策略 π 计算）。' + text
@@ -2784,8 +2790,8 @@ window.__ModuleLoader__.load({
             <input id="${lab.uid}-T" data-i3="T" type="range" min="20" max="200" step="10" value="100">
           </div>
           <div class="rlw-lab-control">
-            <label for="${lab.uid}-e">单步错误率 ε <b data-i3="eText">0.010</b></label>
-            <input id="${lab.uid}-e" data-i3="e" type="range" min="0.002" max="0.05" step="0.002" value="0.01">
+            <label for="${lab.uid}-e">单步错误率 ε <b data-i3="eText">0.002</b></label>
+            <input id="${lab.uid}-e" data-i3="e" type="range" min="0.002" max="0.05" step="0.002" value="0.002">
           </div>
           <div class="rlw-lab-control">
             <label for="${lab.uid}-r">自恢复率 r <b data-i3="rText">0.00</b></label>
@@ -2884,7 +2890,7 @@ window.__ModuleLoader__.load({
       }
       const compute = () => {
         const T = Number(q('T').value) || 100
-        const e = Number(q('e').value) || 0.01
+        const e = Number(q('e').value) || 0.002
         const r = Number(q('r').value) || 0
         q('tText').textContent = String(T)
         q('eText').textContent = e.toFixed(3)
@@ -3193,6 +3199,1214 @@ window.__ModuleLoader__.load({
       const visibleEdges = edgeList.filter((edge) => positions.has(edge.from) && positions.has(edge.to))
       return { focusId: focus.id, nodes: visibleNodes, edges: visibleEdges, positions }
     }
+
+    const RUNWAY_COLORS = [
+      { key: 'blue', primary: '#3562d8', primaryDeep: '#2c50bb', electric: '#5f85ff', sky: '#a9c2ff', tint: '#dbe7ff', marker: '#c9dcff', rgb: '95,133,255' },
+      { key: 'red', primary: '#c0392b', primaryDeep: '#9f2b21', electric: '#ff6f5e', sky: '#ffb4a8', tint: '#ffe0db', marker: '#ffc9c0', rgb: '255,111,94' },
+      { key: 'green', primary: '#1f7a4c', primaryDeep: '#155f3a', electric: '#63e29b', sky: '#b4f4cd', tint: '#dbf6e6', marker: '#c6f1d7', rgb: '99,226,155' },
+      { key: 'magenta', primary: '#b02a6b', primaryDeep: '#8c2056', electric: '#ff73c6', sky: '#ffbce2', tint: '#ffe0ef', marker: '#ffc9e4', rgb: '255,115,198' },
+      { key: 'amber', primary: '#a65a00', primaryDeep: '#844700', electric: '#ffb52e', sky: '#ffd79e', tint: '#ffe9cb', marker: '#ffd9a6', rgb: '255,181,46' },
+      { key: 'violet', primary: '#5a3fc0', primaryDeep: '#4830a0', electric: '#b79cff', sky: '#d9ccff', tint: '#e8e0ff', marker: '#d8ccff', rgb: '183,156,255' },
+    ]
+    const RUNWAY_FOCAL = 1000
+    const RUNWAY_DOCK = 1200
+    const RUNWAY_GATE_BACK = 520
+    const RUNWAY_ENTRY = 3600
+    const RUNWAY_EXIT = 9000
+    const RUNWAY_INTRO = 2800
+    const RUNWAY_SPEED = 5200
+    const RUNWAY_BOOST = 9400
+    const RUNWAY_NEAR = 120
+    const RUNWAY_FAR = 12000
+    const RUNWAY_CANVAS_SCALE = 0.72
+    const RUNWAY_CARD_NEAR = 520
+    const RUNWAY_CARD_FAR = 10000
+    const RUNWAY_MIN_WIDTH = 400
+    const RUNWAY_TIGHT_WIDTH = 1180
+    const RUNWAY_NARROW_WIDTH = 760
+    const RUNWAY_ULTRA_WIDTH = 560
+
+    function runwayColorOf(chapter, index) {
+      const wanted = String((chapter && chapter.palette) || '').toLowerCase()
+      for (let i = 0; i < RUNWAY_COLORS.length; i += 1) {
+        if (RUNWAY_COLORS[i].key === wanted) return RUNWAY_COLORS[i]
+      }
+      return RUNWAY_COLORS[index % RUNWAY_COLORS.length]
+    }
+
+    function runwaySectionParts(text) {
+      const raw = String(text || '').trim()
+      const match = /^(\d+(?:\.\d+)*)\s*[.、:：]?\s+(.*)$/.exec(raw)
+      if (match && match[2]) return { num: match[1], title: match[2] }
+      return { num: '', title: raw }
+    }
+
+    function runwayPad2(value) {
+      return String(value).padStart(2, '0')
+    }
+
+    function useRunwayMedia(query) {
+      const [matches, setMatches] = React.useState(() => {
+        try { return window.matchMedia(query).matches } catch { return false }
+      })
+      React.useEffect(() => {
+        let media
+        try { media = window.matchMedia(query) } catch { return undefined }
+        const onChange = () => setMatches(media.matches)
+        onChange()
+        if (media.addEventListener) media.addEventListener('change', onChange)
+        else if (media.addListener) media.addListener(onChange)
+        return () => {
+          if (media.removeEventListener) media.removeEventListener('change', onChange)
+          else if (media.removeListener) media.removeListener(onChange)
+        }
+      }, [query])
+      return matches
+    }
+
+    function paintRunwayBackdrop(ctx, width, height, dpr, data, position) {
+      if (!ctx || !width || !height) return
+      const items = (data && data.items) || []
+      const zones = (data && data.zones) || []
+      const stops = (data && data.stops) || []
+      const f = RUNWAY_FOCAL
+      const cx = width / 2
+      const cy = height * 0.48
+      const WX = 800
+      const FY = 420
+      const CY = -470
+      const near = Math.max(RUNWAY_NEAR, (FY * f) / Math.max(1, height - cy + 40))
+      const far = RUNWAY_FAR
+      const mono = '"DejaVu Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace'
+      const rgba = (rgb, alpha) => `rgba(${rgb},${alpha})`
+      const pt = (x, y, d) => [cx + (x * f) / d, cy + (y * f) / d]
+      const polygon = (points, fillStyle) => {
+        ctx.beginPath()
+        ctx.moveTo(points[0][0], points[0][1])
+        for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i][0], points[i][1])
+        ctx.closePath()
+        ctx.fillStyle = fillStyle
+        ctx.fill()
+      }
+      const clamp01 = (value) => Math.max(0, Math.min(1, value))
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.globalAlpha = 1
+      ctx.fillStyle = '#0f1115'
+      ctx.fillRect(0, 0, width, height)
+
+      polygon([pt(-WX, FY, near), pt(WX, FY, near), pt(WX, FY, far), pt(-WX, FY, far)], '#141a24')
+
+      ctx.strokeStyle = 'rgba(169,194,255,.38)'
+      ctx.lineWidth = 1
+      for (const x of [-WX, WX]) {
+        const pNearTop = pt(x, CY, near)
+        const pNearBottom = pt(x, FY, near)
+        ctx.beginPath()
+        ctx.moveTo(pNearTop[0], pNearTop[1])
+        ctx.lineTo(pNearBottom[0], pNearBottom[1])
+        ctx.lineTo(pt(x, FY, far)[0], pt(x, FY, far)[1])
+        ctx.stroke()
+      }
+
+      const draws = zones.map((zone, index) => {
+        const a = Math.max(zone.start - position, near)
+        const b = Math.min(zone.end - position, far)
+        return { zone, item: items[index], a, b }
+      }).filter((entry) => entry.item && entry.b > entry.a).sort((left, right) => right.b - left.b)
+
+      for (const entry of draws) {
+        const { a, b, item } = entry
+        const rgb = item.palette.rgb
+        polygon([pt(-WX, FY, a), pt(WX, FY, a), pt(WX, FY, b), pt(-WX, FY, b)], rgba(rgb, 0.2))
+        for (const x of [-WX, WX]) {
+          const baseFrom = pt(x, FY, a)
+          const baseTo = pt(x, FY, b)
+          ctx.beginPath()
+          ctx.strokeStyle = rgba(rgb, 0.5)
+          ctx.lineWidth = 2
+          ctx.moveTo(baseFrom[0], baseFrom[1])
+          ctx.lineTo(baseTo[0], baseTo[1])
+          ctx.stroke()
+          const midFrom = pt(x, 0, a)
+          const midTo = pt(x, 0, b)
+          ctx.beginPath()
+          ctx.strokeStyle = rgba(rgb, 0.2)
+          ctx.lineWidth = 1
+          ctx.moveTo(midFrom[0], midFrom[1])
+          ctx.lineTo(midTo[0], midTo[1])
+          ctx.stroke()
+        }
+
+        const laneNear = pt(0, FY, a)
+        const laneFar = pt(0, FY, b)
+        const laneNearW = Math.max(1, 11 * f / a)
+        const laneFarW = Math.max(0.6, 11 * f / b)
+        polygon([
+          [laneNear[0] - laneNearW / 2, laneNear[1]],
+          [laneNear[0] + laneNearW / 2, laneNear[1]],
+          [laneFar[0] + laneFarW / 2, laneFar[1]],
+          [laneFar[0] - laneFarW / 2, laneFar[1]],
+        ], rgba(rgb, 0.36))
+        ctx.beginPath()
+        ctx.moveTo(laneNear[0], laneNear[1])
+        ctx.lineTo(laneFar[0], laneFar[1])
+        ctx.strokeStyle = 'rgba(255,255,255,.8)'
+        ctx.lineWidth = Math.max(0.5, 1.5 * f / Math.max(a, 600))
+        ctx.stroke()
+      }
+
+      ctx.save()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(169,194,255,.12)'
+      ctx.beginPath()
+      for (let z = Math.ceil((position + near) / 520) * 520; z < position + far; z += 520) {
+        const d = z - position
+        const left = pt(-WX, FY, d)
+        const right = pt(WX, FY, d)
+        ctx.moveTo(left[0], left[1])
+        ctx.lineTo(right[0], right[1])
+      }
+      ctx.stroke()
+
+      ctx.beginPath()
+      for (let z = Math.ceil((position + near) / 660) * 660; z < position + far; z += 660) {
+        const d = z - position
+        const left = pt(-WX, CY, d)
+        const right = pt(WX, CY, d)
+        ctx.moveTo(left[0], left[1])
+        ctx.lineTo(right[0], right[1])
+      }
+      ctx.stroke()
+
+      ctx.beginPath()
+      for (let z = Math.ceil((position + near) / 520) * 520; z < position + far; z += 520) {
+        const d = z - position
+        for (const x of [-WX, WX]) {
+          const top = pt(x, CY, d)
+          const bottom = pt(x, FY, d)
+          ctx.moveTo(top[0], top[1])
+          ctx.lineTo(bottom[0], bottom[1])
+        }
+      }
+      ctx.strokeStyle = 'rgba(169,194,255,.1)'
+      ctx.stroke()
+
+      ctx.beginPath()
+      for (const y of [CY * 0.55, 0, FY * 0.55]) {
+        for (const x of [-WX, WX]) {
+          const from = pt(x, y, near)
+          const to = pt(x, y, far)
+          ctx.moveTo(from[0], from[1])
+          ctx.lineTo(to[0], to[1])
+        }
+      }
+      ctx.stroke()
+
+      ctx.beginPath()
+      for (const x of [-WX * 0.66, -WX * 0.33, 0, WX * 0.33, WX * 0.66]) {
+        const from = pt(x, FY, near)
+        const to = pt(x, FY, far)
+        ctx.moveTo(from[0], from[1])
+        ctx.lineTo(to[0], to[1])
+      }
+      ctx.stroke()
+      ctx.restore()
+
+      ctx.save()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(169,194,255,.36)'
+      for (const x of [-WX, WX]) {
+        for (const y of [CY, FY]) {
+          const from = pt(x, y, near)
+          const to = pt(x, y, far)
+          ctx.beginPath()
+          ctx.moveTo(from[0], from[1])
+          ctx.lineTo(to[0], to[1])
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+
+      const stations = items.map((item, index) => ({
+        item,
+        index,
+        dCard: stops[index] + RUNWAY_DOCK - position,
+        dGate: stops[index] + RUNWAY_DOCK + RUNWAY_GATE_BACK - position,
+      })).sort((left, right) => right.dGate - left.dGate)
+      for (const station of stations) {
+        const { item, index, dCard, dGate } = station
+        const rgb = item.palette.rgb
+        const fade = clamp01((far - dGate) / 2800) * clamp01((dGate - near - 240) / 720)
+        if (dGate > near + 260 && dGate < far - 300 && fade > 0.01) {
+          const scale = f / dGate
+          const gateHalf = 700
+          const topY = -430
+          const bottomY = 390
+          const leftTop = pt(-gateHalf, topY, dGate)
+          const rightTop = pt(gateHalf, topY, dGate)
+          const leftBottom = pt(-gateHalf, bottomY, dGate)
+          const rightBottom = pt(gateHalf, bottomY, dGate)
+
+          ctx.save()
+          ctx.globalAlpha = fade
+          ctx.strokeStyle = rgba(rgb, 0.3)
+          ctx.lineWidth = 4
+          ctx.strokeRect(leftTop[0], leftTop[1], rightBottom[0] - leftTop[0], leftBottom[1] - leftTop[1])
+          ctx.strokeStyle = rgba(rgb, 0.85)
+          ctx.lineWidth = 1.2
+          ctx.strokeRect(leftTop[0], leftTop[1], rightBottom[0] - leftTop[0], leftBottom[1] - leftTop[1])
+
+          for (const x of [-WX, WX]) {
+            const top = pt(x, CY, dGate)
+            const bottom = pt(x, FY, dGate)
+            ctx.beginPath()
+            ctx.strokeStyle = rgba(rgb, 0.36)
+            ctx.lineWidth = 3
+            ctx.moveTo(top[0], top[1])
+            ctx.lineTo(bottom[0], bottom[1])
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.strokeStyle = rgba(rgb, 0.78)
+            ctx.lineWidth = 1
+            ctx.moveTo(top[0], top[1])
+            ctx.lineTo(bottom[0], bottom[1])
+            ctx.stroke()
+          }
+
+          const barLeft = pt(-260, topY, dGate)
+          const barRight = pt(260, topY, dGate)
+          ctx.beginPath()
+          ctx.strokeStyle = rgba(rgb, 0.24)
+          ctx.lineWidth = 8
+          ctx.moveTo(barLeft[0], barLeft[1])
+          ctx.lineTo(barRight[0], barRight[1])
+          ctx.stroke()
+          ctx.beginPath()
+          ctx.strokeStyle = 'rgba(255,255,255,.9)'
+          ctx.lineWidth = 1.6
+          ctx.moveTo(barLeft[0], barLeft[1])
+          ctx.lineTo(barRight[0], barRight[1])
+          ctx.stroke()
+
+          const floorBarLeft = pt(-gateHalf, FY - 6, dGate)
+          const floorBarRight = pt(gateHalf, FY - 6, dGate)
+          ctx.beginPath()
+          ctx.strokeStyle = rgba(rgb, 0.3)
+          ctx.lineWidth = 2
+          ctx.moveTo(floorBarLeft[0], floorBarLeft[1])
+          ctx.lineTo(floorBarRight[0], floorBarRight[1])
+          ctx.stroke()
+
+          const labelSize = Math.max(10, Math.round(28 * scale))
+          ctx.font = `600 ${labelSize}px ${mono}`
+          ctx.textAlign = 'left'
+          ctx.textBaseline = 'alphabetic'
+          ctx.fillStyle = rgba(rgb, 0.88)
+          ctx.fillText(`CH ${runwayPad2(index + 1)}`, leftBottom[0] + 10, leftBottom[1] - 10)
+          ctx.textAlign = 'right'
+          ctx.fillStyle = rgba('169,194,255', 0.8)
+          ctx.fillText(item.read ? 'READ' : 'OPEN', rightBottom[0] - 10, rightBottom[1] - 10)
+          ctx.restore()
+        }
+        if (dCard > near + 420 && dCard + 180 < far) {
+          const padNear = dCard - 180
+          const padFar = dCard + 180
+          const padPoints = [pt(-380, FY, padNear), pt(380, FY, padNear), pt(380, FY, padFar), pt(-380, FY, padFar)]
+          polygon(padPoints, rgba(rgb, 0.26))
+          ctx.beginPath()
+          ctx.moveTo(padPoints[0][0], padPoints[0][1])
+          for (let pointIndex = 1; pointIndex < padPoints.length; pointIndex += 1) ctx.lineTo(padPoints[pointIndex][0], padPoints[pointIndex][1])
+          ctx.closePath()
+          ctx.strokeStyle = rgba(rgb, 0.9)
+          ctx.lineWidth = 1.2
+          ctx.stroke()
+        }
+      }
+    }
+
+
+    function chapterRouteLabel(title) {
+      const full = chapterShortTitle(title)
+      const head = full.split(/[：:，,；;·]/)[0].trim()
+      return head.length >= 2 ? head : full
+    }
+
+
+    function RoutePlan(props) {
+      const items = props.items || []
+      const activeIndex = Number(props.activeIndex)
+      const nextIndex = Number(props.nextIndex)
+      const readCount = Number(props.readCount) || 0
+      const chapterCount = Number.isFinite(Number(props.chapterCount))
+        ? Number(props.chapterCount)
+        : items.filter((item) => item.kind !== 'terminal').length
+      const countLabel = props.countLabel || 'STATIONS'
+      const nextItem = nextIndex >= 0 && nextIndex < items.length ? items[nextIndex] : null
+      const nextNo = nextItem && Number.isFinite(Number(nextItem.index)) ? Number(nextItem.index) + 1 : (nextIndex >= 0 ? nextIndex + 1 : 0)
+      const fallbackIndex = activeIndex >= 0 && activeIndex < items.length
+        ? activeIndex
+        : (nextIndex >= 0 && nextIndex < items.length ? nextIndex : 0)
+      const [focusIndex, setFocusIndex] = React.useState(fallbackIndex)
+      const routeRef = React.useRef(null)
+      React.useEffect(() => {
+        if (!props.open) return
+        setFocusIndex(fallbackIndex)
+      }, [props.open, fallbackIndex])
+      React.useEffect(() => {
+        if (!props.open) return undefined
+        let frame = 0
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          frame = window.requestAnimationFrame(() => {
+            const route = routeRef.current
+            if (!route) return
+            const target = route.querySelector('.rlw-rw-plan-stop.is-current') || route.querySelector('.rlw-rw-plan-stop.is-focus')
+            if (!target) return
+            const box = route.getBoundingClientRect()
+            const rect = target.getBoundingClientRect()
+            if (rect.top < box.top) route.scrollTop += rect.top - box.top - 6
+            else if (rect.bottom > box.bottom) route.scrollTop += rect.bottom - box.bottom + 6
+            if (rect.left < box.left) route.scrollLeft += rect.left - box.left - 6
+            else if (rect.right > box.right) route.scrollLeft += rect.right - box.right + 6
+          })
+        }
+        return () => {
+          if (frame && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frame)
+        }
+      }, [props.open, fallbackIndex, items.length])
+      React.useEffect(() => {
+        if (!props.open) return undefined
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return
+          event.preventDefault()
+          if (props.onClose) props.onClose()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [props.open, props.onClose])
+      if (!props.open) return null
+      const safeFocus = focusIndex >= 0 && focusIndex < items.length ? focusIndex : fallbackIndex
+      const focusItem = items[safeFocus] || items[0] || null
+      const focusIsTerminal = Boolean(focusItem && focusItem.kind === 'terminal')
+      const focusCurrent = safeFocus === activeIndex
+      const focusNext = safeFocus === nextIndex
+      const focusNo = focusItem && Number.isFinite(Number(focusItem.index)) ? Number(focusItem.index) + 1 : safeFocus + 1
+      const focusMeta = focusItem
+        ? focusIsTerminal
+          ? (focusItem.meta || '')
+          : [focusItem.hours ? `${focusItem.hours}h` : null, `${focusItem.sectionCount} 节`, `${focusItem.notes} 条边注`].filter(Boolean).join(' · ')
+        : '—'
+      const focusKicker = focusItem
+        ? [
+            focusIsTerminal ? (focusItem.kicker || 'TERMINAL') : `CH ${runwayPad2(focusNo)}`,
+            focusIsTerminal ? null : (focusItem.read ? '已读' : '未读'),
+            focusCurrent ? '当前' : (focusNext ? '下一站' : null),
+          ].filter(Boolean).join(' · ')
+        : '—'
+      const showCoins = props.coinsLit != null && props.totalCoins != null
+      const hint = props.hint || (props.direct
+        ? '点站台 → 直接进入该章并收起'
+        : '点站台 → 飞过去并收起；停稳后再点章卡或按 ↵ 进入')
+      const onRouteKeyDown = (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
+        const stops = Array.from(event.currentTarget.querySelectorAll('.rlw-rw-plan-stop'))
+        if (!stops.length) return
+        const current = stops.indexOf(document.activeElement)
+        if (current < 0) return
+        event.preventDefault()
+        let target = current
+        if (event.key === 'Home') target = 0
+        else if (event.key === 'End') target = stops.length - 1
+        else {
+          const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+          target = Math.max(0, Math.min(stops.length - 1, current + (forward ? 1 : -1)))
+        }
+        const nextStop = stops[target]
+        if (nextStop && typeof nextStop.focus === 'function') nextStop.focus()
+      }
+      const dense = items.length > 7
+      const stacked = items.length > 5 && Number(props.panelWidth) > 0 && Number(props.panelWidth) < RUNWAY_NARROW_WIDTH
+      return h('section', {
+        className: `rlw-rw-plan${dense ? ' is-dense' : ''}${stacked ? ' is-stacked' : ''}`,
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-labelledby': 'rlw-rw-plan-title',
+      },
+        h('header', { className: 'rlw-rw-plan-head' },
+          h('div', { className: 'rlw-rw-plan-titleblock' },
+            h('span', { className: 'rlw-rw-plan-kicker' }, 'FLIGHT PLAN'),
+            h('h2', { id: 'rlw-rw-plan-title' }, '全程航迹'),
+          ),
+          h('div', { className: 'rlw-rw-plan-summary' },
+            h('span', null, h('b', null, countLabel), runwayPad2(chapterCount)),
+            h('span', null, h('b', null, 'READ'), `${runwayPad2(readCount)} / ${runwayPad2(chapterCount)}`),
+            nextItem
+              ? h('span', { className: 'rlw-rw-plan-summary-next' }, h('b', null, 'NEXT'), runwayPad2(nextNo))
+              : null,
+            showCoins
+              ? h('span', { title: '读完一章、留下一道页边注、整理出一节知识树，各落一枚。' },
+                  h('b', null, 'COINS'),
+                  `${runwayPad2(Number(props.coinsLit) || 0)} / ${runwayPad2(Number(props.totalCoins) || 0)}`,
+                )
+              : null,
+          ),
+          h('button', {
+            type: 'button',
+            className: 'rlw-rw-plan-close',
+            onClick: props.onClose,
+            'aria-label': '收起全程航迹',
+            autoFocus: true,
+          }, h(Icon, { name: 'close', size: 16 })),
+        ),
+        h('div', {
+          className: 'rlw-rw-plan-stage',
+          onClick: (event) => {
+            if (event.target === event.currentTarget && props.onClose) props.onClose()
+          },
+        },
+          items.length
+            ? h('div', {
+                className: 'rlw-rw-plan-route',
+                ref: routeRef,
+                role: 'group',
+                'aria-label': '章节航迹；左右键切换站台',
+                onKeyDown: onRouteKeyDown,
+              },
+                items.map((item, index) => {
+                  const terminal = item.kind === 'terminal'
+                  const number = Number.isFinite(Number(item.index)) ? Number(item.index) + 1 : index + 1
+                  const active = index === activeIndex
+                  const isNext = index === nextIndex
+                  const isFocus = index === safeFocus
+                  const baseTag = terminal ? (item.tag || '') : ''
+                  const tag = active ? '当前' : (isNext ? '下一站' : baseTag)
+                  const tagClass = active ? ' is-current' : (isNext ? ' is-next' : '')
+                  const action = item.ariaAction || (props.direct ? '进入该章' : '飞过去并收起航迹')
+                  const key = item.chapter && item.chapter.id ? item.chapter.id : (item.id || index)
+                  return h('button', {
+                    key: `plan-${key}`,
+                    type: 'button',
+                    className: `rlw-rw-plan-stop${terminal ? ' is-terminal' : ''}${active ? ' is-current' : ''}${isNext ? ' is-next' : ''}${item.read ? ' is-read' : ''}${isFocus ? ' is-focus' : ''}`,
+                    'data-rw-palette': item.palette ? item.palette.key : 'blue',
+                    'aria-current': active ? 'true' : undefined,
+                    'aria-label': terminal
+                      ? `${item.title || item.label || '终点'}，${item.read ? '已点亮' : '未点亮'}。${action}。`
+                      : `第 ${number} 章，${chapterShortTitle(item.chapter.title)}，${item.read ? '已读' : '未读'}${tag ? `，${tag}` : ''}。${action}。`,
+                    title: terminal ? (item.title || item.label || '终点') : chapterShortTitle(item.chapter.title),
+                    onMouseMove: () => setFocusIndex(index),
+                    onFocus: () => setFocusIndex(index),
+                    onClick: () => {
+                      if (props.onPick) props.onPick(index)
+                      if (props.onClose) props.onClose()
+                    },
+                  },
+                    h('span', { className: 'rlw-rw-plan-stop-rail', 'aria-hidden': true },
+                      h('span', { className: 'rlw-rw-plan-stop-line' }),
+                      h('span', { className: 'rlw-rw-plan-stop-node' }),
+                      active && props.showPet
+                        ? h('span', { className: 'rlw-rw-plan-stop-pet' },
+                            h('span', { className: 'rlw-rw-plan-stop-pet-inner' }, h(PetFace, { size: 34 })))
+                        : null,
+                    ),
+                    h('span', { className: 'rlw-rw-plan-stop-copy' },
+                      h('span', { className: 'rlw-rw-plan-stop-top' },
+                        terminal
+                          ? h('span', { className: 'rlw-rw-plan-stop-terminal' }, h(Icon, { name: item.icon || 'flag', size: 18 }))
+                          : h('span', { className: 'rlw-rw-plan-stop-no' }, runwayPad2(number)),
+                        tag
+                          ? h('span', { className: `rlw-rw-plan-stop-tag${tagClass}` }, tag)
+                          : null,
+                      ),
+                      h('span', { className: 'rlw-rw-plan-stop-name' },
+                        terminal ? (item.label || item.title) : chapterRouteLabel(item.chapter.title),
+                      ),
+                    ),
+                  )
+                }),
+              )
+            : h('p', { className: 'rlw-rw-plan-empty' }, '还没有章节站台。'),
+        ),
+        h('footer', { className: 'rlw-rw-plan-foot' },
+          h('div', { className: 'rlw-rw-plan-readout', 'aria-live': 'polite' },
+            h('span', { className: 'rlw-rw-plan-readout-kicker' }, focusKicker),
+            h('strong', { className: 'rlw-rw-plan-readout-title' },
+              focusItem
+                ? (focusIsTerminal ? (focusItem.title || focusItem.label) : chapterShortTitle(focusItem.chapter.title))
+                : '—',
+            ),
+            h('span', { className: 'rlw-rw-plan-readout-meta' }, focusMeta),
+            !focusIsTerminal && focusItem && focusItem.lights && focusItem.lights.length
+              ? h('span', { className: 'rlw-rw-plan-readout-coins' },
+                  h('span', null, '金币'),
+                  focusItem.lights.map((lit, coinIndex) => h(CoinIcon, { key: coinIndex, lit: Boolean(lit), size: 11 })),
+                )
+              : null,
+          ),
+          h('div', { className: 'rlw-rw-plan-side' },
+            h('span', { className: 'rlw-rw-plan-legend', 'aria-hidden': true },
+              h('span', null, h('i', { className: 'is-read' }), '已读'),
+              h('span', null, h('i', { className: 'is-open' }), '未读'),
+              h('span', null, h('i', { className: 'is-current' }), '当前'),
+            ),
+            h('div', { className: 'rlw-rw-plan-actions' },
+              h('span', { className: 'rlw-rw-plan-hint' }, hint),
+              props.onPlay
+                ? h('button', {
+                    type: 'button',
+                    className: 'rlw-rw-plan-play',
+                    onClick: props.onPlay,
+                    title: '离开航道，去迷宫走一段',
+                  },
+                    h(Icon, { name: 'maze', size: 14 }),
+                    '玩一会',
+                  )
+                : null,
+            ),
+          ),
+        ),
+      )
+    }
+
+    function HomeRunway(props) {
+      const {
+        chapters = [], ticketIndex = -1, treeStates = [], readCount = 0,
+        loading = false, inputEnabled = true, mapOpen = false,
+        onOpen, onRefresh, onMapClose, onPlayMaze,
+      } = props
+      const rootRef = React.useRef(null)
+      const canvasRef = React.useRef(null)
+      const cardRefs = React.useRef([])
+      const stopsRef = React.useRef([])
+      const listRef = React.useRef([])
+      const zonesRef = React.useRef([])
+      const layoutKeyRef = React.useRef('')
+      const ticketIndexRef = React.useRef(ticketIndex)
+      const posRef = React.useRef(0)
+      const velRef = React.useRef(0)
+      const snapRef = React.useRef(null)
+      const keysRef = React.useRef({ forward: false, backward: false, boost: false })
+      const phaseRef = React.useRef('docked')
+      const activeRef = React.useRef(-1)
+      const initRef = React.useRef({ key: '', ready: false, active: 0 })
+      const inputEnabledRef = React.useRef(inputEnabled)
+      const openRef = React.useRef(onOpen)
+      const drawCacheRef = React.useRef({ position: NaN, width: 0, height: 0, key: '' })
+      inputEnabledRef.current = inputEnabled
+      ticketIndexRef.current = ticketIndex
+      openRef.current = onOpen
+
+      const [panelWidth, setPanelWidth] = React.useState(0)
+      const [activeIndex, setActiveIndex] = React.useState(-1)
+      const [phase, setPhase] = React.useState('docked')
+      const reducedMotion = useRunwayMedia('(prefers-reduced-motion: reduce)')
+      const supportsStage = React.useMemo(() => {
+        try {
+          const canvas = document.createElement('canvas')
+          return Boolean(canvas.getContext && canvas.getContext('2d'))
+        } catch { return false }
+      }, [])
+
+      const treeStateMap = React.useMemo(() => {
+        const map = new Map()
+        for (const state of treeStates || []) {
+          if (state && state.id) map.set(state.id, state)
+        }
+        return map
+      }, [treeStates])
+
+      const layout = React.useMemo(() => {
+        const items = (chapters || []).map((chapter, index) => {
+          const state = treeStateMap.get(chapter.id)
+          const sectionRows = (state && Array.isArray(state.sections) ? state.sections : [])
+            .map((section, sectionIndex) => ({
+              id: section && section.id ? section.id : `${chapter.id}-s${sectionIndex}`,
+              text: String((section && section.text) || ''),
+            }))
+            .filter((section) => section.text)
+          const firstQuestion = Array.isArray(chapter.questions) && chapter.questions.length
+            ? String((chapter.questions[0] && chapter.questions[0].text) || chapter.questions[0] || '')
+            : ''
+          return {
+            chapter,
+            index,
+            palette: runwayColorOf(chapter, index),
+            sections: sectionRows,
+            sectionCount: sectionRows.length || Number(chapter.sections) || 0,
+            question: firstQuestion,
+            hasQuestion: Boolean(firstQuestion),
+            read: Boolean(chapter.read),
+            notes: Number(chapter.notes) || 0,
+            hours: chapter.hours || null,
+          }
+        })
+        const stops = []
+        for (let i = 0; i < items.length; i += 1) {
+          if (i === 0) {
+            stops.push(0)
+          } else {
+            const item = items[i]
+            const gap = 4000 + Math.min(9, item.sectionCount) * 180 + (item.hasQuestion ? 260 : 0)
+            stops.push(stops[i - 1] + gap)
+          }
+        }
+        const zones = items.map((item, i) => {
+          const start = i === 0 ? -RUNWAY_ENTRY : (stops[i - 1] + stops[i]) / 2
+          const end = i === stops.length - 1 ? stops[i] + RUNWAY_EXIT : (stops[i] + stops[i + 1]) / 2
+          return { start, end, length: end - start, center: (start + end) / 2 }
+        })
+        const key = items.map((item) => `${item.chapter.id}:${item.sectionCount}:${item.hasQuestion ? 1 : 0}`).join('|')
+        return { items, stops, zones, key }
+      }, [chapters, treeStateMap])
+      const { items, stops, zones, key: layoutKey } = layout
+      listRef.current = items
+      stopsRef.current = stops
+      zonesRef.current = zones
+      layoutKeyRef.current = layoutKey
+
+      const forcedList = reducedMotion || !supportsStage || panelWidth < RUNWAY_MIN_WIDTH
+      const isList = forcedList
+      const isTight = panelWidth > 0 && panelWidth < RUNWAY_TIGHT_WIDTH
+      const isNarrow = panelWidth > 0 && panelWidth < RUNWAY_NARROW_WIDTH
+      const isUltra = panelWidth > 0 && panelWidth < RUNWAY_ULTRA_WIDTH
+      const cardWidth = Math.min(900, Math.max(360, Math.round((panelWidth - 32) / (RUNWAY_FOCAL / RUNWAY_DOCK))))
+      const tocLimit = isList ? 6 : (isUltra ? 0 : (isNarrow ? 3 : 6))
+      const activeSafe = activeIndex >= 0 && activeIndex < items.length ? activeIndex : 0
+      const activeItem = items[activeSafe] || null
+      const docked = phase === 'docked'
+
+      const flyTo = (index) => {
+        const rows = stopsRef.current
+        if (!rows.length) return
+        const target = Math.max(0, Math.min(rows.length - 1, Number(index) || 0))
+        snapRef.current = rows[target]
+        velRef.current = 0
+      }
+
+      const selectChapterAt = (index) => {
+        const item = listRef.current[index]
+        if (!item) return
+        if (isList) {
+          if (openRef.current) openRef.current(item.chapter.id)
+          return
+        }
+        if (activeRef.current === index && phaseRef.current === 'docked') {
+          if (openRef.current) openRef.current(item.chapter.id)
+          return
+        }
+        flyTo(index)
+      }
+
+      const pickFromMap = (index) => {
+        if (isList) {
+          const item = listRef.current[index]
+          if (item && openRef.current) openRef.current(item.chapter.id)
+          return
+        }
+        flyTo(index)
+      }
+
+      const syncScene = (position) => {
+        if (isList) return
+        const canvas = canvasRef.current
+        if (canvas) {
+          const rect = canvas.getBoundingClientRect()
+          const cssWidth = Math.max(1, Math.round(rect.width))
+          const cssHeight = Math.max(1, Math.round(rect.height))
+          const density = Math.min(window.devicePixelRatio || 1, 1.25) * RUNWAY_CANVAS_SCALE
+          const pixelWidth = Math.max(1, Math.round(cssWidth * density))
+          const pixelHeight = Math.max(1, Math.round(cssHeight * density))
+          if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth
+            canvas.height = pixelHeight
+          }
+          const ctx = canvas.getContext('2d', { alpha: false })
+          const cache = drawCacheRef.current
+          if (ctx && (cache.position !== position || cache.width !== pixelWidth || cache.height !== pixelHeight || cache.key !== layoutKeyRef.current)) {
+            paintRunwayBackdrop(ctx, cssWidth, cssHeight, density, { items: listRef.current, stops: stopsRef.current, zones: zonesRef.current }, position)
+            cache.position = position
+            cache.width = pixelWidth
+            cache.height = pixelHeight
+            cache.key = layoutKeyRef.current
+          }
+        }
+        const rows = stopsRef.current
+        const cards = cardRefs.current
+        for (let i = 0; i < rows.length; i += 1) {
+          const element = cards[i]
+          if (!element) continue
+          const distance = rows[i] + RUNWAY_DOCK - position
+          const show = distance > RUNWAY_CARD_NEAR && distance < RUNWAY_CARD_FAR
+          const scale = Math.max(0.02, Math.min(3, RUNWAY_FOCAL / Math.max(distance, 1)))
+          const transform = `translate(-50%,-50%) scale(${scale.toFixed(4)})`
+          if (element.dataset.rwTransform !== transform) {
+            element.style.transform = transform
+            element.dataset.rwTransform = transform
+          }
+          const visibility = show ? 'visible' : 'hidden'
+          if (element.style.visibility !== visibility) element.style.visibility = visibility
+          if (show) element.style.zIndex = String(3000 - Math.round(distance))
+        }
+      }
+
+      const phaseLabel = phase === 'docked' ? '已停靠' : phase === 'docking' ? '停靠中…' : '巡航中'
+      const nextIndex = ticketIndex
+      const activePalette = activeItem ? activeItem.palette.key : 'blue'
+
+      React.useLayoutEffect(() => {
+        const element = rootRef.current
+        if (!element) return undefined
+        const measure = () => {
+          const next = Math.round(element.clientWidth || 0)
+          setPanelWidth((previous) => (previous === next ? previous : next))
+        }
+        measure()
+        let observer = null
+        if (typeof ResizeObserver !== 'undefined') {
+          observer = new ResizeObserver(measure)
+          observer.observe(element)
+        } else {
+          window.addEventListener('resize', measure)
+        }
+        return () => {
+          if (observer) observer.disconnect()
+          else window.removeEventListener('resize', measure)
+        }
+      }, [])
+
+      React.useLayoutEffect(() => {
+        if (!chapters.length || !stops.length) return
+        const previous = initRef.current
+        if (previous.key === layoutKey) return
+        let target = 0
+        if (previous.ready) {
+          target = Math.max(0, Math.min(stops.length - 1, previous.active || 0))
+        } else if (ticketIndexRef.current >= 0 && ticketIndexRef.current < stops.length) {
+          target = ticketIndexRef.current
+        }
+        const stop = stops[target]
+        const introOffset = target > 0
+          ? Math.max(600, Math.min(RUNWAY_INTRO, (stop - stops[target - 1]) * 0.4))
+          : RUNWAY_INTRO
+        initRef.current = { key: layoutKey, ready: true, active: target }
+        posRef.current = stop - (previous.ready ? 0 : introOffset)
+        velRef.current = 0
+        snapRef.current = stop
+        keysRef.current = { forward: false, backward: false, boost: false }
+        activeRef.current = target
+        phaseRef.current = previous.ready ? 'docked' : 'docking'
+        setActiveIndex(target)
+        setPhase(phaseRef.current)
+      }, [layoutKey, chapters.length, stops])
+
+      React.useLayoutEffect(() => {
+        if (isList || !chapters.length) return
+        syncScene(posRef.current)
+      }, [isList, chapters.length, layoutKey])
+
+      React.useEffect(() => {
+        if (!inputEnabled) keysRef.current = { forward: false, backward: false, boost: false }
+      }, [inputEnabled])
+
+      React.useEffect(() => {
+        if (!mapOpen) return undefined
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return
+          event.preventDefault()
+          if (onMapClose) onMapClose()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [mapOpen, onMapClose])
+
+      React.useEffect(() => {
+        if (mapOpen || isList || !chapters.length) return
+        const root = rootRef.current
+        if (!root) return
+        const focused = document.activeElement
+        const focusedCard = focused && typeof focused.closest === 'function' ? focused.closest('.rlw-rw-card') : null
+        const focusedRail = focused && typeof focused.closest === 'function' ? focused.closest('.rlw-rw-rail-stop') : null
+        if (focused && focusedCard && !focusedCard.classList.contains('is-ready')) {
+          if (typeof focused.blur === 'function') focused.blur()
+          return
+        }
+        if (phase !== 'docked') return
+        const readyCta = root.querySelector('.rlw-rw-card.is-ready .rlw-rw-cta')
+        if (!readyCta) return
+        const free = !focused || focused === document.body || focused === root || focusedRail || focusedCard
+        if (free && focused !== readyCta && typeof readyCta.focus === 'function') {
+          readyCta.focus({ preventScroll: true })
+        }
+      }, [activeIndex, phase, isList, chapters.length, mapOpen])
+
+      React.useEffect(() => {
+        if (isList || !chapters.length) return undefined
+        const root = rootRef.current
+        if (!root) return undefined
+        let raf = 0
+        let previous = 0
+        const setPhaseValue = (value) => {
+          if (phaseRef.current === value) return
+          phaseRef.current = value
+          setPhase(value)
+        }
+        const setActiveValue = (value) => {
+          if (activeRef.current === value) return
+          activeRef.current = value
+          setActiveIndex(value)
+        }
+        const nearestStop = (value) => {
+          const rows = stopsRef.current
+          let index = 0
+          let best = Infinity
+          for (let i = 0; i < rows.length; i += 1) {
+            const distance = Math.abs(rows[i] - value)
+            if (distance < best) { best = distance; index = i }
+          }
+          return index
+        }
+        const step = (time) => {
+          raf = requestAnimationFrame(step)
+          if (!previous) previous = time
+          const delta = Math.min(0.05, Math.max(0, (time - previous) / 1000))
+          previous = time
+          if (delta <= 0 || document.hidden) return
+          const rows = stopsRef.current
+          if (!rows.length) return
+          const keys = keysRef.current
+          const enabled = inputEnabledRef.current
+          let position = posRef.current
+          let velocity = velRef.current
+          let snap = snapRef.current
+          const maxSpeed = keys.boost ? RUNWAY_BOOST : RUNWAY_SPEED
+          if (!enabled) {
+            velocity = 0
+          } else if (keys.forward || keys.backward) {
+            const direction = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0)
+            snap = null
+            snapRef.current = null
+            velocity += direction * (keys.boost ? 22000 : 13000) * delta
+            velocity *= Math.exp(-delta * 1.45)
+          } else {
+            velocity *= Math.exp(-delta * 2.75)
+            if (Math.abs(velocity) < 120) {
+              velocity = 0
+              if (snap == null) {
+                const nearestIndex = nearestStop(position)
+                if (Math.abs(rows[nearestIndex] - position) > 0.8) {
+                  snap = rows[nearestIndex]
+                  snapRef.current = snap
+                }
+              }
+            }
+          }
+          if (enabled && Math.abs(velocity) > maxSpeed) velocity = Math.sign(velocity) * maxSpeed
+          if (snap == null && velocity !== 0) position += velocity * delta
+          if (snap != null && Math.abs(velocity) < 120) {
+            position += (snap - position) * (1 - Math.exp(-delta * 9))
+            velocity = 0
+            if (Math.abs(snap - position) < 0.7) {
+              position = snap
+              snap = null
+              snapRef.current = null
+            }
+          }
+          const lowest = rows[0] - (RUNWAY_INTRO + 600)
+          const highest = rows[rows.length - 1] + 1500
+          if (position < lowest) { position = lowest; if (velocity < 0) velocity = 0 }
+          if (position > highest) { position = highest; if (velocity > 0) velocity = 0 }
+          if (enabled && snap == null && !keys.forward && !keys.backward && Math.abs(velocity) < 120) {
+            const clampNearest = nearestStop(position)
+            if (Math.abs(rows[clampNearest] - position) > 0.8) {
+              snap = rows[clampNearest]
+              snapRef.current = snap
+            }
+          }
+          posRef.current = position
+          velRef.current = velocity
+          syncScene(position)
+          setActiveValue(nearestStop(position))
+          if (enabled && (keys.forward || keys.backward || Math.abs(velocity) > 120)) setPhaseValue('flying')
+          else if (snap != null) setPhaseValue('docking')
+          else setPhaseValue('docked')
+        }
+        const isTyping = (target) => {
+          if (!target || typeof target.closest !== 'function') return false
+          return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+        }
+        const isControl = (target) => {
+          if (!target || typeof target.closest !== 'function') return false
+          return Boolean(target.closest('button, a, [role="button"]'))
+        }
+        const onKeyDown = (event) => {
+          if (!inputEnabledRef.current || event.defaultPrevented) return
+          if (event.metaKey || event.ctrlKey || event.altKey) return
+          if (isTyping(event.target)) return
+          const key = event.key
+          const code = event.code
+          if (key === 'Shift') { keysRef.current.boost = true; return }
+          if (key === 'ArrowUp' || code === 'KeyW') {
+            keysRef.current.forward = true
+            event.preventDefault()
+            return
+          }
+          if (key === 'ArrowDown' || code === 'KeyS') {
+            keysRef.current.backward = true
+            event.preventDefault()
+            return
+          }
+          if (key === 'Home') {
+            event.preventDefault()
+            flyTo(0)
+            return
+          }
+          if (key === 'End') {
+            event.preventDefault()
+            flyTo(stopsRef.current.length - 1)
+            return
+          }
+          if (key === 'Enter') {
+            if (isControl(event.target)) return
+            if (phaseRef.current !== 'docked') return
+            const item = listRef.current[activeRef.current]
+            if (!item) return
+            event.preventDefault()
+            if (openRef.current) openRef.current(item.chapter.id)
+          }
+        }
+        const onKeyUp = (event) => {
+          const key = event.key
+          const code = event.code
+          if (key === 'Shift') keysRef.current.boost = false
+          if (key === 'ArrowUp' || code === 'KeyW') keysRef.current.forward = false
+          if (key === 'ArrowDown' || code === 'KeyS') keysRef.current.backward = false
+        }
+        const onBlur = () => { keysRef.current = { forward: false, backward: false, boost: false } }
+        const onWheel = (event) => {
+          if (!inputEnabledRef.current) return
+          if (event.ctrlKey) return
+          event.preventDefault()
+          let delta = event.deltaY
+          if (event.deltaMode === 1) delta *= 16
+          else if (event.deltaMode === 2) delta *= 420
+          if (!delta) return
+          const boost = event.shiftKey ? 1.55 : 1
+          const next = velRef.current + delta * 8.4 * boost
+          velRef.current = Math.max(-RUNWAY_BOOST, Math.min(RUNWAY_BOOST, next))
+          snapRef.current = null
+        }
+        window.addEventListener('keydown', onKeyDown)
+        window.addEventListener('keyup', onKeyUp)
+        window.addEventListener('blur', onBlur)
+        root.addEventListener('wheel', onWheel, { passive: false })
+        raf = requestAnimationFrame(step)
+        return () => {
+          cancelAnimationFrame(raf)
+          window.removeEventListener('keydown', onKeyDown)
+          window.removeEventListener('keyup', onKeyUp)
+          window.removeEventListener('blur', onBlur)
+          root.removeEventListener('wheel', onWheel)
+        }
+      }, [isList, chapters.length, layoutKey])
+
+      const renderCardContent = (item, index, options) => {
+        const staticCard = Boolean(options && options.staticCard)
+        const ready = !staticCard && activeIndex === index && docked
+        const ctaLabel = staticCard || ready ? (item.read ? '再读一遍' : '进入本章') : '停靠到这一章'
+        const ctaReady = staticCard || ready
+        const ctaAria = staticCard || ready
+          ? `${item.read ? '再读一遍' : '进入'}第 ${index + 1} 章：${chapterShortTitle(item.chapter.title)}`
+          : `停靠到第 ${index + 1} 章：${chapterShortTitle(item.chapter.title)}`
+        const toc = item.sections.slice(0, tocLimit)
+        const metadata = [item.hours ? `${item.hours}h` : null, `${item.sectionCount} 节`, `${item.notes} 条边注`].filter(Boolean).join(' · ')
+        return h(React.Fragment, null,
+          h('header', { className: 'rlw-rw-card-mast' },
+            h('div', { className: 'rlw-rw-card-mast-main' },
+              h('span', { className: 'rlw-rw-card-no', 'aria-hidden': true }, runwayPad2(index + 1)),
+              h('div', { className: 'rlw-rw-card-mast-copy' },
+                h('span', { className: 'rlw-rw-card-kicker' }, `CH ${runwayPad2(index + 1)} · FIELD NOTES`),
+                h('h2', { className: 'rlw-rw-card-title' }, chapterShortTitle(item.chapter.title)),
+              ),
+            ),
+            h('div', { className: 'rlw-rw-card-meta-row' },
+              h('span', { className: `rlw-rw-card-state${item.read ? ' is-read' : ''}` }, item.read ? '已读' : '未读'),
+              nextIndex === index ? h('span', { className: 'rlw-rw-card-next' }, '下一站') : null,
+              h('span', { className: 'rlw-rw-card-meta' }, metadata),
+            ),
+          ),
+          h('div', { className: 'rlw-rw-card-body' },
+            item.question ? h('p', { className: 'rlw-rw-card-question' },
+              h('span', null, '本章要回答'),
+              item.question,
+            ) : null,
+            toc.length ? h('div', { className: 'rlw-rw-card-toc' },
+              h('span', { className: 'rlw-rw-card-toc-label' }, `本章目录 · ${item.sectionCount} 节`),
+              h('ol', { className: 'rlw-rw-card-toc-list' },
+                toc.map((section) => {
+                  const parts = runwaySectionParts(section.text)
+                  return h('li', { key: section.id },
+                    parts.num ? h('span', { className: 'rlw-rw-card-sec-no' }, `§${parts.num}`) : null,
+                    h('span', { className: 'rlw-rw-card-sec-title' }, parts.title),
+                  )
+                }),
+              ),
+            ) : null,
+            h('div', { className: 'rlw-rw-card-foot' },
+              h('span', { className: 'rlw-rw-card-note' },
+                item.notes > 0 ? `你在这章留了 ${item.notes} 条边注` : (item.read ? '已读完这一章' : ''),
+              ),
+              h('button', {
+                type: 'button',
+                className: `rlw-rw-cta${ctaReady ? ' is-ready' : ''}`,
+                tabIndex: ctaReady ? 0 : -1,
+                'aria-label': ctaAria,
+                onClick: (event) => {
+                  event.stopPropagation()
+                  selectChapterAt(index)
+                },
+              },
+                ctaLabel,
+                ready ? h('kbd', { 'aria-hidden': true }, '↵') : h(Icon, { name: 'arrow', size: 14 }),
+              ),
+            ),
+          ),
+        )
+      }
+
+      const rootClassName = [
+        'rlw-rw',
+        isList && chapters.length ? 'is-list' : '',
+        isTight && !isList ? 'is-tight' : '',
+        isNarrow ? 'is-narrow' : '',
+        isUltra ? 'is-ultra' : '',
+        !chapters.length ? 'is-empty' : '',
+      ].filter(Boolean).join(' ')
+
+      return h('div', {
+        ref: rootRef,
+        className: rootClassName,
+        'data-rw-active': activePalette,
+        style: { '--rw-card-width': `${cardWidth}px` },
+      },
+        !chapters.length
+          ? h('div', { className: 'rlw-rw-empty' },
+              h('span', { className: 'rlw-rw-kicker' }, 'EXPEDITION RUNWAY'),
+              h('h1', { className: 'rlw-rw-title' }, '远征航道'),
+              h('p', { className: 'rlw-rw-empty-text' }, loading ? '正在校准航道…' : '航道里还没有章节。'),
+              !loading && onRefresh
+                ? h('button', {
+                    type: 'button',
+                    className: 'rlw-rw-chip',
+                    onClick: () => onRefresh(),
+                  }, h(Icon, { name: 'refresh', size: 14 }), '重新扫描')
+                : null,
+            )
+          : h(React.Fragment, null,
+              !isList ? h('div', { className: 'rlw-rw-scene' },
+                h('canvas', { ref: canvasRef, className: 'rlw-rw-canvas', 'aria-hidden': true }),
+                h('div', { className: 'rlw-rw-card-layer' },
+                  items.map((item, index) => h('div', {
+                    key: `card-${item.chapter.id}`,
+                    ref: (node) => { cardRefs.current[index] = node || null },
+                    className: `rlw-rw-card${activeIndex === index && docked ? ' is-ready' : ''}`,
+                    'data-rw-palette': item.palette.key,
+                    onClick: () => selectChapterAt(index),
+                  },
+                    h('div', { className: 'rlw-rw-card-inner' }, renderCardContent(item, index, { staticCard: false })),
+                  )),
+                ),
+              ) : null,
+              h('div', { className: 'rlw-rw-top' },
+                h('div', { className: 'rlw-rw-intro' },
+                  h('span', { className: 'rlw-rw-kicker' }, 'EXPEDITION RUNWAY'),
+                  h('h1', { className: 'rlw-rw-title' }, '远征航道'),
+                  h('div', { className: 'rlw-rw-progress' },
+                    h('div', { className: 'rlw-rw-progress-head' },
+                      h('span', null, '章舱进度'),
+                      h('b', null, `${readCount || 0} / ${items.length} 章已读`),
+                    ),
+                    h('div', { className: 'rlw-rw-progress-track' },
+                      items.map((item, index) => h('span', {
+                        key: item.chapter.id,
+                        className: `rlw-rw-progress-seg${item.read ? ' is-read' : ''}${index === activeSafe ? ' is-active' : ''}`,
+                        'data-rw-palette': item.palette.key,
+                        title: `第 ${index + 1} 章 · ${chapterShortTitle(item.chapter.title)}`,
+                      })),
+                    ),
+                  ),
+                ),
+              ),
+              !isList ? h('div', { className: 'rlw-rw-bottom' },
+                h('div', { className: 'rlw-rw-deck' },
+                  h('div', { className: `rlw-rw-phase is-${phase}` },
+                    h('span', { className: 'rlw-rw-phase-dot', 'aria-hidden': true }),
+                    h('span', { className: 'rlw-rw-phase-label' }, phaseLabel),
+                    activeItem ? h('span', { className: 'rlw-rw-phase-chapter' },
+                      h('b', null, `CH ${runwayPad2(activeSafe + 1)}`),
+                      chapterShortTitle(activeItem.chapter.title),
+                    ) : null,
+                  ),
+                  h('nav', { className: 'rlw-rw-rail', 'aria-label': '章节路线' },
+                    items.map((item, index) => h('button', {
+                      key: `rail-${item.chapter.id}`,
+                      type: 'button',
+                      className: `rlw-rw-rail-stop${index === activeSafe ? ' is-active' : ''}${item.read ? ' is-read' : ''}${index === nextIndex ? ' is-next' : ''}`,
+                      'data-rw-palette': item.palette.key,
+                      title: `第 ${index + 1} 章 · ${chapterShortTitle(item.chapter.title)}`,
+                      'aria-label': `第 ${index + 1} 章 ${chapterShortTitle(item.chapter.title)}，${item.read ? '已读' : '未读'}${index === nextIndex ? '，下一站' : ''}`,
+                      'aria-current': index === activeSafe ? 'true' : undefined,
+                      onClick: (event) => {
+                        const alreadyDocked = activeRef.current === index && phaseRef.current === 'docked'
+                        flyTo(index)
+                        if (alreadyDocked) {
+                          const root = rootRef.current
+                          const target = root && root.querySelector('.rlw-rw-card.is-ready .rlw-rw-cta')
+                          if (target && typeof target.focus === 'function') target.focus({ preventScroll: true })
+                        }
+                        event.currentTarget.blur()
+                      },
+                    },
+                      h('span', { className: 'rlw-rw-rail-pin', 'aria-hidden': true },
+                        h('span', { className: 'rlw-rw-rail-line' }),
+                        h('span', { className: 'rlw-rw-rail-node' }),
+                      ),
+                      h('span', { className: 'rlw-rw-rail-no' }, runwayPad2(index + 1)),
+                    )),
+                  ),
+                ),
+                h('div', { className: 'rlw-rw-hints' },
+                  h('span', null, '滚轮 / W S 巡航 · Shift 增压 · 停稳后点章卡或 ↵ 进入'),
+                ),
+              ) : h('div', { className: 'rlw-rw-list' },
+                items.map((item, index) => h('div', {
+                  key: `list-${item.chapter.id}`,
+                  className: 'rlw-rw-card is-static',
+                  'data-rw-palette': item.palette.key,
+                  onClick: () => selectChapterAt(index),
+                },
+                  h('div', { className: 'rlw-rw-card-inner' }, renderCardContent(item, index, { staticCard: true })),
+                )),
+              ),
+              h(RoutePlan, {
+                open: mapOpen,
+                items,
+                activeIndex: isList ? -1 : activeSafe,
+                nextIndex,
+                readCount: readCount || 0,
+                direct: isList,
+                panelWidth,
+                onPick: pickFromMap,
+                onClose: onMapClose,
+                onPlay: onPlayMaze,
+              }),
+              h('div', { className: 'rlw-sr', role: 'status', 'aria-live': 'polite' },
+                !isList && docked && activeItem
+                  ? `已停靠第 ${activeSafe + 1} 章：${chapterShortTitle(activeItem.chapter.title)}。按回车进入。`
+                  : '',
+              ),
+            ),
+      )
+    }
+
 
     function App() {
       const [mode, setMode] = React.useState('home')
@@ -5093,6 +6307,78 @@ window.__ModuleLoader__.load({
         : chapters.find((item) => !item.read) || rememberedChapter || chapters.find((item) => item.id === chapterId) || chapters[0] || null
       const ticketChapter = nextChapter
       const ticketIndex = ticketChapter ? chapters.findIndex((item) => item.id === ticketChapter.id) : -1
+      const routeMapItems = (() => {
+        const stateById = new Map((treeChapterStates || []).map((state) => [state.id, state]))
+        const chapterItems = (chapters || []).map((item, index) => {
+          const state = stateById.get(item.id)
+          const sectionCount = state && Array.isArray(state.sections)
+            ? state.sections.filter((section) => section && String(section.text || '').trim()).length
+            : 0
+          return {
+            kind: 'chapter',
+            chapter: item,
+            index,
+            palette: runwayColorOf(item, index),
+            sectionCount: sectionCount || Number(item.sections) || 0,
+            read: Boolean(item.read),
+            notes: Number(item.notes) || 0,
+            hours: item.hours || null,
+            lights: ((chapterCoins || []).find((entry) => entry.id === item.id)?.lights || []),
+          }
+        })
+        const allRead = chapterItems.length > 0 && chapterItems.every((item) => item.read)
+        return [
+          {
+            kind: 'terminal',
+            terminal: 'start',
+            id: '__start',
+            chapter: { id: '__start', title: '课程起点' },
+            label: '起点',
+            title: '课程起点',
+            kicker: 'START',
+            tag: '总览',
+            meta: '回到总览',
+            palette: runwayColorOf({ palette: 'blue' }, 0),
+            read: true,
+            icon: 'flag',
+            ariaAction: '回到总览',
+          },
+          ...chapterItems,
+          {
+            kind: 'terminal',
+            terminal: 'tree',
+            id: '__tree',
+            chapter: { id: '__tree', title: '知识宝箱' },
+            label: '知识宝箱',
+            title: '知识宝箱',
+            kicker: 'TREASURE',
+            tag: '知识树',
+            meta: allRead ? '打开你的知识树' : '读完所有章节后点亮',
+            palette: runwayColorOf({ palette: 'amber' }, 4),
+            read: allRead,
+            icon: 'chest',
+            ariaAction: '打开知识树',
+          },
+        ]
+      })()
+      const routeMapActiveIndex = mode === 'reader'
+        ? routeMapItems.findIndex((item) => item.kind === 'chapter' && item.chapter.id === chapterId)
+        : -1
+      const routeMapNextIndex = ticketIndex >= 0
+        ? routeMapItems.findIndex((item) => item.kind === 'chapter' && item.index === ticketIndex)
+        : -1
+      const routeMapTight = panelWidth > 0 && panelWidth < 1180
+      const pickFromRouteMap = (index) => {
+        const item = routeMapItems[index]
+        if (!item) return
+        if (item.kind === 'terminal') {
+          if (item.terminal === 'start') setMode('home')
+          else if (item.terminal === 'tree') setMode('tree')
+          setMapOpen(false)
+          return
+        }
+        pickChapter(item.chapter.id)
+      }
       const mapCompact = panelWidth > 0 && panelWidth < 940
       const hideMargins = panelWidth > 0 && panelWidth < 1080
       const narrow = panelWidth > 0 && panelWidth < 760
@@ -5436,20 +6722,20 @@ window.__ModuleLoader__.load({
 
       return h('div', {
         ref: rootRef,
-        className: `rlw${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}${mode === 'reader' ? ' rlw-d-reader' : ''}${mode === 'tree' ? ' rlw-tree-mode' : ''}${mode === 'reader' && readerCompact ? ' rlw-d-compact' : ''}${mode === 'reader' && readerTight ? ' rlw-d-tight' : ''}${mode === 'reader' && readerSmall ? ' rlw-d-small' : ''}${mode === 'reader' && spreadMid ? ' rlw-d-spread-mid' : ''}${mode === 'reader' ? ' palette-marks' : ''}`,
+        className: `rlw${mode === 'home' ? ' rlw-home-mode' : ''}${mapCompact ? ' rlw-compact' : ''}${hideMargins ? ' rlw-nomargin' : ''}${narrow ? ' rlw-narrow' : ''}${mapOpen ? ' rlw-map-open' : ''}${mode === 'reader' ? ' rlw-d-reader' : ''}${mode === 'tree' ? ' rlw-tree-mode' : ''}${mode === 'reader' && readerCompact ? ' rlw-d-compact' : ''}${mode === 'reader' && readerTight ? ' rlw-d-tight' : ''}${mode === 'reader' && readerSmall ? ' rlw-d-small' : ''}${mode === 'reader' && spreadMid ? ' rlw-d-spread-mid' : ''}${mode === 'reader' ? ' palette-marks' : ''}`,
         'data-chapter-layout': chapterLayout,
         'data-palette': chapterPalette,
       },
         styleTag(),
-        h('header', { className: 'rlw-head' },
+        h('header', { className: `rlw-head${mode === 'reader' ? '' : ' rlw-d-header'}` },
           h('button', {
             type: 'button',
             className: 'rlw-brand',
             onClick: () => { setMode('home'); setMapOpen(false) },
             title: '回到总览',
           },
-            h('span', { className: 'rlw-logo' }, h(Icon, { name: mode === 'reader' ? 'book' : 'maze', size: 20 })),
-            h('span', { className: 'rlw-brand-text' }, h('b', null, 'RL 学习工作台'), h('small', null, mode === 'reader' ? 'STUDY ZINE / NO.01' : 'LLM 强化学习 · 深空远征舱')),
+            h('span', { className: 'rlw-logo' }, h(Icon, { name: 'book', size: 20 })),
+            h('span', { className: 'rlw-brand-text' }, h('b', null, 'RL 学习工作台'), h('small', null, 'STUDY ZINE / NO.01')),
           ),
           h('nav', { className: 'rlw-tabs', 'aria-label': '工作台视图' },
             h('button', { type: 'button', className: `rlw-tab ${mode === 'home' ? 'on' : ''}`, onClick: () => { setMode('home'); setMapOpen(false) }, 'aria-label': '总览', title: '总览', 'aria-current': mode === 'home' ? 'page' : undefined }, h(Icon, { name: 'home', size: 16 }), h('span', null, '总览')),
@@ -5460,7 +6746,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'rlw-head-right' },
             h('button', {
               type: 'button',
-              className: 'rlw-icon-btn rlw-map-toggle',
+              className: `rlw-icon-btn rlw-map-toggle${mapOpen ? ' is-open' : ''}`,
               onClick: () => setMapOpen((open) => !open),
               title: mapOpen ? '收起路线图' : '打开路线图',
               'aria-label': mapOpen ? '收起路线图' : '打开路线图',
@@ -5502,192 +6788,44 @@ window.__ModuleLoader__.load({
           ) : null,
         ) : null,
         h('div', { className: 'rlw-body' },
-          h(CourseMap, {
-            chapters,
-            chapterId,
-            chapterCoins,
-            treeByChapter,
-            coinsLit,
-            totalCoins,
-            readCount,
-            compact: mapCompact,
-            open: mapOpen,
-            onChapter: pickChapter,
-            onHome: () => { setMode('home'); setMapOpen(false) },
-            onPlay: () => { setMazeGameOpen(true); setMapOpen(false) },
-            onTree: () => { setMode('tree'); setMapOpen(false) },
-          }),
-          h('button', {
-            type: 'button',
-            className: `rlw-map-scrim${mapOpen ? ' is-open' : ''}`,
-            onClick: () => setMapOpen(false),
-            'aria-label': '收起路线图',
-            tabIndex: mapOpen ? 0 : -1,
-          }),
-          h('div', { className: 'rlw-stage' },
-            h('div', { className: 'rlw-view', style: { display: mode === 'home' ? 'flex' : 'none' } },
-              h('main', { className: 'rlw-main rlw-home' },
-                h('div', { className: 'rlw-home-inner' },
-                  due > 0 ? h('section', { className: 'rlw-due-banner' },
-                    h('span', { className: 'rlw-due-icon' }, h(Icon, { name: 'spark', size: 18 })),
-                    h('div', { className: 'rlw-due-text' },
-                      h('b', null, `今天有 ${due} 张卡到期`),
-                      h('span', null, '先做几道回顾，再继续读，记忆会更牢一点。'),
-                    ),
-                    h('button', { type: 'button', className: 'rlw-btn primary', onClick: startReview }, '先去回顾'),
-                  ) : null,
-                  h('section', { className: 'rlw-hero' },
-                    h('div', { className: 'rlw-hero-copy' },
-                      h('div', { className: 'rlw-eyebrow' }, 'LLM RL · 深空远征舱'),
-                      h('h1', null, '把强化学习，', h('br'), h('span', { className: 'rlw-hero-em' }, '读成自己的地图。')),
-                      h('p', { className: 'rlw-hero-lede' }, '一边读，一边把问题写在页边，让概念和论文在知识树里连起来；再让小梯陪你回头看一眼。'),
-                      h('div', { className: 'rlw-hero-actions' },
-                        h('button', { type: 'button', className: 'rlw-btn', onClick: () => setMode('tree') }, h(Icon, { name: 'tree', size: 15 }), '逛逛知识树'),
-                      ),
-                      h('div', { className: 'rlw-hero-progress' },
-                        h('div', { className: 'rlw-hero-progress-head' },
-                          h('span', null, '学习进度'),
-                          h('span', null, `${readCount}/${chapters.length} 章已读`),
-                        ),
-                        h('div', { className: 'rlw-progress-line', 'aria-hidden': true },
-                          h('span', { style: { width: `${chapters.length ? Math.round((readCount / chapters.length) * 100) : 0}%` } }),
-                        ),
-                        h('span', { className: 'rlw-hero-whisper' }, '一小节一小节走，地图会自己长出来。'),
-                      ),
-                    ),
-                    ticketChapter ? h('button', { type: 'button', className: 'rlw-ticket', onClick: continueReading },
-                      h('span', { className: 'rlw-ticket-top' },
-                        h('span', null, ticketChapter.read ? '回头读' : '下一站'),
-                        h('span', { className: 'rlw-ticket-stamp' }, h(CoinIcon, { lit: true, size: 15 })),
-                      ),
-                      h('span', { className: 'rlw-ticket-no' }, `CH ${String(ticketIndex + 1).padStart(2, '0')}`),
-                      h('strong', { className: 'rlw-ticket-title' }, chapterShortTitle(ticketChapter.title)),
-                      h('span', { className: 'rlw-ticket-meta' }, `${ticketChapter.sections ? `${ticketChapter.sections} 节 · ` : ''}${ticketChapter.hours || '—'}h · ${ticketChapter.read ? '已读' : '未读'} · ${ticketChapter.notes || 0} 条边注`),
-                      h('span', { className: 'rlw-ticket-perf', 'aria-hidden': true }),
-                      h('span', { className: 'rlw-ticket-cta' }, ticketChapter.read ? '再读一遍' : '先读一节', h(Icon, { name: 'arrow', size: 14 })),
-                    ) : null,
-                  ),
-                  h('section', { className: 'rlw-pouch', 'aria-label': '我的行囊' },
-                    h('div', { className: 'rlw-pouch-head' },
-                      h('div', { className: 'rlw-pouch-heading' },
-                        h('span', { className: 'rlw-pouch-title' }, '我的行囊'),
-                        h('span', { className: 'rlw-pouch-hint' }, '路上带回来的东西'),
-                      ),
-                      h('span', { className: 'rlw-pouch-summary' }, personalSummary),
-                    ),
-                    h('div', { className: 'rlw-pouch-grid' },
-                      latestNote
-                        ? h('button', {
-                            type: 'button',
-                            className: 'rlw-pouch-card',
-                            title: '回到这一章',
-                            onClick: () => pickChapter(latestNote.chapterId),
-                          },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'note', size: 14 }), '最近一条边注'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, latestNote.body),
-                            h('span', { className: 'rlw-pouch-card-meta' },
-                              latestNoteChapterIndex >= 0 ? `第 ${latestNoteChapterIndex + 1} 章 · 你留下的` : '你留下的',
-                            ),
-                          )
-                        : h('button', {
-                            type: 'button',
-                            className: 'rlw-pouch-card is-empty',
-                            onClick: continueReading,
-                            disabled: chapters.length === 0,
-                          },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'note', size: 14 }), '最近一条边注'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, '还没有便签。读的时候顺手留一句，它就长在这里。'),
-                            h('span', { className: 'rlw-pouch-card-meta' }, '去留第一句 →'),
-                          ),
-                      latestConcept
-                        ? h('button', {
-                            type: 'button',
-                            className: 'rlw-pouch-card',
-                            title: '在知识树里查看这个概念',
-                            onClick: () => {
-                              setTreeFocus(latestConcept.id)
-                              setTreeSelection(`node:${latestConcept.id}`)
-                              setMode('tree')
-                              setMapOpen(false)
-                            },
-                          },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'tree', size: 14 }), '知识树里的新概念'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, latestConcept.title),
-                            h('span', { className: 'rlw-pouch-card-meta' }, latestConcept.definition || '待确认'),
-                          )
-                        : h('button', {
-                            type: 'button',
-                            className: 'rlw-pouch-card is-empty',
-                            onClick: continueReading,
-                            disabled: chapters.length === 0,
-                          },
-                            h('span', { className: 'rlw-pouch-card-kicker' }, h(Icon, { name: 'tree', size: 14 }), '知识树里的新概念'),
-                            h('strong', { className: 'rlw-pouch-card-body' }, '知识树还空着。读完一节，概念会自己长出来。'),
-                            h('span', { className: 'rlw-pouch-card-meta' }, '去读一节 →'),
-                          ),
-                    ),
-                  ),
-                  h('section', { className: 'rlw-section' },
-                    h('div', { className: 'rlw-section-head' },
-                      h('div', null, h('h2', null, '沿途章节'), h('p', null, '每一章都在左侧路线上。读完一章，落下一枚金币。')),
-                      h('button', { type: 'button', className: 'rlw-link', onClick: () => setMode('reader') }, '进入阅读', h(Icon, { name: 'arrow', size: 13 })),
-                    ),
-                    chapters.length === 0
-                      ? h('div', { className: 'rlw-empty-paper' }, '还没有找到章节内容。')
-                      : h('div', { className: 'rlw-level-grid' },
-                        chapters.map((item, index) => {
-                          const coins = chapterCoins.find((entry) => entry.id === item.id)?.lights || []
-                          return h('button', {
-                            key: item.id,
-                            type: 'button',
-                            className: 'rlw-level',
-                            onClick: () => pickChapter(item.id),
-                          },
-                            h('span', { className: 'rlw-level-num' }, String(index + 1).padStart(2, '0')),
-                            h('span', { className: 'rlw-level-body' },
-                              h('span', { className: 'rlw-level-kicker' }, `第 ${index + 1} 章 · ${item.sections ? `${item.sections} 节` : `${item.hours || '—'}h`}`),
-                              h('strong', null, chapterShortTitle(item.title)),
-                              h('span', { className: 'rlw-level-meta' }, `${item.read ? '已读' : '未读'} · ${item.notes || 0} 条边注`),
-                              h('span', { className: 'rlw-level-coins' }, coins.map((lit, coinIndex) => h(CoinIcon, { key: coinIndex, lit, size: 14 }))),
-                            ),
-                            h(Icon, { name: 'arrow', size: 18, className: 'rlw-level-arrow' }),
-                          )
-                        }),
-                      ),
-                  ),
-                  h('section', { className: 'rlw-section' },
-                    h('div', { className: 'rlw-section-head' },
-                      h('div', null, h('h2', null, '知识树正在长'), h('p', null, '从读过的章节里长出来的概念、论文和它们之间的关系。')),
-                      h('button', { type: 'button', className: 'rlw-link', onClick: () => setMode('tree') }, '打开知识树', h(Icon, { name: 'arrow', size: 13 })),
-                    ),
-                    (activeTreeNodes.length > 0)
-                      ? h('div', { className: 'rlw-wiki-grid' },
-                        activeTreeNodes
-                          .slice()
-                          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
-                          .slice(0, 4)
-                          .map((node) => h('button', {
-                            key: node.id,
-                            type: 'button',
-                            className: `rlw-wiki-card${node.status === 'proposed' ? ' is-proposed' : ''}${node.status === 'proposed' && !treeShowProposed ? ' is-hidden' : ''}`,
-                            onClick: () => {
-                              setTreeFocus(node.id)
-                              setTreeSelection(`node:${node.id}`)
-                              setMode('tree')
-                              setMapOpen(false)
-                            },
-                          },
-                            h('span', { className: 'rlw-wiki-card-type' }, node.type === 'paper' ? '论文' : '概念', node.status === 'proposed' ? ' · 待确认' : ''),
-                            h('strong', null, node.title),
-                            h('span', { className: 'rlw-wiki-card-sum' }, node.type === 'paper' ? [node.authors && node.authors[0], node.year].filter(Boolean).join(' · ') : (node.definition || '')),
-                            h('small', null, `${(node.sources || []).length} 处来源${weakKeySet.has(`${node.type}:${node.id}`) ? ' · 薄弱' : ''}`),
-                          )),
-                      )
-                      : h('div', { className: 'rlw-empty-paper' }, '知识树还空着。读完一节，概念会自己长出来；也可以点「整理本章」手动补一次。'),
-                  ),
-                ),
-              ),
+          mode === 'reader' && mapOpen ? h('div', { className: 'rlw-route-layer' },
+            h('div', { className: `rlw-rw${narrow ? ' is-narrow' : ''}${routeMapTight ? ' is-tight' : ''}` },
+              h(RoutePlan, {
+                open: mapOpen,
+                items: routeMapItems,
+                activeIndex: routeMapActiveIndex,
+                nextIndex: routeMapNextIndex,
+                readCount,
+                chapterCount: chapters.length,
+                countLabel: 'CHAPTERS',
+                panelWidth,
+                coinsLit,
+                totalCoins,
+                showPet: true,
+                direct: true,
+                hint: '点站台 → 打开该章；两端回总览 / 去知识树',
+                onPick: pickFromRouteMap,
+                onClose: () => setMapOpen(false),
+                onPlay: () => { setMazeGameOpen(true); setMapOpen(false) },
+              }),
             ),
+          ) : null,
+          h('div', { className: 'rlw-stage' },
+            mode === 'home' ? h('div', { className: 'rlw-view rlw-home-view', style: { display: 'flex' } },
+              h(HomeRunway, {
+                chapters,
+                ticketIndex,
+                treeStates: treeChapterStates,
+                readCount,
+                loading,
+                inputEnabled: !reviewOpen && !mapOpen && !mazeGameOpen,
+                mapOpen,
+                onOpen: pickChapter,
+                onRefresh: refresh,
+                onMapClose: () => setMapOpen(false),
+                onPlayMaze: () => { setMazeGameOpen(true); setMapOpen(false) },
+              }),
+            ) : null,
 
             h('div', { className: 'rlw-view rlw-tree-view', style: { display: mode === 'tree' ? 'flex' : 'none' } },
               h('main', { className: 'rlw-main rlw-tree-main' },
@@ -6045,7 +7183,7 @@ window.__ModuleLoader__.load({
                         }),
                       ),
                       h('button', { type: 'button', className: 'rlw-d-map-btn', onClick: () => setMapOpen(true) },
-                        h('span', null, '打开路线图'), h(Icon, { name: 'arrow', size: 14 })),
+                        h('span', null, '打开全程航迹'), h(Icon, { name: 'arrow', size: 14 })),
                     ),
                     h('div', { className: 'rlw-d-main' },
                       h('article', { className: 'rlw-article rlw-reading', lang: 'zh-CN' },
@@ -6215,8 +7353,8 @@ window.__ModuleLoader__.load({
                 ) : h('div', { className: 'rlw-empty' },
                   h('span', { className: 'rlw-empty-icon' }, h(Icon, { name: chapterId ? 'refresh' : 'reader', size: 26, className: chapterId ? 'rlw-spin' : undefined })),
                   h('h2', null, chapterId ? '正在翻开这一章…' : '选一章开始'),
-                  h('p', null, chapterId ? '正文和页边批注马上加载好。' : '打开路线图，挑一站开始。'),
-                  !chapterId ? h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setMapOpen(true) }, '打开路线图') : null,
+                  h('p', null, chapterId ? '正文和页边批注马上加载好。' : '打开全程航迹，挑一站开始。'),
+                  !chapterId ? h('button', { type: 'button', className: 'rlw-btn primary', onClick: () => setMapOpen(true) }, '打开全程航迹') : null,
                 ),
               ),
               tocOpen && chapterView.toc.length ? h('div', { className: 'rlw-d-toc-layer' },
@@ -6785,6 +7923,7 @@ window.__ModuleLoader__.load({
       return { seed, maze, stars, optimal: gameOptimalSteps(maze, stars) }
     }
 
+    // Legacy reader/tree route map. Kept for history only; the reader renders RoutePlan (docs/design/28).
     function CourseMap(props) {
       const [hop, setHop] = React.useState(0)
       const chapters = props.chapters || []
@@ -10810,6 +11949,8 @@ window.__ModuleLoader__.load({
         .rlw-d-reader .rlw-icon-btn:active { transform:translate(2px,2px); }
         .rlw-d-reader .rlw-icon-btn svg { width:15px; height:15px; }
         .rlw-d-reader .rlw-map-toggle { display:inline-flex; width:auto; flex:0 0 auto; padding:0 9px; gap:5px; }
+        .rlw-d-reader .rlw-map-toggle.is-open { background:var(--d-ink); color:#fff; border-color:var(--d-ink); box-shadow:2px 2px 0 var(--d-tint); }
+        .rlw-d-reader .rlw-map-toggle.is-open:hover { background:var(--d-primary-deep); color:#fff; border-color:var(--d-ink); }
         .rlw-map-toggle-label { display:none; font-size:11.5px; font-weight:700; white-space:nowrap; }
         .rlw-d-reader .rlw-map-toggle-label { display:inline; }
         .rlw-d-reader .rlw-map-toggle svg { width:14px; height:14px; }
@@ -11473,7 +12614,7 @@ window.__ModuleLoader__.load({
            视觉沿用阅读页的「黑场 + 电光蓝」，树页里黑场只给图，检查卡仍是白纸。
            ============================================================ */
         .rlw-tree-view {
-          --tr-ink:#0f1115; --tr-paper:#fffdf7; --tr-paper-2:#f4efe1; --tr-line:#e2dac8;
+          --tr-ink:#0f1115; --tr-paper:#ffffff; --tr-paper-2:#f4f6fb; --tr-line:#e4e7ee;
           --tr-blue:#3562d8; --tr-blue-deep:#2c50bb; --tr-electric:#5f85ff; --tr-sky:#a9c2ff; --tr-tint:#dbe7ff;
           --tr-red:#c2412f; --tr-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
           --tr-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -11481,7 +12622,7 @@ window.__ModuleLoader__.load({
         }
         .rlw-tree-view .rlw-tree-main {
           width:100%; max-width:none; margin:0; padding:24px 26px 80px;
-          background:#f6f2e8; color:var(--tr-ink);
+          background:#ffffff; color:var(--tr-ink);
           font-family:var(--tr-sans);
           display:flex; flex-direction:column; gap:18px;
         }
@@ -11570,7 +12711,7 @@ window.__ModuleLoader__.load({
         .rlw-tree-view .rlw-tree-index-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; font-weight:600; }
         .rlw-tree-view .rlw-tree-index-item small { flex:0 0 auto; color:#8a8f98; font-size:9px; }
         .rlw-tree-view .rlw-tree-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:var(--tr-blue); }
-        .rlw-tree-view .rlw-tree-dot.is-paper { background:#8a5a20; }
+        .rlw-tree-view .rlw-tree-dot.is-paper { background:#414b5e; }
         .rlw-tree-view .rlw-tree-dot.is-proposed { background:#fff; border:1.5px dashed var(--tr-blue); }
         .rlw-tree-view .rlw-tree-dot.is-weak { background:var(--tr-red); }
 
@@ -11584,7 +12725,7 @@ window.__ModuleLoader__.load({
           background-image:linear-gradient(rgba(95,133,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(95,133,255,.08) 1px, transparent 1px);
           background-size:32px 32px;
         }
-        .rlw-tree-view .rlw-tree-canvas::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 50%, rgba(53,98,216,.18), transparent 62%); }
+        .rlw-tree-view .rlw-tree-canvas::after { display:none; }
         .rlw-tree-view .rlw-tree-lines { position:absolute; inset:0; width:100%; height:100%; }
         .rlw-tree-view .rlw-tree-line { stroke:#5f85ff; stroke-width:1.4; opacity:.75; }
         .rlw-tree-view .rlw-tree-line.is-proposed { stroke:#a9c2ff; stroke-dasharray:5 5; opacity:.85; }
@@ -11598,7 +12739,7 @@ window.__ModuleLoader__.load({
           transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
         }
         .rlw-tree-view .rlw-tree-node:hover { transform:translate(-50%, -50%) translateY(-2px); background:#f2f6ff; }
-        .rlw-tree-view .rlw-tree-node.is-paper { background:#f5efe2; box-shadow:3px 3px 0 rgba(170,128,70,.6); }
+        .rlw-tree-view .rlw-tree-node.is-paper { background:#f4f6fb; box-shadow:3px 3px 0 rgba(95,133,255,.45); }
         .rlw-tree-view .rlw-tree-node.is-proposed { border-style:dashed; background:#eef3ff; }
         .rlw-tree-view .rlw-tree-node.is-focus { border-color:#fff; background:var(--tr-electric); color:#fff; box-shadow:0 0 0 3px var(--tr-ink), 0 0 0 5px var(--tr-electric), 5px 5px 0 rgba(169,194,255,.6); z-index:4; }
         .rlw-tree-view .rlw-tree-node.is-focus .rlw-tree-node-kind { color:#dbe7ff; }
@@ -11731,6 +12872,344 @@ window.__ModuleLoader__.load({
           .rlw-tree-view .rlw-tree-node { width:100px; }
           .rlw-tree-view .rlw-tree-node-kind { font-size:7.5px; }
           .rlw-tree-view .rlw-tree-stats { gap:5px; }
+        }
+
+        /* ── 顶栏：首页 / 知识树的 D 主题（阅读页已有自己的 D 顶栏）──────── */
+        .rlw-head.rlw-d-header {
+          --d-ink:#0f1115; --d-body:#2c3037; --d-muted:#5f6673; --d-faint:#6c737f;
+          --d-line:#0f1115; --d-hair:#e4e7ee; --d-paper:#fff; --d-tint:#dbe7ff; --d-marker:#c9dcff;
+          --d-primary:#3562d8; --d-primary-deep:#2c50bb; --d-blue:#4176e6; --d-electric:#5f85ff; --d-sky:#a9c2ff;
+          --d-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+          --d-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+          height:58px; flex:0 0 58px; gap:20px; padding:0 22px;
+          border-bottom:2px solid var(--d-ink); background:#fff; color:var(--d-ink);
+          box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; font-family:var(--d-sans);
+        }
+        .rlw-d-header .rlw-brand { gap:9px; color:var(--d-ink); }
+        .rlw-d-header .rlw-logo { width:29px; height:29px; flex:0 0 29px; border:0; border-radius:0; clip-path:none; background:var(--d-ink); color:var(--d-tint); box-shadow:none; filter:none; }
+        .rlw-d-header .rlw-logo::after { display:none; }
+        .rlw-d-header .rlw-logo svg { width:17px; height:17px; }
+        .rlw-d-header .rlw-brand-text { gap:1px; }
+        .rlw-d-header .rlw-brand-text b { font-size:12.5px; font-weight:800; letter-spacing:.01em; color:var(--d-ink); }
+        .rlw-d-header .rlw-brand-text small { display:block; font-family:var(--d-mono); font-size:9.5px; letter-spacing:.06em; color:var(--d-muted); }
+        .rlw-d-header .rlw-tabs { display:flex; align-items:center; gap:7px; height:auto; padding:0; border:0; border-radius:0; background:none; }
+        .rlw-d-header .rlw-tab { position:relative; height:30px; padding:0 10px; display:inline-flex; align-items:center; gap:5px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:12px; font-weight:700; box-shadow:2px 2px 0 var(--d-ink); transition:background .1s ease, transform .1s ease, box-shadow .1s ease; }
+        .rlw-d-header .rlw-tab span { display:inline; }
+        .rlw-d-header .rlw-tab svg { display:none; }
+        .rlw-d-header .rlw-tab:hover { background:#eef4ff; color:var(--d-ink); }
+        .rlw-d-header .rlw-tab:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-header .rlw-tab.on { background:var(--d-ink); color:var(--d-tint); box-shadow:2px 2px 0 var(--d-tint); font-weight:700; }
+        .rlw-d-header .rlw-tab.on::after { display:none; }
+        .rlw-d-header .rlw-head-right { gap:7px; }
+        .rlw-d-header .rlw-icon-btn { width:30px; height:30px; flex:0 0 30px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); transition:background .1s ease, transform .1s ease; }
+        .rlw-d-header .rlw-icon-btn:hover { background:var(--d-tint); color:var(--d-ink); border-color:var(--d-ink); }
+        .rlw-d-header .rlw-icon-btn:active { transform:translate(2px,2px); }
+        .rlw-d-header .rlw-icon-btn svg { width:15px; height:15px; }
+        .rlw-d-header .rlw-map-toggle { display:inline-flex; width:auto; flex:0 0 auto; padding:0 9px; gap:5px; }
+        .rlw-d-header .rlw-map-toggle.is-open { background:var(--d-ink); color:#fff; border-color:var(--d-ink); box-shadow:2px 2px 0 var(--d-tint); }
+        .rlw-d-header .rlw-map-toggle.is-open:hover { background:var(--d-primary-deep); color:#fff; border-color:var(--d-ink); }
+        .rlw-d-header .rlw-map-toggle-label { display:inline; font-size:11px; font-weight:700; }
+        .rlw-d-header .rlw-coin-chip { display:none; }
+        .rlw-d-header .rlw-btn.review { height:30px; padding:0 7px 0 8px; border:1.5px solid var(--d-ink); border-radius:0; background:var(--d-primary); color:#fff; font-size:11.5px; font-weight:800; box-shadow:2px 2px 0 var(--d-ink); }
+        .rlw-d-header .rlw-btn.review:hover { background:var(--d-primary-deep); color:#fff; border-color:var(--d-ink); }
+        .rlw-d-header .rlw-btn.review:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--d-ink); }
+        .rlw-d-header .rlw-btn.review svg { width:14px; height:14px; }
+        .rlw-d-header .rlw-due-badge { min-width:17px; height:17px; padding:0 3px; border-radius:0; background:#fff; color:var(--d-primary); font-family:var(--d-mono); font-size:9.5px; line-height:1; }
+        .rlw-d-header .rlw-review-quiet { height:30px; border:1.5px solid var(--d-ink); border-radius:0; background:#fff; color:var(--d-ink); font-size:11.5px; font-weight:800; }
+        .rlw-d-header .rlw-review-quiet:hover { background:var(--d-tint); border-color:var(--d-ink); color:var(--d-ink); }
+        .rlw-d-header .rlw-review-quiet:active { transform:translate(2px,2px); }
+        .rlw-d-header button:focus-visible { outline:2px solid var(--d-blue); outline-offset:2px; }
+        .rlw-d-reader .rlw-logo { clip-path:none; }
+        .rlw-narrow .rlw-d-header { gap:8px; padding:0 12px; }
+        .rlw-narrow .rlw-d-header .rlw-brand-text small { display:none; }
+        .rlw-narrow .rlw-d-header .rlw-tabs { gap:5px; }
+        .rlw-narrow .rlw-d-header .rlw-tab { padding:0 8px; }
+        .rlw-narrow .rlw-d-header .rlw-tab span { display:inline; }
+        .rlw-narrow .rlw-d-header .rlw-tab:not(.on) { display:none; }
+        .rlw-narrow .rlw-d-header .rlw-map-toggle-label { display:none; }
+        .rlw-narrow .rlw-d-header .rlw-map-toggle { width:30px; padding:0; }
+        .rlw-home-mode .rlw-pet { display:none; }
+
+        /* ── 首页 · 远征航道：D 主题（docs/design/26、27）────────────────── */
+        .rlw-rw {
+          --rw-ink:#0f1115; --rw-body:#2c3037; --rw-muted:#5f6673; --rw-faint:#6c737f;
+          --rw-line:#0f1115; --rw-hair:#e4e7ee; --rw-paper:#fff; --rw-tint:#dbe7ff; --rw-marker:#c9dcff;
+          --rw-primary:#3562d8; --rw-primary-deep:#2c50bb; --rw-blue:#4176e6; --rw-electric:#5f85ff; --rw-sky:#a9c2ff;
+          --rw-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+          --rw-mono:"DejaVu Sans Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+          --sans:var(--rw-sans); --serif:var(--rw-sans); --mono:var(--rw-mono); --display:var(--rw-sans);
+          --rw-ch-primary:#3562d8; --rw-ch-primary-deep:#2c50bb; --rw-ch-blue:#4176e6; --rw-ch-electric:#5f85ff; --rw-ch-sky:#a9c2ff; --rw-ch-tint:#dbe7ff; --rw-ch-marker:#c9dcff;
+          position:relative; flex:1; min-height:0; height:100%; overflow:hidden; isolation:isolate;
+          background:var(--rw-ink); color:#fff; font-family:var(--rw-sans); font-size:14px; line-height:1.5;
+        }
+        .rlw-rw *, .rlw-rw *::before, .rlw-rw *::after { box-sizing:border-box; }
+        .rlw-rw button { font-family:inherit; -webkit-tap-highlight-color:transparent; }
+        .rlw-rw kbd { margin:0 2px; padding:1px 4px; border:1px solid currentColor; border-radius:0; background:transparent; color:inherit; font-family:var(--rw-mono); font-size:9px; line-height:1.25; }
+        .rlw-rw.is-list { display:flex; flex-direction:column; overflow:hidden; background:var(--rw-paper); color:var(--rw-ink); }
+
+        .rlw-rw [data-rw-palette="blue"], .rlw-rw[data-rw-active="blue"] { --rw-rgb:95,133,255; --rw-ch-primary:#3562d8; --rw-ch-primary-deep:#2c50bb; --rw-ch-blue:#4176e6; --rw-ch-electric:#5f85ff; --rw-ch-sky:#a9c2ff; --rw-ch-tint:#dbe7ff; --rw-ch-marker:#c9dcff; }
+        .rlw-rw [data-rw-palette="red"], .rlw-rw[data-rw-active="red"] { --rw-rgb:255,111,94; --rw-ch-primary:#c0392b; --rw-ch-primary-deep:#9f2b21; --rw-ch-blue:#e25647; --rw-ch-electric:#ff6f5e; --rw-ch-sky:#ffb4a8; --rw-ch-tint:#ffe0db; --rw-ch-marker:#ffc9c0; }
+        .rlw-rw [data-rw-palette="green"], .rlw-rw[data-rw-active="green"] { --rw-rgb:99,226,155; --rw-ch-primary:#1f7a4c; --rw-ch-primary-deep:#155f3a; --rw-ch-blue:#2da468; --rw-ch-electric:#63e29b; --rw-ch-sky:#b4f4cd; --rw-ch-tint:#dbf6e6; --rw-ch-marker:#c6f1d7; }
+        .rlw-rw [data-rw-palette="magenta"], .rlw-rw[data-rw-active="magenta"] { --rw-rgb:255,115,198; --rw-ch-primary:#b02a6b; --rw-ch-primary-deep:#8c2056; --rw-ch-blue:#d24a8d; --rw-ch-electric:#ff73c6; --rw-ch-sky:#ffbce2; --rw-ch-tint:#ffe0ef; --rw-ch-marker:#ffc9e4; }
+        .rlw-rw [data-rw-palette="amber"], .rlw-rw[data-rw-active="amber"] { --rw-rgb:255,181,46; --rw-ch-primary:#a65a00; --rw-ch-primary-deep:#844700; --rw-ch-blue:#d17a1a; --rw-ch-electric:#ffb52e; --rw-ch-sky:#ffd79e; --rw-ch-tint:#ffe9cb; --rw-ch-marker:#ffd9a6; }
+        .rlw-rw [data-rw-palette="violet"], .rlw-rw[data-rw-active="violet"] { --rw-rgb:183,156,255; --rw-ch-primary:#5a3fc0; --rw-ch-primary-deep:#4830a0; --rw-ch-blue:#7c5ee0; --rw-ch-electric:#b79cff; --rw-ch-sky:#d9ccff; --rw-ch-tint:#e8e0ff; --rw-ch-marker:#d8ccff; }
+
+        .rlw-rw-scene { position:absolute; inset:0; z-index:1; overflow:hidden; background:var(--rw-ink); pointer-events:none; }
+        .rlw-rw-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+        .rlw-rw-card-layer { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+
+        /* top-left HUD: type on the black cover */
+        .rlw-rw-top { position:absolute; left:0; right:0; top:0; z-index:30; padding:18px 22px 0; pointer-events:none; }
+        .rlw-rw-intro { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; max-width:480px; }
+        .rlw-rw-kicker { display:inline-flex; align-items:center; gap:7px; color:var(--rw-sky); font-family:var(--rw-mono); font-size:9.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+        .rlw-rw-kicker::before { content:""; width:18px; height:2px; flex:none; background:var(--rw-sky); }
+        .rlw-rw-title { margin:0; color:#fff; font-family:var(--rw-sans); font-size:34px; font-weight:900; line-height:1.04; letter-spacing:-.04em; text-wrap:balance; }
+        .rlw-rw-progress { width:min(340px,100%); display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+        .rlw-rw-progress-head { display:flex; justify-content:space-between; gap:12px; color:var(--rw-sky); font-family:var(--rw-mono); font-size:9px; letter-spacing:.05em; }
+        .rlw-rw-progress-head b { color:#fff; font-weight:700; }
+        .rlw-rw-progress-track { display:flex; gap:3px; height:8px; }
+        .rlw-rw-progress-seg { flex:1; height:100%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.42); }
+        .rlw-rw-progress-seg.is-read { background:var(--rw-ch-electric); border-color:var(--rw-ch-electric); }
+        .rlw-rw-progress-seg.is-active { outline:2px solid #fff; outline-offset:2px; }
+
+        /* paper chapter card with black field mast */
+        .rlw-rw-card { position:absolute; left:50%; top:47%; width:var(--rw-card-width, 900px); pointer-events:auto; cursor:pointer; transform:translate(-50%,-50%) scale(.001); transform-origin:center center; visibility:hidden; padding:0; border:2px solid var(--rw-ink); border-radius:0; background:#fff; box-shadow:7px 7px 0 var(--rw-ch-electric); filter:none; }
+        .rlw-rw-card-inner { position:relative; display:flex; flex-direction:column; padding:0; background:#fff; color:var(--rw-ink); }
+        .rlw-rw-card.is-static { position:relative; left:auto; top:auto; width:100%; max-width:940px; margin:0 auto; transform:none; visibility:visible; cursor:pointer; box-shadow:6px 6px 0 var(--rw-ch-electric); }
+        .rlw-rw-card-mast { display:flex; flex-direction:column; gap:10px; padding:16px 20px 13px; background:var(--rw-ink); color:#fff; }
+        .rlw-rw-card-mast-main { display:flex; align-items:flex-end; gap:14px; min-width:0; }
+        .rlw-rw-card-no { flex:none; color:var(--rw-ch-electric); font-family:var(--rw-sans); font-size:70px; font-weight:900; line-height:.82; letter-spacing:-.08em; }
+        .rlw-rw-card-mast-copy { display:flex; flex-direction:column; gap:6px; min-width:0; }
+        .rlw-rw-card-kicker { color:var(--rw-ch-sky); font-family:var(--rw-mono); font-size:8.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+        .rlw-rw-card-title { margin:0; color:#fff; font-family:var(--rw-sans); font-size:30px; font-weight:900; line-height:1.16; letter-spacing:-.035em; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .rlw-rw-card-meta-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+        .rlw-rw-card-state, .rlw-rw-card-next { display:inline-flex; align-items:center; min-height:19px; padding:1px 6px; border:1.5px solid #fff; border-radius:0; background:#fff; color:var(--rw-ink); font-family:var(--rw-mono); font-size:8.5px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; line-height:1.2; }
+        .rlw-rw-card-state.is-read { border-color:var(--rw-ch-electric); background:var(--rw-ch-electric); color:var(--rw-ink); }
+        .rlw-rw-card-next { border-color:var(--rw-sky); background:transparent; color:var(--rw-sky); }
+        .rlw-rw-card-meta { margin-left:auto; color:var(--rw-sky); font-family:var(--rw-mono); font-size:8.5px; letter-spacing:.03em; white-space:nowrap; }
+        .rlw-rw-card-body { display:flex; flex-direction:column; gap:12px; padding:16px 20px 16px; background:#fff; color:var(--rw-ink); border-top:4px solid var(--rw-ch-primary); }
+        .rlw-rw-card-question { margin:0; padding:10px 12px; border:0; border-radius:0; background:var(--rw-ink); color:#fff; font-family:var(--rw-sans); font-size:14px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .rlw-rw-card-question span { display:block; margin-bottom:3px; color:var(--rw-sky); font-family:var(--rw-mono); font-size:8.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+        .rlw-rw-card-toc { display:flex; flex-direction:column; gap:5px; }
+        .rlw-rw-card-toc-label { color:var(--rw-muted); font-family:var(--rw-mono); font-size:8.5px; letter-spacing:.05em; text-transform:uppercase; }
+        .rlw-rw-card-toc-list { margin:0; padding:0; list-style:none; columns:2; column-gap:24px; }
+        .rlw-rw-card-toc-list li { display:flex; align-items:baseline; gap:6px; min-width:0; padding:3px 0; break-inside:avoid; border-bottom:1px solid var(--rw-hair); }
+        .rlw-rw-card-sec-no { flex:none; color:var(--rw-muted); font-family:var(--rw-mono); font-size:8.5px; letter-spacing:.02em; }
+        .rlw-rw-card-sec-title { min-width:0; color:var(--rw-body); font-size:12px; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rlw-rw-card-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; border-top:1.5px solid var(--rw-ink); }
+        .rlw-rw-card-note { min-width:0; color:var(--rw-muted); font-size:10.5px; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rlw-rw-cta { flex:none; height:34px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border:1.5px solid var(--rw-ink); border-radius:0; background:#fff; color:var(--rw-ink); font-family:var(--rw-sans); font-size:11.5px; font-weight:800; letter-spacing:.01em; cursor:pointer; box-shadow:3px 3px 0 var(--rw-ink); transition:transform .1s ease, box-shadow .1s ease, background .12s ease; }
+        .rlw-rw-cta:hover { background:var(--rw-tint); }
+        .rlw-rw-cta:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--rw-ink); }
+        .rlw-rw-cta.is-ready { border-color:var(--rw-ink); background:var(--rw-primary); color:#fff; }
+        .rlw-rw-cta.is-ready:hover { background:var(--rw-primary-deep); }
+        .rlw-rw-cta kbd { border-color:rgba(255,255,255,.65); color:#fff; font-size:9px; padding:1px 4px; }
+        .rlw-rw .rlw-rw-cta:focus-visible { outline:2px solid var(--rw-blue); outline-offset:2px; }
+
+        /* bottom control bar: a white paper strip */
+        .rlw-rw-bottom { position:absolute; left:0; right:0; bottom:0; z-index:30; display:flex; flex-direction:column; gap:6px; padding:9px 20px 10px; background:var(--rw-paper); color:var(--rw-ink); border-top:2px solid var(--rw-ink); pointer-events:none; }
+        .rlw-rw-bottom > * { pointer-events:auto; }
+        .rlw-rw-deck { display:flex; align-items:center; gap:14px; min-width:0; }
+        .rlw-rw-phase { flex:none; display:flex; align-items:center; gap:7px; min-width:0; color:var(--rw-muted); font-family:var(--rw-mono); font-size:9.5px; letter-spacing:.03em; }
+        .rlw-rw-phase-dot { flex:none; width:7px; height:7px; background:var(--rw-ch-primary); }
+        .rlw-rw-phase-label { color:var(--rw-ink); font-weight:700; }
+        .rlw-rw-phase-chapter { display:inline-flex; align-items:center; gap:7px; min-width:0; max-width:280px; color:var(--rw-body); font-family:var(--rw-sans); font-size:11px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .rlw-rw-phase-chapter b { flex:none; color:var(--rw-ch-primary); font-family:var(--rw-mono); font-size:10px; }
+        /* bottom route strip: the runway at thumbnail scale */
+        .rlw-rw-rail { flex:1; min-width:0; display:flex; align-items:flex-end; gap:0; overflow-x:auto; padding:2px 0 0; scrollbar-width:none; }
+        .rlw-rw-rail::-webkit-scrollbar { display:none; }
+        .rlw-rw-rail-stop { position:relative; flex:1 1 0; min-width:28px; height:34px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; padding:0 2px; border:0; border-radius:0; background:transparent; color:var(--rw-muted); cursor:pointer; }
+        .rlw-rw-rail-pin { position:relative; width:100%; height:18px; display:flex; align-items:center; justify-content:center; }
+        .rlw-rw-rail-line { position:absolute; top:50%; left:0; right:0; height:2px; background:rgba(15,17,21,.22); transform:translateY(-50%); }
+        .rlw-rw-rail-stop:first-child .rlw-rw-rail-line { left:50%; }
+        .rlw-rw-rail-stop:last-child .rlw-rw-rail-line { right:50%; }
+        .rlw-rw-rail-node { position:relative; z-index:1; width:8px; height:8px; border:1.5px solid var(--rw-ch-primary); background:#fff; transition:transform .12s ease; }
+        .rlw-rw-rail-stop.is-read .rlw-rw-rail-node { background:var(--rw-ch-primary); }
+        .rlw-rw-rail-stop.is-active .rlw-rw-rail-node { width:12px; height:12px; border:2px solid var(--rw-ink); background:var(--rw-ch-primary); box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--rw-ink); }
+        .rlw-rw-rail-stop.is-next:not(.is-active) .rlw-rw-rail-node { border-color:var(--rw-blue); box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--rw-blue); }
+        .rlw-rw-rail-no { color:var(--rw-muted); font-family:var(--rw-mono); font-size:8.5px; font-weight:700; line-height:1; letter-spacing:.02em; }
+        .rlw-rw-rail-stop.is-read .rlw-rw-rail-no { color:var(--rw-ink); }
+        .rlw-rw-rail-stop.is-active .rlw-rw-rail-no { color:var(--rw-ink); }
+        .rlw-rw-rail-stop:hover .rlw-rw-rail-node { transform:scale(1.2); }
+        .rlw-rw-rail-stop:active .rlw-rw-rail-node { transform:scale(.9); }
+        .rlw-rw-hints { color:var(--rw-faint); font-family:var(--rw-mono); font-size:8.5px; line-height:1.5; letter-spacing:.02em; }
+        .rlw-rw :is(.rlw-rw-rail-stop, .rlw-rw-chip):focus-visible { outline:2px solid var(--rw-blue); outline-offset:2px; }
+
+        /* route map: the same runway, seen as a full-stage flight plan */
+        .rlw-rw-plan { position:absolute; inset:0; z-index:41; display:flex; flex-direction:column; padding:22px 28px 18px; background:var(--rw-ink); color:#fff; overflow:hidden; animation:rlw-rw-plan-in .18s ease-out both; }
+        .rlw-rw-plan::before { content:""; position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(rgba(95,133,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(95,133,255,.10) 1px, transparent 1px); background-size:48px 48px; opacity:.75; }
+        .rlw-rw-plan > * { position:relative; z-index:1; }
+        .rlw-rw-plan-head { flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:14px; border-bottom:2px solid rgba(255,255,255,.24); }
+        .rlw-rw-plan-titleblock { min-width:0; }
+        .rlw-rw-plan-kicker { display:block; color:var(--rw-sky); font-family:var(--rw-mono); font-size:9px; font-weight:700; letter-spacing:.09em; }
+        .rlw-rw-plan-head h2 { margin:4px 0 0; color:#fff; font-size:32px; font-weight:900; line-height:1.05; letter-spacing:-.04em; }
+        .rlw-rw-plan-summary { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 18px; margin-left:auto; padding-top:8px; color:#fff; font-family:var(--rw-mono); font-size:9.5px; letter-spacing:.04em; }
+        .rlw-rw-plan-summary b { margin-right:4px; color:var(--rw-sky); font-weight:700; }
+        .rlw-rw-plan-close { width:30px; height:30px; flex:none; display:grid; place-items:center; border:1.5px solid rgba(255,255,255,.65); border-radius:0; background:transparent; color:#fff; cursor:pointer; }
+        .rlw-rw-plan-close:hover { background:#fff; color:var(--rw-ink); }
+        .rlw-rw-plan-stage { min-height:0; flex:1; display:flex; flex-direction:column; padding:22px 0 18px; }
+        .rlw-rw-plan-empty { margin:auto; color:#9aa8c6; font-family:var(--rw-mono); font-size:10px; }
+        .rlw-rw-plan-route { display:flex; align-items:stretch; width:100%; flex:1; min-height:0; padding:0 6px; overflow:visible; }
+        .rlw-rw-plan-stop { position:relative; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:0 6px 10px; border:0; border-radius:0; background:rgba(var(--rw-rgb),.06); color:var(--rw-sky); text-align:center; cursor:pointer; transition:background .12s ease; }
+        .rlw-rw-plan-stop + .rlw-rw-plan-stop { border-left:1px solid rgba(169,194,255,.12); }
+        .rlw-rw-plan-stop:hover { background:rgba(var(--rw-rgb),.13); }
+        .rlw-rw-plan-stop-rail { position:relative; width:100%; height:16px; display:flex; align-items:center; justify-content:center; }
+        .rlw-rw-plan-stop-line { position:absolute; top:50%; left:-6px; right:-6px; height:2px; background:rgba(169,194,255,.38); transform:translateY(-50%); }
+        .rlw-rw-plan-stop:first-child .rlw-rw-plan-stop-line { left:50%; }
+        .rlw-rw-plan-stop:last-child .rlw-rw-plan-stop-line { right:50%; }
+        .rlw-rw-plan-stop-node { position:relative; z-index:1; width:13px; height:13px; border:2px solid var(--rw-ch-electric); background:var(--rw-ink); box-shadow:0 0 0 2px var(--rw-ink); }
+        .rlw-rw-plan-stop.is-read .rlw-rw-plan-stop-node { background:var(--rw-ch-electric); }
+        .rlw-rw-plan-stop.is-current .rlw-rw-plan-stop-node { width:18px; height:18px; border:2px solid var(--rw-ch-electric); background:#fff; box-shadow:0 0 0 3px var(--rw-ink), 0 0 0 4px var(--rw-sky); }
+        .rlw-rw-plan-stop.is-focus .rlw-rw-plan-stop-node { box-shadow:0 0 0 2px var(--rw-ink), 0 0 0 4px rgba(169,194,255,.65); }
+        .rlw-rw-plan-stop.is-current.is-focus .rlw-rw-plan-stop-node { box-shadow:0 0 0 3px var(--rw-ink), 0 0 0 5px #fff; }
+        .rlw-rw-plan-stop-copy { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; width:100%; }
+        .rlw-rw-plan-stop-top { display:flex; align-items:baseline; justify-content:center; gap:5px; max-width:100%; }
+        .rlw-rw-plan-stop-no { color:var(--rw-ch-electric); font-family:var(--rw-mono); font-size:46px; font-weight:800; line-height:1; letter-spacing:-.05em; }
+        .rlw-rw-plan-stop.is-focus .rlw-rw-plan-stop-no { color:#fff; }
+        .rlw-rw-plan-stop-tag { flex:none; color:var(--rw-sky); font-family:var(--rw-mono); font-size:8.5px; font-weight:700; letter-spacing:.03em; }
+        .rlw-rw-plan-stop-tag.is-current { color:#fff; }
+        .rlw-rw-plan-stop-name { display:-webkit-box; width:100%; max-width:14em; color:#9fb1d6; font-size:13px; line-height:1.35; text-align:center; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-wrap:balance; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop-no { font-size:22px; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop-name { font-size:10.5px; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop-tag { font-size:8.5px; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop-node { width:11px; height:11px; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop.is-current .rlw-rw-plan-stop-node { width:15px; height:15px; }
+        .rlw-rw-plan-stop.is-focus .rlw-rw-plan-stop-name { color:#fff; }
+        .rlw-rw-plan-stop.is-current .rlw-rw-plan-stop-name { color:#fff; font-weight:700; }
+        .rlw-rw-plan-foot { flex:none; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding-top:14px; border-top:2px solid rgba(255,255,255,.24); }
+        .rlw-rw-plan-readout { min-width:0; display:flex; flex-direction:column; gap:4px; }
+        .rlw-rw-plan-readout-kicker { color:var(--rw-sky); font-family:var(--rw-mono); font-size:9px; font-weight:700; letter-spacing:.05em; }
+        .rlw-rw-plan-readout-title { display:-webkit-box; color:#fff; font-size:19px; font-weight:800; line-height:1.3; letter-spacing:-.01em; text-wrap:balance; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-readout-title { font-size:17px; }
+        .rlw-rw-plan-readout-meta { color:#9aa8c6; font-family:var(--rw-mono); font-size:9px; }
+        .rlw-rw-plan-side { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; max-width:52%; }
+        .rlw-rw-plan-legend { display:flex; align-items:center; gap:12px; color:#9aa8c6; font-family:var(--rw-mono); font-size:8.5px; }
+        .rlw-rw-plan-legend span { display:inline-flex; align-items:center; gap:4px; }
+        .rlw-rw-plan-legend i { display:inline-block; width:7px; height:7px; border:1.5px solid var(--rw-sky); }
+        .rlw-rw-plan-legend i.is-read { background:var(--rw-sky); }
+        .rlw-rw-plan-legend i.is-current { border-color:#fff; background:#fff; }
+        .rlw-rw-plan-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:12px; }
+        .rlw-rw-plan-hint { color:#8192b4; font-family:var(--rw-mono); font-size:8.5px; line-height:1.5; text-align:right; }
+        .rlw-rw-plan-play { height:30px; flex:none; display:inline-flex; align-items:center; gap:6px; padding:0 10px; border:1px dashed rgba(169,194,255,.55); border-radius:0; background:transparent; color:var(--rw-sky); font-size:10.5px; font-weight:700; cursor:pointer; }
+        .rlw-rw-plan-play:hover { border-style:solid; background:rgba(95,133,255,.16); color:#fff; }
+        .rlw-rw-plan :is(.rlw-rw-plan-stop, .rlw-rw-plan-close, .rlw-rw-plan-play):focus-visible { outline:2px solid var(--rw-sky); outline-offset:2px; }
+
+        .rlw-route-layer { position:absolute; inset:0; z-index:46; display:flex; }
+        .rlw-route-layer > .rlw-rw { width:100%; height:100%; }
+        .rlw.rlw-map-open .rlw-pet { display:none; }
+        .rlw-rw-plan-stop.is-terminal { flex:0 0 88px; }
+        .rlw-rw-plan-stop-terminal { display:grid; place-items:center; width:32px; height:32px; color:var(--rw-ch-electric); border:1.5px solid currentColor; }
+        .rlw-rw-plan-stop.is-terminal.is-focus .rlw-rw-plan-stop-terminal,
+        .rlw-rw-plan-stop.is-terminal.is-current .rlw-rw-plan-stop-terminal { color:#fff; border-color:#fff; }
+        .rlw-rw-plan-stop-pet { position:absolute; left:50%; bottom:calc(50% + 13px); z-index:3; transform:translateX(-50%); pointer-events:none; }
+        .rlw-rw-plan-stop-pet-inner { display:block; transform-origin:50% 90%; animation:rlw-plan-pet .62s .06s cubic-bezier(.34,1.56,.64,1) both; }
+        .rlw-rw-plan-readout-coins { display:inline-flex; align-items:center; gap:3px; color:#9aa8c6; font-family:var(--rw-mono); font-size:8.5px; line-height:1; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop.is-terminal { flex-basis:72px; }
+        .rlw-rw-plan.is-dense .rlw-rw-plan-stop-terminal { width:24px; height:24px; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-pet { display:none; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop.is-terminal { flex:none; }
+        @keyframes rlw-plan-pet { 0% { transform:translateY(0) scale(1); } 35% { transform:translateY(-8px) scale(1.02,.98); } 60% { transform:translateY(-3px) scale(.99,1.01); } 100% { transform:translateY(0) scale(1); } }
+
+        .rlw-rw.is-tight .rlw-rw-plan { padding:18px 20px 14px; }
+        .rlw-rw.is-tight .rlw-rw-plan-head h2 { font-size:28px; }
+        .rlw-rw.is-tight .rlw-rw-plan-stop-name { font-size:10.5px; }
+        .rlw-rw.is-tight .rlw-rw-plan-side { max-width:58%; }
+
+        /* list mode: black cover header + white paper cards */
+        .rlw-rw.is-list .rlw-rw-top { position:relative; padding:20px 24px 16px; background:var(--rw-ink); color:#fff; }
+        .rlw-rw.is-list .rlw-rw-intro { max-width:none; }
+        .rlw-rw.is-list .rlw-rw-progress { width:min(400px,100%); }
+        .rlw-rw.is-list .rlw-rw-list { flex:1; min-height:0; overflow-y:auto; scrollbar-color:rgba(15,17,21,.3) transparent; }
+        .rlw-rw.is-list .rlw-rw-list::-webkit-scrollbar { width:10px; }
+        .rlw-rw.is-list .rlw-rw-list::-webkit-scrollbar-thumb { background:rgba(15,17,21,.3); border:3px solid transparent; background-clip:content-box; }
+        .rlw-rw-list { width:100%; max-width:980px; margin:0 auto; padding:22px 24px 96px; display:flex; flex-direction:column; gap:18px; background:var(--rw-paper); }
+
+        /* shared small button (empty state) */
+        .rlw-rw-chip { height:32px; display:inline-flex; align-items:center; gap:6px; padding:0 12px; border:1.5px solid var(--rw-ink); border-radius:0; background:#fff; color:var(--rw-ink); font-family:var(--rw-sans); font-size:11px; font-weight:700; box-shadow:2px 2px 0 var(--rw-ink); cursor:pointer; }
+        .rlw-rw-chip:hover { background:var(--rw-tint); }
+        .rlw-rw-chip:active { transform:translate(2px,2px); box-shadow:0 0 0 var(--rw-ink); }
+
+        .rlw-rw.is-empty { display:flex; align-items:center; justify-content:center; background:var(--rw-ink); }
+        .rlw-rw-empty { display:flex; flex-direction:column; align-items:center; gap:10px; padding:30px; text-align:center; }
+        .rlw-rw-empty .rlw-rw-title { font-size:40px; }
+        .rlw-rw-empty-text { margin:0; color:var(--rw-sky); font-family:var(--rw-mono); font-size:10px; letter-spacing:.03em; }
+
+        .rlw-rw.is-tight .rlw-rw-top { padding:14px 16px 0; }
+        .rlw-rw.is-tight .rlw-rw-title { font-size:30px; }
+        .rlw-rw.is-tight .rlw-rw-progress { width:min(300px,100%); }
+
+        .rlw-rw.is-narrow .rlw-rw-top { padding:12px 12px 0; }
+        .rlw-rw.is-narrow .rlw-rw-intro { gap:6px; max-width:none; }
+        .rlw-rw.is-narrow .rlw-rw-kicker { font-size:8.5px; letter-spacing:.06em; }
+        .rlw-rw.is-narrow .rlw-rw-title { font-size:24px; }
+        .rlw-rw.is-narrow .rlw-rw-progress { width:100%; }
+        .rlw-rw.is-narrow .rlw-rw-card-mast { gap:8px; padding:12px 14px 10px; }
+        .rlw-rw.is-narrow .rlw-rw-card-mast-main { gap:10px; }
+        .rlw-rw.is-narrow .rlw-rw-card-no { font-size:54px; }
+        .rlw-rw.is-narrow .rlw-rw-card-title { font-size:25px; }
+        .rlw-rw.is-narrow .rlw-rw-card-kicker { font-size:7.5px; }
+        .rlw-rw.is-narrow .rlw-rw-card-body { gap:9px; padding:12px 14px 12px; }
+        .rlw-rw.is-narrow .rlw-rw-card-question { padding:8px 10px; font-size:12.5px; }
+        .rlw-rw.is-narrow .rlw-rw-card-toc-list { columns:1; column-gap:0; }
+        .rlw-rw.is-narrow .rlw-rw-card-toc-list li { padding:2px 0; }
+        .rlw-rw.is-narrow .rlw-rw-card-sec-title { font-size:11px; }
+        .rlw-rw.is-narrow .rlw-rw-card-foot { padding-top:8px; }
+        .rlw-rw.is-narrow .rlw-rw-card-note { display:none; }
+        .rlw-rw.is-narrow .rlw-rw-cta { height:30px; padding:0 9px; font-size:10.5px; box-shadow:2px 2px 0 var(--rw-ink); }
+        .rlw-rw.is-narrow .rlw-rw-bottom { gap:5px; padding:8px 12px 9px; }
+        .rlw-rw.is-narrow .rlw-rw-deck { flex-direction:column; align-items:stretch; gap:5px; }
+        .rlw-rw.is-narrow .rlw-rw-phase-chapter { max-width:none; }
+        .rlw-rw.is-narrow .rlw-rw-rail { width:100%; }
+        .rlw-rw.is-narrow .rlw-rw-rail-stop { min-width:24px; height:30px; }
+        .rlw-rw.is-narrow .rlw-rw-rail-pin { height:16px; }
+        .rlw-rw.is-narrow .rlw-rw-rail-no { font-size:8px; }
+        .rlw-rw.is-narrow .rlw-rw-hints { font-size:8px; }
+        .rlw-rw.is-ultra .rlw-rw-title { font-size:22px; }
+        .rlw-rw.is-ultra .rlw-rw-kicker { display:none; }
+        .rlw-rw.is-ultra .rlw-rw-card-title { font-size:23px; }
+        .rlw-rw.is-ultra .rlw-rw-card-no { font-size:48px; }
+        .rlw-rw.is-ultra .rlw-rw-card-meta { margin-left:0; width:100%; white-space:normal; }
+        .rlw-rw.is-ultra .rlw-rw-card-foot { flex-wrap:wrap; gap:8px; }
+        .rlw-rw.is-ultra .rlw-rw-hints { display:none; }
+
+        .rlw-rw.is-narrow .rlw-rw-plan { padding:14px 14px 12px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-head { gap:10px; padding-bottom:10px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-head h2 { font-size:25px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-summary { gap:6px 10px; padding-top:4px; font-size:8px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-summary .rlw-rw-plan-summary-next { display:none; }
+        .rlw-rw.is-narrow .rlw-rw-plan-close { width:28px; height:28px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-stage { padding:12px 0 10px; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-route { flex:none; flex-direction:column; align-items:stretch; max-height:100%; margin:auto 0; padding:0; overflow-y:auto; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop { flex:none; min-height:44px; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; padding:0 4px; text-align:left; background:transparent; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop + .rlw-rw-plan-stop { border-left:0; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop:hover { background:transparent; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-rail { flex:none; width:24px; height:auto; align-self:stretch; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-line { top:-2px; bottom:-2px; left:50%; right:auto; width:2px; height:auto; transform:translateX(-50%); }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop:first-child .rlw-rw-plan-stop-line { top:50%; left:50%; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop:last-child .rlw-rw-plan-stop-line { bottom:50%; right:auto; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-copy { flex:1; width:auto; align-items:flex-start; gap:2px; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-top { justify-content:flex-start; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-no { font-size:19px; }
+        .rlw-rw-plan.is-stacked .rlw-rw-plan-stop-name { display:block; max-width:100%; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; text-align:left; font-size:11.5px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-foot { flex-direction:column; align-items:stretch; gap:10px; padding-top:10px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-readout-title { font-size:15px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-side { max-width:none; align-items:stretch; gap:6px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-legend { display:none; }
+        .rlw-rw.is-narrow .rlw-rw-plan-actions { justify-content:space-between; gap:8px; }
+        .rlw-rw.is-narrow .rlw-rw-plan-hint { text-align:left; }
+        .rlw-rw.is-narrow .rlw-rw-plan-play { height:28px; }
+
+        @keyframes rlw-rw-plan-in { from { opacity:0; transform:scale(1.012); } to { opacity:1; transform:none; } }
+
+        @media (max-width: 760px) {
+          .rlw-rw.is-list .rlw-rw-top { padding:16px 14px 12px; }
+          .rlw-rw.is-list .rlw-rw-title { font-size:25px; }
+          .rlw-rw-list { padding:14px 12px 84px; gap:12px; }
+          .rlw-rw-card-toc-list { columns:1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .rlw-rw * { animation:none !important; transition:none !important; }
         }
 
       `)
