@@ -1,6 +1,6 @@
 {
   "chapterId": "ch02",
-  "contentHash": "91ad764101b079fd",
+  "contentHash": "c901cc295306bbc9",
   "blocks": [
     {
       "id": "ch02.b271",
@@ -142,25 +142,25 @@
       "level": 3
     },
     {
-      "id": "ch02.b287",
+      "id": "ch02.b373",
       "kind": "paragraph",
       "sectionId": "ch02.b285",
-      "text": "SFT 里你已经有一个条件分布 π θ ( y ∣ x ) = ∏ t π θ ( y t ∣ x , y < t ) \\pi_\\theta(y\\mid x)=\\prod_t\\pi_\\theta(y_t\\mid x,y_{<t}) ：给定 prompt，给每个回答一个概率。RL 不改这个对象，只是把它看成一个「在每一步做选择」的规则，叫 策略 （policy）：",
-      "hash": "0c97cb2aa0ac5ca2"
+      "text": "SFT 里你已经在用一个条件分布：给定 prompt，模型根据上文逐步推理， π θ ( y ∣ x ) = ∏ t π θ ( y t ∣ x , y < t ) \\pi_\\theta(y\\mid x)=\\prod_t\\pi_\\theta(y_t\\mid x,y_{<t}) 。RL 不改这个对象，只是把它看成一个「在每一步做选择」的规则，叫 策略 （policy）：",
+      "hash": "7cc8e19082e4c122"
     },
     {
-      "id": "ch02.b288",
+      "id": "ch02.b374",
       "kind": "list",
       "sectionId": "ch02.b285",
-      "text": "状态 s t = ( x , y < t ) s_t=(x,y_{<t}) ：已经看到的前缀。 动作 a t = y t a_t=y_t ：下一个 token。 一次回合 （rollout）：从 x x 出发采样一整段 y ∼ π θ ( ⋅ ∣ x ) y\\sim\\pi_\\theta(\\cdot\\mid x) 。",
-      "hash": "b3420c29bacca7c4"
+      "text": "状态 s t = ( x , y < t ) s_t=(x,y_{<t}) ：模型推理已经看到的前缀。 动作 a t = y t a_t=y_t ：下一个推理 token。 一次回合 （rollout）：从 x x 出发采样一整段 y ∼ π θ ( ⋅ ∣ x ) y\\sim\\pi_\\theta(\\cdot\\mid x) 。",
+      "hash": "5d5aa5e36e15aad1"
     },
     {
-      "id": "ch02.b289",
+      "id": "ch02.b375",
       "kind": "paragraph",
       "sectionId": "ch02.b285",
-      "text": "为什么改叫「策略」？因为接下来要做的不是「让某个固定答案的概率变大」，而是「从当前策略采样，再按采样结果的好坏调整策略」。状态、动作、回合只是把这件已经在 SFT 里发生的事翻译成 RL 的语言。本章不涉及任何新的模型结构。",
-      "hash": "3fb169e614ec0fcb"
+      "text": "为什么改叫「策略」？因为接下来要做的不是「让某个固定答案的概率变大」，而是「从当前策略采样，再按采样结果的好坏调整策略」。状态、动作、回合只是把这件已经在 SFT 里发生的事翻译成 RL 的语言。",
+      "hash": "45031a4eb27299a0"
     },
     {
       "id": "ch02.b168",
@@ -199,11 +199,11 @@
       "hash": "7324d1799b4c963a"
     },
     {
-      "id": "ch02.b293",
+      "id": "ch02.b376",
       "kind": "list",
       "sectionId": "ch02.b285",
-      "text": "程序验证 ：数学题的最终答案是否匹配，代码是否通过单元测试。 人逐条打分 ：准确但贵。 学出来的打分模型 ：先用人的评价训练出来，再替人打分（第 4 章详述）。",
-      "hash": "ea3fc7800dfd1cc0"
+      "text": "程序验证 ：数学题的最终答案是否匹配，代码是否通过单元测试。 人逐条打分 ：人类存在主观偏好差异，且数据生产又慢又贵。 学出来的打分模型 ：先用人的评价训练出来，再替人打分（第 4 章详述）。",
+      "hash": "87739c383cde217e"
     },
     {
       "id": "ch02.b294",
