@@ -8,7 +8,7 @@
   },
   {
     "id": "ch02",
-    "title": "第 2 章 · 从示范到评价：RL 换了什么，又没换什么",
+    "title": "第 2 章 · 从过滤式 SFT 到 RL：最小骨架",
     "file": "ch02.md",
     "html": "ch02.html",
     "hours": 4

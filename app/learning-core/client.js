@@ -857,6 +857,7 @@ window.__ModuleLoader__.load({
         .rlw-experiment:empty { display: none; }
         .rlw-experiment .rlw-exp-caption { color: var(--rp-muted, #6a645e); font-size: 12px; line-height: 1.7; margin: 0 0 10px; }
         .rlw-experiment .rlw-exp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .rlw-experiment .rlw-exp-grid.rlw-exp-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .rlw-experiment .rlw-exp-figure { margin: 0; min-width: 0; }
         .rlw-experiment canvas { display: block; max-width: 100%; }
         .rlw-experiment .rlw-exp-figure canvas { width: 100%; height: auto; border: 1px solid #bbb; border-radius: 6px; background: #111; }
@@ -873,10 +874,12 @@ window.__ModuleLoader__.load({
         .rlw-experiment .rlw-exp-small { color: var(--rp-muted, #6a645e); font-size: 11.5px; line-height: 1.55; }
         @media (max-width: 640px) {
           .rlw-experiment .rlw-exp-grid { grid-template-columns: 1fr; }
+          .rlw-experiment .rlw-exp-grid.rlw-exp-grid-2 { grid-template-columns: 1fr; }
           .rlw-experiment .rlw-exp-controls { grid-template-columns: 1fr; }
         }
         @container rlw-reader (max-width: 640px) {
           .rlw-experiment .rlw-exp-grid { grid-template-columns: 1fr; }
+          .rlw-experiment .rlw-exp-grid.rlw-exp-grid-2 { grid-template-columns: 1fr; }
           .rlw-experiment .rlw-exp-controls { grid-template-columns: 1fr; }
         }
         /* D · 黑场电光蓝：实验观测卡 */
@@ -1181,6 +1184,444 @@ window.__ModuleLoader__.load({
       return () => {
         host.removeEventListener('mouseup', stop)
         host.removeEventListener('click', stop)
+        host.innerHTML = ''
+      }
+    }
+
+    function mountI4Experiment(host) {
+      ensureExperimentStyles()
+      host.innerHTML = `
+        <div class="rlw-exp-caption">左图：奖励地形 R（★ = SFT 示范点，虚线圈 = A 山 / B 山）。右图：当前策略 π（亮度 = √概率）。权重形状与归一化固定为「连续」「除以 n」，两者留到第 3 章再开放。</div>
+        <div class="rlw-exp-grid rlw-exp-grid-2">
+          <div class="rlw-exp-figure"><canvas data-i4="cvR" width="400" height="400"></canvas><div class="rlw-exp-figcap">地形 R 与 SFT 数据（★）</div></div>
+          <div class="rlw-exp-figure"><canvas data-i4="cvP" width="400" height="400"></canvas><div class="rlw-exp-figcap">当前策略 π（亮度 = √概率）</div></div>
+        </div>
+        <div class="rlw-exp-figure"><canvas data-i4="cvH" width="820" height="150"></canvas><div class="rlw-exp-figcap">E[R]、π(B 区) 与有效回答数 exp(H) 随步数的变化；横轴上限 3000 步。</div></div>
+        <div class="rlw-exp-controls">
+          <label class="rlw-exp-field">方法
+            <select data-i4="meth"><option value="rl">RL 族（采样 + 权重）</option><option value="sft">SFT（只用示范点）</option></select>
+          </label>
+          <label class="rlw-exp-field">q 的刷新间隔 M
+            <select data-i4="mref"><option value="1">1（完全 on-policy）</option><option value="5">5</option><option value="25">25</option><option value="100">100</option><option value="inf">∞（固定 q=π₀）</option></select>
+          </label>
+          <label class="rlw-exp-field">每步采样数 n = <b data-i4="nv"></b>
+            <input data-i4="n" type="range" min="4" max="256" step="4" value="32">
+          </label>
+          <label class="rlw-exp-field">阈值 τ = <b data-i4="tv"></b>
+            <input data-i4="tau" type="range" min="0.2" max="0.9" step="0.05" value="0.45">
+          </label>
+          <label class="rlw-exp-field">核宽 σ（格）= <b data-i4="sv"></b>
+            <input data-i4="sg" type="range" min="0.3" max="5" step="0.1" value="1.5">
+          </label>
+          <label class="rlw-exp-field">π₀ 宽度 = <b data-i4="wv"></b>
+            <input data-i4="s0" type="range" min="0.08" max="0.25" step="0.01" value="0.14">
+          </label>
+          <label class="rlw-exp-field">学习率 η = <b data-i4="ev"></b>
+            <input data-i4="eta" type="range" min="1" max="20" step="1" value="6">
+          </label>
+        </div>
+        <button class="rlw-exp-button" data-i4="run" type="button">▶ 运行</button>
+        <button class="rlw-exp-button" data-i4="reset" type="button">重置</button>
+        <div class="rlw-exp-info" data-i4="info"></div>
+      `
+      const el = (name) => host.querySelector(`[data-i4="${name}"]`)
+      const cR = el('cvR').getContext('2d')
+      const cP = el('cvP').getContext('2d')
+      const cH = el('cvH').getContext('2d')
+      const N = 40
+      const CS = 10
+      const M = N * N
+      const MAXS = 3000
+      const Rw = new Float64Array(M)
+      const inA = new Uint8Array(M)
+      const inB = new Uint8Array(M)
+      const A = { u: .35, v: .55, s: .12, h: .55 }
+      const B = { u: .78, v: .30, s: .07, h: .95 }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const idx = j * N + i
+        const u = (i + .5) / N
+        const v = 1 - (j + .5) / N
+        const dA = (u - A.u) ** 2 + (v - A.v) ** 2
+        const dB = (u - B.u) ** 2 + (v - B.v) ** 2
+        Rw[idx] = .05 + A.h * Math.exp(-dA / (2 * A.s ** 2)) + B.h * Math.exp(-dB / (2 * B.s ** 2))
+        inA[idx] = dA < .15 ** 2 ? 1 : 0
+        inB[idx] = dB < .10 ** 2 ? 1 : 0
+      }
+      const cell = (u, v) => Math.floor((1 - v) * N) * N + Math.floor(u * N)
+      const stars = [cell(.24, .46), cell(.31, .38), cell(.27, .64)]
+      const p0 = new Float64Array(M)
+      const pi = new Float64Array(M)
+      const piq = new Float64Array(M)
+      const z = new Float64Array(M)
+      const g = new Float64Array(M)
+      const tmp = new Float64Array(M)
+      const out = new Float64Array(M)
+      let t = 0
+      let run = false
+      let alive = true
+      let raf = 0
+      let H = []
+
+      function mkPrior() {
+        const s0 = +el('s0').value
+        let sum = 0
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const idx = j * N + i
+          const u = (i + .5) / N
+          const v = 1 - (j + .5) / N
+          p0[idx] = Math.exp(-((u - .22) ** 2 + (v - .50) ** 2) / (2 * s0 * s0)) + 1e-7
+          sum += p0[idx]
+        }
+        for (let idx = 0; idx < M; idx++) p0[idx] /= sum
+      }
+
+      function softmax() {
+        let mx = -1e9
+        for (let idx = 0; idx < M; idx++) if (z[idx] > mx) mx = z[idx]
+        let sum = 0
+        for (let idx = 0; idx < M; idx++) {
+          pi[idx] = Math.exp(z[idx] - mx)
+          sum += pi[idx]
+        }
+        for (let idx = 0; idx < M; idx++) pi[idx] /= sum
+      }
+
+      function blur(src, s) {
+        if (s < 0.45) {
+          out.set(src)
+          return out
+        }
+        const r = Math.ceil(3 * s)
+        const kernel = []
+        for (let d = -r; d <= r; d++) kernel.push(Math.exp(-d * d / (2 * s * s)))
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          let acc = 0
+          for (let d = -r; d <= r; d++) {
+            const ii = i + d
+            if (ii >= 0 && ii < N) acc += kernel[d + r] * src[j * N + ii]
+          }
+          tmp[j * N + i] = acc
+        }
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          let acc = 0
+          for (let d = -r; d <= r; d++) {
+            const jj = j + d
+            if (jj >= 0 && jj < N) acc += kernel[d + r] * tmp[jj * N + i]
+          }
+          out[j * N + i] = acc
+        }
+        return out
+      }
+
+      function sampleIdx(dist, n) {
+        const cdf = new Float64Array(M)
+        let acc = 0
+        for (let idx = 0; idx < M; idx++) {
+          acc += dist[idx]
+          cdf[idx] = acc
+        }
+        const result = []
+        for (let s = 0; s < n; s++) {
+          const r = Math.random() * acc
+          let lo = 0
+          let hi = M - 1
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1
+            if (cdf[mid] < r) lo = mid + 1
+            else hi = mid
+          }
+          result.push(lo)
+        }
+        return result
+      }
+
+      function step() {
+        g.fill(0)
+        if (el('meth').value === 'sft') {
+          const k = stars.length
+          for (const c of stars) g[c] += 1 / k
+          for (let c = 0; c < M; c++) g[c] -= pi[c]
+        } else {
+          const Mr = el('mref').value
+          const n = +el('n').value
+          let qdist
+          if (Mr === 'inf') qdist = p0
+          else {
+            if (t % (+Mr) === 0) piq.set(pi)
+            qdist = piq
+          }
+          const idx = sampleIdx(qdist, n)
+          const r = idx.map((c) => Rw[c])
+          const mean = r.reduce((a, b) => a + b, 0) / n
+          const w = r.map((x) => x - mean)
+          let S = 0
+          for (let i = 0; i < n; i++) {
+            const c = idx[i]
+            g[c] += w[i]
+            S += w[i]
+          }
+          for (let c = 0; c < M; c++) g[c] = (g[c] - S * pi[c]) / n
+        }
+        const h = blur(g, +el('sg').value)
+        let mh = 0
+        for (let c = 0; c < M; c++) mh = Math.max(mh, Math.abs(h[c]))
+        const e = Math.min(+el('eta').value, .5 / (mh + 1e-12))
+        for (let c = 0; c < M; c++) z[c] += e * h[c]
+        softmax()
+        t++
+        if (t % 5 === 0) record()
+      }
+
+      function mets() {
+        let E = 0
+        let a = 0
+        let b = 0
+        let Hh = 0
+        for (let c = 0; c < M; c++) {
+          const p = pi[c]
+          E += p * Rw[c]
+          if (inA[c]) a += p
+          if (inB[c]) b += p
+          if (p > 1e-12) Hh -= p * Math.log(p)
+        }
+        return { E, a, b, perp: Math.exp(Hh) }
+      }
+
+      function record() {
+        H.push({ t, ...mets() })
+      }
+
+      function reset() {
+        mkPrior()
+        for (let idx = 0; idx < M; idx++) z[idx] = Math.log(p0[idx])
+        softmax()
+        piq.set(pi)
+        t = 0
+        H = []
+        run = false
+        el('run').textContent = '▶ 运行'
+        record()
+        draw()
+      }
+
+      const col = (v) => `hsl(${250 - 210 * v},80%,${12 + 45 * v}%)`
+      function ring(c, u, v, r, dash) {
+        c.strokeStyle = 'rgba(255,255,255,.8)'
+        c.setLineDash(dash)
+        c.beginPath()
+        c.arc(u * 400, (1 - v) * 400, r * 400, 0, 7)
+        c.stroke()
+        c.setLineDash([])
+      }
+
+      function draw() {
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const idx = j * N + i
+          cR.fillStyle = col(Rw[idx])
+          cR.fillRect(i * CS, j * CS, CS, CS)
+        }
+        let mx = 0
+        for (let idx = 0; idx < M; idx++) mx = Math.max(mx, pi[idx])
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const v = Math.sqrt(pi[j * N + i] / mx)
+          cP.fillStyle = `hsl(${250 - 210 * v},80%,${10 + 47 * v}%)`
+          cP.fillRect(i * CS, j * CS, CS, CS)
+        }
+        [cR, cP].forEach((c) => {
+          ring(c, A.u, A.v, .15, [4, 4])
+          ring(c, B.u, B.v, .10, [4, 4])
+          c.fillStyle = '#fff'
+          c.font = '12px sans-serif'
+          c.fillText('A', A.u * 400 - 4, (1 - A.v) * 400 - .15 * 400 - 4)
+          c.fillText('B', B.u * 400 - 4, (1 - B.v) * 400 - .10 * 400 - 4)
+        })
+        stars.forEach((s) => {
+          const i = s % N
+          const j = (s / N) | 0
+          ;[cR, cP].forEach((c) => {
+            c.fillStyle = '#fff'
+            c.font = '14px sans-serif'
+            c.fillText('★', i * CS - 3, j * CS + 10)
+          })
+        })
+        cH.fillStyle = '#0a0c10'
+        cH.fillRect(0, 0, 820, 150)
+        cH.strokeStyle = '#444'
+        cH.strokeRect(34, 8, 770, 114)
+        ;[['E', '#58d68d', 'E[R]'], ['b', '#5dade2', 'π(B区)'], ['pp', '#f5b041', '有效回答数 exp(H)（相对）']].forEach(([k, color, name], qidx) => {
+          cH.strokeStyle = color
+          cH.beginPath()
+          H.forEach((h, i) => {
+            const v = k === 'pp' ? Math.min(h.perp / H[0].perp, 1.2) / 1.2 : h[k]
+            const x = 34 + 770 * h.t / MAXS
+            const y = 122 - 114 * v
+            if (i) cH.lineTo(x, y)
+            else cH.moveTo(x, y)
+          })
+          cH.stroke()
+          cH.fillStyle = color
+          cH.font = '12px sans-serif'
+          cH.fillText(name, 44 + qidx * 130, 142)
+        })
+        const m = mets()
+        const m0 = H[0]
+        let note = ''
+        if (t === 0) note = '初始 = π₀。'
+        else if (el('meth').value === 'sft') note = 'SFT：质量收向示范点。示范点处的 R 约 0.24–0.38，低于 A 山顶（0.55）——示范点不是最高点。'
+        else if (m.b > .3) note = '质量已大量进入 B 区。'
+        else if (m.a > .5 && m.b < .01) note = '质量集中在 A 区，B 区几乎没有质量：采样没有到过 B，或到过但信号太弱。'
+        else note = '继续运行，对照 M、σ、π₀ 宽度与你的预测。'
+        el('info').innerHTML = `步数 <b>${t}</b>/${MAXS}｜E<sub>π</sub>[R] <b>${m.E.toFixed(3)}</b>（初始 ${m0.E.toFixed(3)}）｜π(A 区) <b>${(m.a * 100).toFixed(1)}%</b>｜π(B 区) <b>${(m.b * 100).toFixed(2)}%</b>｜有效回答数 exp(H) <b>${m.perp.toFixed(1)}</b>（初始 ${m0.perp.toFixed(1)}）<br><span class="rlw-exp-small">${note}</span>`
+      }
+
+      function sync() {
+        el('nv').textContent = el('n').value
+        el('tv').textContent = (+el('tau').value).toFixed(2)
+        el('sv').textContent = (+el('sg').value).toFixed(1)
+        el('wv').textContent = (+el('s0').value).toFixed(2)
+        el('ev').textContent = el('eta').value
+      }
+
+      function loop() {
+        if (!alive) return
+        if (run && t < MAXS) {
+          for (let k = 0; k < 5 && t < MAXS; k++) step()
+          if (t >= MAXS) {
+            run = false
+            el('run').textContent = '▶ 运行'
+          }
+          draw()
+        }
+        raf = requestAnimationFrame(loop)
+      }
+
+      const rerun = () => { sync(); reset() }
+      for (const name of ['meth', 'mref', 'n', 'tau', 'sg', 's0', 'eta']) {
+        el(name).addEventListener('input', rerun)
+        el(name).addEventListener('change', rerun)
+      }
+      el('run').addEventListener('click', () => {
+        run = !run
+        el('run').textContent = run ? '⏸ 暂停' : '▶ 运行'
+      })
+      el('reset').addEventListener('click', reset)
+      sync()
+      reset()
+      loop()
+      return () => {
+        alive = false
+        cancelAnimationFrame(raf)
+        host.innerHTML = ''
+      }
+    }
+
+    function mountI6Experiment(host) {
+      ensureExperimentStyles()
+      host.innerHTML = `
+        <div class="rlw-exp-caption">单道二元奖励题，成功率 p=σ(θ)。每步采 G 个样本，w=R，更新 Δθ=η·(K/G)(1−p)（K 为成功数）。整批全错时更新为零；组内标准差归一化留到第 3、6 章，这里不开放。</div>
+        <div class="rlw-exp-figure"><canvas data-i6="cv" width="760" height="300"></canvas><div class="rlw-exp-figcap">每条细线是一条随机种子；粗线是中位数。横轴是训练步数，纵轴是 p。</div></div>
+        <div class="rlw-exp-controls">
+          <label class="rlw-exp-field">p₀ = 10^<b data-i6="lv"></b> = <b data-i6="pv"></b>
+            <input data-i6="lp" type="range" min="-5" max="-0.5" step="0.1" value="-2.7">
+          </label>
+          <label class="rlw-exp-field">组大小 G = <b data-i6="gv"></b>
+            <input data-i6="group" type="range" min="2" max="64" step="1" value="8">
+          </label>
+          <label class="rlw-exp-field">学习率 η = <b data-i6="ev"></b>
+            <input data-i6="eta" type="range" min="0.5" max="10" step="0.5" value="2">
+          </label>
+        </div>
+        <button class="rlw-exp-button" data-i6="run" type="button">重新模拟</button>
+        <div class="rlw-exp-info" data-i6="out"></div>
+      `
+      const el = (name) => host.querySelector(`[data-i6="${name}"]`)
+      const cx = el('cv').getContext('2d')
+      const median = (values) => {
+        if (!values.length) return null
+        const sorted = [...values].sort((a, b) => a - b)
+        const mid = Math.floor(sorted.length / 2)
+        return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+      }
+
+      function sim() {
+        const e10 = +el('lp').value
+        const p0 = Math.pow(10, e10)
+        const G = +el('group').value
+        const eta = +el('eta').value
+        const T = 2000
+        const R = 24
+        el('lv').textContent = e10.toFixed(1)
+        el('pv').textContent = p0.toExponential(1)
+        el('gv').textContent = G
+        el('ev').textContent = eta
+        const traj = []
+        const reached = []
+        const firsts = []
+        let zero = 0
+        for (let r = 0; r < R; r++) {
+          let th = Math.log(p0 / (1 - p0))
+          const tr = []
+          let hit = -1
+          let first = -1
+          for (let step = 0; step < T; step++) {
+            const p = 1 / (1 + Math.exp(-th))
+            tr.push(p)
+            if (hit < 0 && p > .5) hit = step
+            let s = 0
+            for (let k = 0; k < G; k++) if (Math.random() < p) s++
+            if (s === 0) {
+              zero++
+              continue
+            }
+            if (first < 0) first = step
+            th += eta * (s / G) * (1 - p)
+          }
+          traj.push(tr)
+          reached.push(hit)
+          firsts.push(first)
+        }
+        cx.clearRect(0, 0, 760, 300)
+        cx.strokeStyle = '#999'
+        cx.strokeRect(40, 10, 710, 250)
+        const X = (step) => 40 + 710 * step / T
+        const Y = (p) => 260 - 250 * p
+        cx.strokeStyle = 'rgba(120,120,160,.35)'
+        cx.lineWidth = 1
+        traj.forEach((tr) => {
+          cx.beginPath()
+          tr.forEach((p, step) => step ? cx.lineTo(X(step), Y(p)) : cx.moveTo(X(step), Y(p)))
+          cx.stroke()
+        })
+        const med = []
+        for (let step = 0; step < T; step++) {
+          const a = traj.map((tr) => tr[step]).sort((x, y) => x - y)
+          med.push((a[R / 2 - 1] + a[R / 2]) / 2)
+        }
+        cx.strokeStyle = '#f5a623'
+        cx.lineWidth = 3
+        cx.beginPath()
+        med.forEach((p, step) => step ? cx.lineTo(X(step), Y(p)) : cx.moveTo(X(step), Y(p)))
+        cx.stroke()
+        cx.fillStyle = '#9aa1ad'
+        cx.font = '12px sans-serif'
+        cx.fillText('p=1', 10, 18)
+        cx.fillText('0', 24, 260)
+        cx.fillText('步数 →', 700, 278)
+        const ok = reached.filter((x) => x >= 0)
+        const medT = median(ok)
+        const firstsOk = firsts.filter((x) => x >= 0)
+        const medFirst = median(firstsOk)
+        const pZero = Math.pow(1 - p0, G)
+        const escape = 1 / (1 - Math.pow(1 - p0, G))
+        el('out').innerHTML = `起点：每步整批全错的概率（解析）<b>${(pZero * 100).toFixed(1)}%</b>｜首次采到成功的期望步数（解析）<b>${escape.toFixed(1)}</b> ≈ 1/(G·p₀)=${(1 / (G * p0)).toFixed(1)}<br>
+ 模拟：首次采到成功的中位步数 <b>${medFirst === null ? '超过 ' + T + '（多数未到达）' : medFirst}</b>｜达到 p&gt;0.5 的中位步数 <b>${medT === null ? '超过 ' + T + '（多数未到达）' : medT}</b>（${ok.length}/${R} 条到达）｜全程整批全错步占比 <b>${(100 * zero / (R * T)).toFixed(0)}%</b>
+ <br><span class="rlw-exp-small">整批全错时不更新；只要采到至少一个成功，更新方向就把 p 往上推。p₀ 很小时，原地等待是几何分布；增大 G 或用 SFT 把 p₀ 抬高，才会缩短这段等待。</span>`
+      }
+
+      el('run').addEventListener('click', sim)
+      for (const name of ['lp', 'group', 'eta']) el(name).addEventListener('input', sim)
+      sim()
+      return () => {
         host.innerHTML = ''
       }
     }
@@ -3096,6 +3537,8 @@ window.__ModuleLoader__.load({
     function mountLearningExperiment(host) {
       const kind = host.getAttribute('data-rlw-experiment') || ''
       if (kind === 'i5') return mountI5Experiment(host)
+      if (kind === 'i4') return mountI4Experiment(host)
+      if (kind === 'i6') return mountI6Experiment(host)
       if (kind === 'i1') return mountI1Experiment(host)
       if (kind === 'i2') return mountI2Experiment(host)
       if (kind === 'i3') return mountI3Experiment(host)

@@ -73,9 +73,12 @@ test('T1 entry opens the training viewport and embeds the lab shell', async () =
   assert.match(client, /rlw-t1-loading/)
 })
 
-test('I5 keeps a mount point for the interactive experiment', async () => {
+test('chapter 2 mounts the I4/I6 experiments and no longer mounts the moved I5', async () => {
   const html = await readChapter('ch02')
-  assert.match(html, /<div class="rlw-experiment" data-rlw-experiment="i5"><\/div>/)
+  for (const kind of ['i4', 'i6']) {
+    assert.match(html, new RegExp(`<div class="rlw-experiment" data-rlw-experiment="${kind}"></div>`))
+  }
+  assert.doesNotMatch(html, /data-rlw-experiment="i5"/)
 })
 
 test('chapter 2 moves the Xiong 2025 highlights into the paper card source', async () => {

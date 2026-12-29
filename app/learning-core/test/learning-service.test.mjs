@@ -84,7 +84,7 @@ test('chapter list and read expose the reading theme without changing content', 
     const read = await service.readChapter('ch02')
     assert.equal(read.chapter.layout, 'spread')
     assert.equal(read.chapter.palette, 'red')
-    assert.equal(read.chapter.evidence.title, '同一个梯度，两个旋钮')
+    assert.equal(read.chapter.evidence.title, '一个式子装下 SFT、过滤式 SFT 与 RL')
     const ch01 = list.chapters.find((item) => item.id === 'ch01')
     assert.equal(ch01.layout, undefined)
   } finally {

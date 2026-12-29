@@ -846,3 +846,22 @@
   - 1280 视口：面板 1000px，右栏隐藏、证据栏在 §2.2 前以内联横条显示；无控制台错误、无横向溢出。
 - 实机截图：`design/chapter-layouts/preview/live-ch02-spread.png`、`live-ch02-spread-inline.png`。
 - 第 1 章保持基准格 + 电光蓝；章格 B/C/D 与第 3–12 章尚未接入。
+
+---
+
+## 23. 2026-12-29 · 第 2 章按新稿重写：从「三零件」改为「最小骨架」
+
+> 反馈：第 2 章开头堆了很多读者还不认识的名词，读不懂；改用 `ch_02_revise2.md` 的新版内容，先定义策略、奖励、目标，再展开统一更新式。
+
+### 做了什么
+
+- 用新稿替换 `docs/curriculum/02-第2章-RL绕开这个问题的三条路子.md` 正文（§0 位置与问题 → §7 小结）。按阅读页现行约定移除章末自测 / 常见误解 / 可证伪判断 / 论文核对表 / 待确认，以及正文里的 J/C/X 内部标记。
+- 标题改为「第 2 章 · 从过滤式 SFT 到 RL：最小骨架」；同步 `reading-themes.json` 的三问与 §3.2 证据栏。
+- 按新稿的论文核对表重挂 14 篇论文候选；新增 Peters & Schaal、Levine、Singh、Dong、Zelikman、Anthony 6 张高亮截图。Xiong 2025 降为 §3.2 的可展开论文卡片，不再作开篇钩子。
+- 第 2 章挂载 I4（同一片地形，SFT 与 RL）与 I6（单题起步）并实现交互：I4 固定权重形状为连续、归一化除以 n；I6 不开放组内标准差归一化；I5 移出第 2 章，留给第 4 章。
+- 清除本机 `~/.dsh/learning/workbench.db` 里过期的第 2 章 `chapter_edit` 整页覆盖层（它会盖住新正文）；旧覆盖层备份在 `~/.dsh/learning/backups/ch02-edit-overlay-20261229-091403.html`。
+
+### 验证
+
+- `npm run content:build`；`node --check client.js`；`npm test`：**74/74 通过**。
+- 3080 实机 Playwright：学习 → 第 2 章，目录与正文均为新版，无控制台错误；I4 可运行并逐步更新 Eπ[R] 与 π(A/B 区)，I6 可运行并同时更新解析值与模拟中位步数。
