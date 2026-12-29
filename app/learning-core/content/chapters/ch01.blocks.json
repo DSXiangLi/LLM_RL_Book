@@ -1,13 +1,13 @@
 {
   "chapterId": "ch01",
-  "contentHash": "197881c2e4bbb02a",
+  "contentHash": "e5f40107e1326c84",
   "blocks": [
     {
-      "id": "ch01.b130",
+      "id": "ch01.b178",
       "kind": "quote",
       "sectionId": null,
-      "text": "课时 4h ｜ 动手训练 T1 另计 2–4h（1×24GB GPU 目标）｜ 前置：softmax 与交叉熵、KL 散度 ｜ 范围： 只讲 SFT ，RL 自第 2 章起",
-      "hash": "6470e063b8fc65a4"
+      "text": "课时 4h ｜ 动手训练 T1 另计 2–4h（1×24GB GPU 目标）｜ 前置：softmax、交叉熵、KL 散度、期望运算 ｜ 范围： 只讲 SFT ，RL 自第 2 章起",
+      "hash": "e1221eea652abe41"
     },
     {
       "id": "ch01.b132",
@@ -16,6 +16,14 @@
       "text": "0. 一个表面矛盾",
       "hash": "e45d74c7654c8ab0",
       "level": 2
+    },
+    {
+      "id": "ch01.b179",
+      "kind": "heading",
+      "sectionId": "ch01.b132",
+      "text": "0.1 从 1000 条数据说起",
+      "hash": "82fa1b5877fe600a",
+      "level": 3
     },
     {
       "id": "ch01.b003",
@@ -39,6 +47,14 @@
       "hash": "05cf91e2e70bd310"
     },
     {
+      "id": "ch01.b180",
+      "kind": "heading",
+      "sectionId": "ch01.b132",
+      "text": "0.2 本章要回答的三个问题",
+      "hash": "29ed458687e5d118",
+      "level": 3
+    },
+    {
       "id": "ch01.b006",
       "kind": "paragraph",
       "sectionId": "ch01.b132",
@@ -53,25 +69,55 @@
       "hash": "5509be5f0f446779"
     },
     {
-      "id": "ch01.b134",
-      "kind": "paragraph",
+      "id": "ch01.b181",
+      "kind": "heading",
       "sectionId": "ch01.b132",
-      "text": "四个失效与本章的结构：",
-      "hash": "4a70b8805d55f7eb"
+      "text": "0.3 六个失效一览",
+      "hash": "07997f1888d49c46",
+      "level": 3
     },
     {
-      "id": "ch01.b135",
+      "id": "ch01.b182",
+      "kind": "paragraph",
+      "sectionId": "ch01.b132",
+      "text": "把上面的现象先登记成六个失效（编号 F1–F6）。编号与后续章节引用一致；下表按正文阅读顺序排列：",
+      "hash": "2c585c8b17caae2a"
+    },
+    {
+      "id": "ch01.b183",
       "kind": "table",
       "sectionId": "ch01.b132",
-      "text": "失效 一句话 本节 主要实验 F1 形状失配 损失只约束数据点；核的“相似”不等于 𝒢 \\mathcal G 的“同样好” §1.3、§2 I1、I2 F2 示范者上限 总体最优是示范者分布，目标不奖励超越 §3 T1 F3 复合误差 训练前缀来自示范者，部署前缀来自模型自己 §4 I3、T1（多轮） F4 知识失配、无负信号 模仿动作不等于获得知识；模型不知道自己不知道 §5 I1（无负信号部分）",
-      "hash": "8461620eec3759c6"
+      "text": "失效 一句话 本节 主要实验 F1 形状失配 损失只约束数据点；核的“相似”不等于 𝒢 \\mathcal G 的“同样好” §1.3、§2 I1、I2 F2 目标上限 给定示范分布，总体最优就是示范分布；目标不奖励超越 §3.1 T1 F5 可写上限 示范只来自人能写出的 𝒲 \\mathcal W ，而 𝒲 ⊊ 𝒢 \\mathcal W\\subsetneq\\mathcal G §3.2 — F6 覆盖上限 成功路径远多于示范；SFT 只覆盖有限条，缺探索 §3.3 — F3 复合误差 训练前缀来自示范者，部署前缀来自模型自己 §4 I3、T1（多轮） F4 知识失配、无负信号 模仿动作不等于获得知识；模型不知道自己不知道 §5 I1（无负信号部分）",
+      "hash": "2813f8361dc736b7"
     },
     {
-      "id": "ch01.b136",
+      "id": "ch01.b184",
       "kind": "paragraph",
       "sectionId": "ch01.b132",
-      "text": "开头现象与四类失效的关系：编造 → F4（也受 F1 的“数据外无质量信息”影响）；越走越偏 → F3；套路化与封顶 → F2；“像但错、好但不像” → F1。F4 的“知识失配”部分在本章没有直接实验，只有论证与文献；若要把 T1 扩展成验证，需要另加“我不知道/新知识”探针。",
-      "hash": "f94fc37ec3e6279e"
+      "text": "开头现象与六个失效的关系：编造 → F4（也受 F1 的“数据外无质量信息”影响）；越走越偏 → F3；套路化与封顶 → F2；只会示范那几条路 → F6；“像但错、好但不像” → F1；人认得出但写不出的好答案学不到 → F5。F4 的“知识失配”部分在本章没有直接实验，只有论证与文献；若要把 T1 扩展成验证，需要另加“我不知道/新知识”探针。",
+      "hash": "c09cc3a58c4d26aa"
+    },
+    {
+      "id": "ch01.b185",
+      "kind": "heading",
+      "sectionId": "ch01.b132",
+      "text": "0.4 本章逻辑链（一页纸；可以先扫一眼，读完正文再回来对照）",
+      "hash": "7789b59a99cfd45d",
+      "level": 3
+    },
+    {
+      "id": "ch01.b186",
+      "kind": "list",
+      "sectionId": "ch01.b132",
+      "text": "SFT 只对数据点负责（F1） ：损失只看示范出现过的答案；数据外由归纳偏置决定，不由“好坏”决定。 目标不奖励超越（F2） ：数据无限多时，最优解就是示范分布 p demo p_{\\text{demo}} ；更不像示范的答案，损失反而更高。 数据只覆盖“人能写出”的部分（F5，G-V gap） ：示范只能来自 𝒲 \\mathcal W ，而 𝒲 ⊊ 𝒢 \\mathcal W\\subsetneq\\mathcal G ；有些好答案人认得出却写不出。 成功路径远多于示范（F6） ：即使题题都能写，示范也只给有限几条路径；SFT 不会因为一条新路径也成功就奖励它。 要找到并奖励新路径，需要探索。 训练和部署的前缀不一样（F3） ：训练看示范前缀，部署看自己的前缀；误差会被长度放大。 只有正例，没有“不知道”（F4） ：模仿动作不等于获得知识；SFT 也不教模型什么时候该弃答。",
+      "hash": "64ff664a5b1ac17e"
+    },
+    {
+      "id": "ch01.b187",
+      "kind": "paragraph",
+      "sectionId": "ch01.b132",
+      "text": "一句话： F1、F2、F5、F6 是“数据点与数据源”这一侧的限制；F3、F4 是“训练分布与监督信号”这一侧的限制。",
+      "hash": "5a14c715ae7eccaf"
     },
     {
       "id": "ch01.b013",
@@ -97,18 +143,32 @@
       "hash": "b778657ca2e2749f"
     },
     {
-      "id": "ch01.b137",
+      "id": "ch01.b188",
       "kind": "paragraph",
       "sectionId": "ch01.b013",
-      "text": "这里， p ̂ \\hat p 是数据里的经验分布：同一个输入下，示范回答出现的频率； 𝔼 x \\mathbb E_x 是对数据里 x x 的经验平均（按样本频率加权）。若每个 x x 只有一个回答， p ̂ \\hat p 就是 one-hot，第一项 H ( p ̂ ( ⋅ | x ) ) = 0 H(\\hat p(\\cdot|x))=0 ，右边退化为普通的 NLL。实际 SFT 通常只在回答 token 上计损失，prompt 部分会被 mask 掉；本章把这个细节吸收进 y y ，只讨论回答部分。",
-      "hash": "90def0abe2ca9ca1"
+      "text": "这里， N N 是训练样本数； p ̂ \\hat p 是数据里同一输入下示范回答的经验分布； 𝔼 x \\mathbb E_x 是对数据里 x x 的经验平均（按样本频率加权）。实际 SFT 通常只在回答 token 上计损失，prompt 部分会被 mask 掉；本章把这个细节吸收进 y y ，只讨论回答部分。",
+      "hash": "78eed53c8b94d62f"
     },
     {
-      "id": "ch01.b138",
+      "id": "ch01.b189",
       "kind": "paragraph",
       "sectionId": "ch01.b013",
-      "text": "右边把交叉熵分成了两项：第一项是给定 x x 后示范回答的条件熵，与 θ \\theta 无关；第二项是模型分布与数据分布之间的 KL。因此，在这个视角下，SFT 的目标是让模型在示范输入上的条件分布接近 p ̂ \\hat p （KL 的方向是 p ̂ ‖ π \\hat p\\Vert\\pi ）。自回归时， log π θ ( y | x ) = ∑ t log π θ ( y t | x , y < t ) \\log\\pi_\\theta(y|x)=\\sum_t\\log\\pi_\\theta(y_t|x,y_{<t}) ，每一步都以之前的 token 为条件。",
-      "hash": "47968e63c6012a82"
+      "text": "把右边读成人话 ：交叉熵可以拆成“数据自己的熵 + 模型和数据之间的 KL”。第一项 H ( p ̂ ) H(\\hat p) 与 θ \\theta 无关；第二项 K L ( p ̂ ‖ π θ ) \\mathrm{KL}(\\hat p\\Vert\\pi_\\theta) 越小，模型在这些 x x 上越接近数据。若每个 x x 只有一个回答， p ̂ \\hat p 就是 one-hot，第一项为 0，右边退化为普通的 NLL；自回归时， log π θ ( y | x ) = ∑ t log π θ ( y t | x , y < t ) \\log\\pi_\\theta(y|x)=\\sum_t\\log\\pi_\\theta(y_t|x,y_{<t}) ，每一步都以之前的 token 为条件。",
+      "hash": "e93c6526788b2495"
+    },
+    {
+      "id": "ch01.b190",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "所以，在这个视角下，SFT 只做一件事： 在训练数据出现过的 x x 上，让 π θ ( ⋅ | x ) \\pi_\\theta(\\cdot|x) 接近 p ̂ ( ⋅ | x ) \\hat p(\\cdot|x) 。这里有三个“只”值得记住：",
+      "hash": "66739e05054a8a22"
+    },
+    {
+      "id": "ch01.b191",
+      "kind": "list",
+      "sectionId": "ch01.b013",
+      "text": "只在训练数据的 x x 上要求（没示范过的输入没有直接约束）； 只要求接近数据（不要求比数据好）； KL 的方向是 p ̂ ‖ π \\hat p\\Vert\\pi ：数据里出现过的模式，模型给低概率就会被罚。",
+      "hash": "6fe8f0aba2f55ccd"
     },
     {
       "id": "ch01.b017",
@@ -140,11 +200,32 @@
       "hash": "ff35281e49f31a0e"
     },
     {
-      "id": "ch01.b140",
+      "id": "ch01.b192",
       "kind": "paragraph",
       "sectionId": "ch01.b013",
-      "text": "𝒢 τ \\mathcal G_\\tau 是一个集合，不是一条标准答案。它是人类 认得出 的集合；人未必写得出来。用户的具体需求（比如“≤20 字”“用类比”“给代码”）会在这个集合里再切出一块 𝒞 \\mathcal C ：它对这个用户、这个任务是真正需要的。这里要区分两件事：",
-      "hash": "9af1c066e37cf766"
+      "text": "𝒢 τ \\mathcal G_\\tau 是一个 集合 ，不是一条标准答案。它是人类 认得出 的集合；人未必写得出来。用户的具体需求（比如“≤20 字”“用类比”“给代码”）会在这个集合里再切出一块 𝒞 \\mathcal C ：它对这个用户、这个任务是真正需要的。",
+      "hash": "9588b1a64a5852b3"
+    },
+    {
+      "id": "ch01.b193",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "这里要分清三个对象：",
+      "hash": "a93cc5dc64179a54"
+    },
+    {
+      "id": "ch01.b194",
+      "kind": "list",
+      "sectionId": "ch01.b013",
+      "text": "好答案集合 𝒢 \\mathcal G ：人认得出来的所有好回答（通常很大，包含很多条路径）。 用户要的那一块 𝒞 \\mathcal C ： 𝒞 ⊆ 𝒢 \\mathcal C\\subseteq\\mathcal G ，是当前任务真正需要的。 模型采样得到的集合 ： π θ ( ⋅ | x ) \\pi_\\theta(\\cdot|x) 的支撑集。",
+      "hash": "3003b38769a5327a"
+    },
+    {
+      "id": "ch01.b195",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "由此有两个操作性的问题：",
+      "hash": "358c8272772fb735"
     },
     {
       "id": "ch01.b141",
@@ -168,12 +249,26 @@
       "hash": "fac0c53c8b4a8f06"
     },
     {
+      "id": "ch01.b196",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "最后记住一点： 同一个任务的成功路径往往不止一条，而示范只会给出其中有限几条。 这个事实会在 §3.3 被正式记成 F6；它是“探索为什么重要”的出发点。",
+      "hash": "9cfa98fe40521e7d"
+    },
+    {
       "id": "ch01.b022",
       "kind": "heading",
       "sectionId": "ch01.b013",
       "text": "1.3 Lemma 1：损失只依赖数据点上的数值",
       "hash": "16b0bf6a7064361a",
       "level": 3
+    },
+    {
+      "id": "ch01.b197",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "这一节只证明一件事： SFT 的损失只看得到数据里出现过的答案。 先把这句话记住，下面的公式都是它的证据。",
+      "hash": "e5ec39187e011733"
     },
     {
       "id": "ch01.b143",
@@ -197,11 +292,18 @@
       "hash": "0b2e5c993800ae1d"
     },
     {
-      "id": "ch01.b026",
+      "id": "ch01.b198",
       "kind": "list",
       "sectionId": "ch01.b013",
-      "text": "(a) 对质量去向盲 ：保持这 k k 个概率不变，把剩余质量 ρ = 1 − ∑ i π ( y i ) \\rho=1-\\sum_i\\pi(y_i) 放到好区域里，或者放到差的答案上，损失 完全相同 。 (b) 数据外的候选会被挤走，与好坏无关 ：梯度为 ∂ ℒ / ∂ z j = π j − p ̂ j \\partial\\mathcal L/\\partial z_j=\\pi_j-\\hat p_j 。对不在数据里的 j j ， p ̂ j = 0 \\hat p_j=0 ，所以 Δ z j = − η π j \\Delta z_j=-\\eta\\pi_j 。概率层面的变化为 Δ log π j = − η π j − 𝔼 π [ Δ z ] \\Delta\\log\\pi_j=-\\eta\\pi_j-\\mathbb E_\\pi[\\Delta z] ，第二项对所有非数据项相同。因此，两个 当前概率相同 的候选，无论一个完美、一个是垃圾，都会被 完全一样地 处理。 (c) 表格极限 ：如果每个输出都有独立参数，最优解就是 p ̂ \\hat p 本身，而且只能 渐近 逼近。数据外候选的 logit 要趋于 − ∞ -\\infty ，也就是概率要趋近 0，需要无限时间。",
-      "hash": "d38ea9dd9983fa8f"
+      "text": "(a) 对质量去向盲 ：保持这 k k 个概率不变，把剩余质量 ρ = 1 − ∑ i π ( y i ) \\rho=1-\\sum_i\\pi(y_i) 放到好区域里，或者放到差的答案上，损失 完全相同 。 (b) 数据外的候选会被挤走，与好坏无关 ：梯度为 ∂ ℒ / ∂ z j = π j − p ̂ j \\partial\\mathcal L/\\partial z_j=\\pi_j-\\hat p_j 。对不在数据里的 j j ， p ̂ j = 0 \\hat p_j=0 ，所以 Δ z j = − η π j \\Delta z_j=-\\eta\\pi_j （ η \\eta 是学习率）。概率层面的变化为 Δ log π j = − η π j − 𝔼 π [ Δ z ] \\Delta\\log\\pi_j=-\\eta\\pi_j-\\mathbb E_\\pi[\\Delta z] ，第二项对所有非数据项相同。因此，两个 当前概率相同 的候选，无论一个完美、一个是垃圾，都会被 完全一样地 处理。 (c) 表格极限 ：如果每个输出都有独立参数，最优解就是 p ̂ \\hat p 本身，而且只能 渐近 逼近。数据外候选的 logit 要趋于 − ∞ -\\infty ，也就是概率要趋近 0，需要无限时间。",
+      "hash": "b6c99c038f096e80"
+    },
+    {
+      "id": "ch01.b243",
+      "kind": "paragraph",
+      "sectionId": "ch01.b013",
+      "text": "用数字走一遍 (a) ：设只有两个数据答案 y 1 , y 2 y_1,y_2 ， p ̂ = ( 0.5 , 0.5 ) \\hat p=(0.5,0.5) ，且 π ( y 1 ) = π ( y 2 ) = 0.25 \\pi(y_1)=\\pi(y_2)=0.25 。剩下的 0.5 0.5 可以全给一个好答案 y 3 y_3 ，也可以全给一个差答案 y 4 y_4 ；两种情况的损失都是 − 1 2 log 0.25 − 1 2 log 0.25 -\\frac12\\log 0.25-\\frac12\\log 0.25 ，完全相同。损失看不出剩余质量去了哪里。",
+      "hash": "fb2ddbe7c6b9d077"
     },
     {
       "id": "ch01.b144",
@@ -261,6 +363,13 @@
       "hash": "1a3ad8adbed8f380"
     },
     {
+      "id": "ch01.b199",
+      "kind": "paragraph",
+      "sectionId": "ch01.b031",
+      "text": "先给结论 ：数据点之外的行为由归纳偏置决定。它主要来自四个地方：预训练权重、架构与参数共享、优化器与早停、数据与损失。下面先看这四个来源，再看一个更具体的函数空间视角。",
+      "hash": "f7c79e0ccd3b33b9"
+    },
+    {
       "id": "ch01.b033",
       "kind": "heading",
       "sectionId": "ch01.b031",
@@ -298,6 +407,13 @@
       "level": 3
     },
     {
+      "id": "ch01.b200",
+      "kind": "paragraph",
+      "sectionId": "ch01.b031",
+      "text": "这一小节的公式可以后补；先看结论： 一个数据外的答案能不能被抬高，取决于它在特征上和示范答案有多相似，而不是它本身好不好。 为什么？因为参数是共享的——数据里出现过的模式，会沿着共享的参数“溢”到相似的输出上。",
+      "hash": "62cc0827e0a25b7e"
+    },
+    {
       "id": "ch01.b038",
       "kind": "paragraph",
       "sectionId": "ch01.b031",
@@ -312,11 +428,18 @@
       "hash": "57013ad98f731036"
     },
     {
-      "id": "ch01.b151",
+      "id": "ch01.b201",
       "kind": "paragraph",
       "sectionId": "ch01.b031",
-      "text": "其中 Θ ( y , y ′ ) = ∇ θ z ( y ) ⊤ ∇ θ z ( y ′ ) \\Theta(y,y')=\\nabla_\\theta z(y)^\\top\\nabla_\\theta z(y') 是核，在线性化近似下就是 NTK（Jacot 2018）。这里 θ \\theta 固定在线性化点（通常是初始化）附近， Θ \\Theta 也取该点的核；它衡量的是两个输出在参数空间里 更新方向的相似性/特征共享 ，而不是语义相似度。注意这是启发式：LLM 微调是否接近 lazy 近似有争议（Malladi 2023）；这里也只看了单个 next-token 分布。这条式子说的是：模型会把和数据里出现过的回答在特征上相似的输出抬高，把当前有概率但不来自数据的输出压低。第一项是数据答案通过 Θ \\Theta 向其它输出扩散的“拉力”，第二项是当前非数据输出由于归一化被压低的“推力”。",
-      "hash": "e4ea3244da6a7cd0"
+      "text": "其中 Θ ( y , y ′ ) = ∇ θ z ( y ) ⊤ ∇ θ z ( y ′ ) \\Theta(y,y')=\\nabla_\\theta z(y)^\\top\\nabla_\\theta z(y') 是核，在线性化近似下就是 NTK（neural tangent kernel；Jacot 2018）。这里 θ \\theta 固定在线性化点（通常是初始化）附近， Θ \\Theta 也取该点的核；它衡量的是两个输出在参数空间里 更新方向的相似性/特征共享 ，而不是语义相似度。注意这是启发式：LLM 微调是否接近 lazy 近似有争议（Malladi 2023）；这里也只看了单个 next-token 分布。这条式子说的是：模型会把和数据里出现过的回答在特征上相似的输出抬高，把当前有概率但不来自数据的输出压低。第一项是数据答案通过 Θ \\Theta 向其它输出扩散的“拉力”，第二项是当前非数据输出由于归一化被压低的“推力”。",
+      "hash": "afbff38a538f6dae"
+    },
+    {
+      "id": "ch01.b202",
+      "kind": "paragraph",
+      "sectionId": "ch01.b031",
+      "text": "如果这行公式暂时看不懂，先记住上面那句加粗结论即可；下面的实验 I2 会把 Θ \\Theta 和 σ \\sigma 变成能调的旋钮。",
+      "hash": "08807c8fcbb7efdd"
     },
     {
       "id": "ch01.b152",
@@ -341,6 +464,13 @@
       "hash": "c5fb461a57ec0c2b"
     },
     {
+      "id": "ch01.b203",
+      "kind": "paragraph",
+      "sectionId": "ch01.b031",
+      "text": "也就是说，模型对数据外答案的偏好，是 Θ \\Theta 算出来的相似度，不是 𝒢 \\mathcal G 算出来的质量。于是有两种典型的错位：",
+      "hash": "fecceab0a59d3a8c"
+    },
+    {
       "id": "ch01.b153",
       "kind": "list",
       "sectionId": "ch01.b031",
@@ -353,6 +483,13 @@
       "sectionId": "ch01.b031",
       "text": "在这个玩具模型里，核宽 σ \\sigma 是一个权衡： σ \\sigma 小，模型只相信离数据很近的答案，精确但到不了远处的好答案； σ \\sigma 大，能到达远处，也会把质量漏到 𝒢 \\mathcal G 之外。如果 𝒢 \\mathcal G 形状不规则（多块、非凸），单一的各向同性核很难两头都好。这不是定理，它取决于 𝒢 \\mathcal G 的形状。另外， σ \\sigma 是这个玩具模型里的旋钮；真实 LLM 的“核”由参数化、特征共享和优化共同决定，不能直接调。用一个可调的 σ \\sigma 是想把“相似性的尺度”讲清楚。",
       "hash": "6db4596376310184"
+    },
+    {
+      "id": "ch01.b204",
+      "kind": "paragraph",
+      "sectionId": "ch01.b031",
+      "text": "把这个机制变成一个能玩的实验：把 Θ \\Theta 简化为可调的核宽 σ \\sigma ，把先验强度记为 α \\alpha 。",
+      "hash": "dd79111b8fbae854"
     },
     {
       "id": "ch01.b046",
@@ -404,119 +541,239 @@
       "hash": "e3b0c44298fc1c14"
     },
     {
-      "id": "ch01.b052",
+      "id": "ch01.b205",
       "kind": "heading",
-      "sectionId": "ch01.b052",
-      "text": "3. 示范者的上限：目标函数不会奖励超越",
-      "hash": "0073e5804bd021cc",
+      "sectionId": "ch01.b205",
+      "text": "3. 示范者给出的三道上限：F2、F5 与 F6",
+      "hash": "3509029e4db2d12f",
       "level": 2
     },
     {
-      "id": "ch01.b053",
+      "id": "ch01.b206",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
-      "text": "【问题】 假设归纳偏置没有问题，数据也无限多。SFT 最终会收敛到哪里？",
-      "hash": "62457b9ba0427000"
+      "sectionId": "ch01.b205",
+      "text": "【问题】 假设归纳偏置没有问题，数据也无限多。SFT 最终会收敛到哪里？它能学会人认得出的所有好答案吗？",
+      "hash": "0f8240b2d0e50f0c"
     },
     {
-      "id": "ch01.b054",
-      "kind": "heading",
-      "sectionId": "ch01.b052",
-      "text": "3.1 Lemma 2：总体最优就是示范者分布",
-      "hash": "27dd118941ad61e4",
-      "level": 3
-    },
-    {
-      "id": "ch01.b055",
+      "id": "ch01.b207",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
-      "text": "若数据来自 y ∼ p demo ( ⋅ | x ) y\\sim p_{\\text{demo}}(\\cdot|x) ，则 𝔼 p demo [ − log π ] = H ( p demo ) + K L ( p demo ∥ π ) \\mathbb E_{p_{\\text{demo}}}[-\\log\\pi]=H(p_{\\text{demo}})+\\mathrm{KL}(p_{\\text{demo}}\\|\\pi) ，并且在 π = p demo \\pi=p_{\\text{demo}} 时最小。设 J ( π ) = 𝔼 y ∼ π [ r * ] J(\\pi)=\\mathbb E_{y\\sim\\pi}[r^*] 。在可实现、总体最优、 温度 1 采样 的条件下， J ( π ) = J ( p demo ) J(\\pi)=J(p_{\\text{demo}}) ，也就是示范者混合分布的平均水平。",
-      "hash": "fe7c6b60f3e4d8c3"
+      "sectionId": "ch01.b205",
+      "text": "这一节有三个不同的上限，不要混在一起：",
+      "hash": "e8c0366b7b2082bd"
     },
     {
-      "id": "ch01.b156",
+      "id": "ch01.b208",
       "kind": "list",
-      "sectionId": "ch01.b052",
-      "text": "推论 1：目标没有激励超越。 若 J ( π ) > J ( p demo ) J(\\pi)>J(p_{\\text{demo}}) ，则 π ≠ p demo \\pi\\ne p_{\\text{demo}} ，KL>0，损失严格更高。目标只奖励“更像示范”的回答。 推论 2：会忠实复制偏差。 数据里 90% 写 “The answer is 42.”，10% 写 “42”，模型就学成 0.9/0.1，这是 正确的 最大似然。它也会复制标注员的口癖、疏漏和三段式。在 SFT 阶段，“套路化”首先是被复制出来的，不是被压出来的；后续 RL 也可能因熵塌缩进一步降低多样性（第 2 章）。 边界（避免说过头） ：① 这是 π \\pi 本身的性质。低温解码、多数投票、best-of-N 能在 不改变训练出来的模型（参数与目标） 的情况下超过示范者平均；已有工作在国际象棋上展示了，低温采样的模型可以超过训练数据中的最强棋手（Zhang et al., 2024；这是生成模型上的类比）。② 如果示范者有多位，噪声会被平均掉；混合分布的回报是各示范者回报的加权平均，所以它能超过“随机抽到的典型示范者”，但不会超过其中最好的那一位。所以严格的说法是： SFT 的目标不奖励超越，不等于不可能超越。",
-      "hash": "4db319ed83884050"
+      "sectionId": "ch01.b205",
+      "text": "F2 目标上限 ：给定示范分布，目标函数的最优解就是示范分布；它不奖励比示范更好的答案。 F5 可写上限（G-V gap） ：示范数据只到“人能写出的” 𝒲 \\mathcal W ，而人能认出的 𝒢 \\mathcal G 更大。 F6 覆盖上限 ：即使都能写，示范也只给有限几条成功路径；SFT 不会去探索其他路径。",
+      "hash": "d0eb508ff95ccdbe"
     },
     {
-      "id": "ch01.b057",
+      "id": "ch01.b209",
       "kind": "heading",
-      "sectionId": "ch01.b052",
-      "text": "3.2 G-V gap：为什么示范者是瓶颈",
-      "hash": "cb13934056bb8aa2",
+      "sectionId": "ch01.b205",
+      "text": "3.1 F2 目标上限：总体最优就是示范者分布",
+      "hash": "6d3b2e454a44de0e",
       "level": 3
     },
     {
-      "id": "ch01.b157",
+      "id": "ch01.b210",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
-      "text": "令 𝒲 = 𝒢 ∩ { 人类能写出 } \\mathcal W=\\mathcal G\\cap\\{\\text{人类能写出}\\} 。数据里 合格的 示范只能来自 𝒲 \\mathcal W ；真正需要证据的是 𝒲 ⊊ 𝒢 \\mathcal W\\subsetneq\\mathcal G ：人类认得出的好，多于写得出的好。这是经验命题，不是定理；它的关键经验前提是“验证/识别比生成容易”，如果这个前提在某个任务上不成立，G-V gap 就只是类比。",
-      "hash": "b46b969d09113c23"
+      "sectionId": "ch01.b205",
+      "text": "先回答“目标函数会把模型带到哪”。若数据来自 y ∼ p demo ( ⋅ | x ) y\\sim p_{\\text{demo}}(\\cdot|x) ，则 𝔼 p demo [ − log π ] = H ( p demo ) + K L ( p demo ∥ π ) \\mathbb E_{p_{\\text{demo}}}[-\\log\\pi]=H(p_{\\text{demo}})+\\mathrm{KL}(p_{\\text{demo}}\\|\\pi) ，并且在 π = p demo \\pi=p_{\\text{demo}} 时最小。设 J ( π ) = 𝔼 y ∼ π [ r * ] J(\\pi)=\\mathbb E_{y\\sim\\pi}[r^*] 。在可实现、总体最优、 温度 1 采样 的条件下， J ( π ) = J ( p demo ) J(\\pi)=J(p_{\\text{demo}}) ，也就是示范者混合分布的平均水平。",
+      "hash": "c165ee5f4b6967f8"
+    },
+    {
+      "id": "ch01.b211",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "把这句话翻成人话： 对固定的示范分布，最好的 SFT 解就是“把示范分布原样学下来”。 这不是说模型一定不能比示范好（见下面的边界），而是说目标函数不会因为“更好”而给更高的分。两个推论：",
+      "hash": "a9bf9a323ee6af48"
+    },
+    {
+      "id": "ch01.b212",
+      "kind": "list",
+      "sectionId": "ch01.b205",
+      "text": "推论 1：目标没有激励超越。 若 J ( π ) > J ( p demo ) J(\\pi)>J(p_{\\text{demo}}) ，则 π ≠ p demo \\pi\\ne p_{\\text{demo}} ，KL>0，损失严格更高。目标只奖励“更像示范”的回答。 推论 2：会忠实复制偏差。 数据里 90% 写 “The answer is 42.”，10% 写 “42”，模型就学成 0.9/0.1，这是 正确的 最大似然。它也会复制标注员的口癖、疏漏和三段式。在 SFT 阶段，“套路化”首先是被复制出来的，不是被压出来的；后续 RL 也可能因熵塌缩进一步降低多样性（第 2 章）。",
+      "hash": "3666174c323ef500"
+    },
+    {
+      "id": "ch01.b213",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "边界（避免说过头） ：① 这是 π \\pi 本身的性质。低温解码、多数投票、best-of-N 能在 不改变训练出来的模型（参数与目标） 的情况下超过示范者平均；已有工作在国际象棋上展示了，低温采样的模型可以超过训练数据中的最强棋手（Zhang et al., 2024；这是生成模型上的类比）。② 如果示范者有多位，噪声会被平均掉；混合分布的回报是各示范者回报的加权平均，所以它能超过“随机抽到的典型示范者”，但不会超过其中最好的那一位。所以严格的说法是： SFT 的目标不奖励超越，不等于不可能超越。",
+      "hash": "aaddd71feae1597c"
+    },
+    {
+      "id": "ch01.b214",
+      "kind": "heading",
+      "sectionId": "ch01.b205",
+      "text": "3.2 F5 可写上限：G-V gap",
+      "hash": "9d6c26eb963d53b1",
+      "level": 3
+    },
+    {
+      "id": "ch01.b215",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "F2 回答的是“给定 p demo p_{\\text{demo}} ，目标往哪走”。它没有回答一个更前面的问题： p demo p_{\\text{demo}} 本身能覆盖多少好答案？",
+      "hash": "2e5a59f974573c6d"
+    },
+    {
+      "id": "ch01.b216",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "令 𝒲 = 𝒢 ∩ { 人类能写出 } \\mathcal W=\\mathcal G\\cap\\{\\text{人类能写出}\\} 。数据里 合格的 示范只能来自 𝒲 \\mathcal W ；真正需要的是 𝒲 ⊊ 𝒢 \\mathcal W\\subsetneq\\mathcal G ： 人类认得出的好，多于写得出的好。 这是经验命题，不是定理；它的关键前提是“验证/识别比生成容易”：判断一个证明对不对、一段摘要好不好、一段代码通不通，通常比从零写出它容易。如果这个前提在某个任务上不成立，“好”本身很难判断，G-V gap 就只是一个类比。",
+      "hash": "956bef8ad8eed5b5"
     },
     {
       "id": "ch01.b158",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
+      "sectionId": "ch01.b205",
       "text": "S15 p.33 称之为 G-V gap（generation–verification gap），并把它类比为 P vs NP 的非对称（只是类比）。一个实证锚点：Stiennon et al.（2020）在 TL;DR 摘要任务上，用人类偏好训练的策略（RLHF），其摘要被评审偏好于人类写的参考摘要。这里的参考摘要是原帖作者自己写的 TL;DR，质量参差；这个例子只说明示范者不一定是上限，不说明专家被超越。",
       "hash": "61faa370f04995bc"
     },
     {
-      "id": "ch01.b060",
+      "id": "ch01.b217",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "F2 与 F5 的区别要记清楚：",
+      "hash": "756df576813eb9ed"
+    },
+    {
+      "id": "ch01.b218",
+      "kind": "list",
+      "sectionId": "ch01.b205",
+      "text": "F2 是激励问题 ：目标函数不奖励比示范“更好”的答案。 F5 是数据源问题 ：示范数据只到 𝒲 \\mathcal W ，而 𝒢 \\mathcal G 里可能还有写不出的好答案。",
+      "hash": "642f2d28a0bcbea5"
+    },
+    {
+      "id": "ch01.b244",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "改损失函数解决不了 F5：示范里没有的答案，损失对它们没有信息（这正是 F1）。要让模型找到 𝒢 \\ 𝒲 \\mathcal G\\setminus\\mathcal W 里的好答案，需要有人（或模型） 认得出它们 ，并且模型 采得到 它们。这两件事分别是“验证器”和“探索”的伏笔。",
+      "hash": "0b6a9b869c63b169"
+    },
+    {
+      "id": "ch01.b220",
       "kind": "heading",
-      "sectionId": "ch01.b052",
-      "text": "3.3 换更强的示范者，能走多远",
-      "hash": "97838da105caee75",
+      "sectionId": "ch01.b205",
+      "text": "3.3 F6 覆盖上限：成功路径远多于示范",
+      "hash": "e327704b51c795f8",
+      "level": 3
+    },
+    {
+      "id": "ch01.b221",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "还有一个上限，和 G-V 不同。即使所有好答案人都会写（ 𝒲 = 𝒢 \\mathcal W=\\mathcal G ），示范数据仍然是 有限的 ：每个 prompt 只给了少数几条回答。可是同一个任务的成功路径往往很多——",
+      "hash": "f20212a35956959b"
+    },
+    {
+      "id": "ch01.b222",
+      "kind": "list",
+      "sectionId": "ch01.b205",
+      "text": "一道数学题可以有好几种解法； 一段代码可以有很多种正确实现； 一篇说明可以有很多种好写法。",
+      "hash": "decc4a87dc197524"
+    },
+    {
+      "id": "ch01.b223",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "SFT 只看得到被示范的那几条。由 F2，目标会把概率集中到 p demo p_{\\text{demo}} ；由 F1，数据外的答案会不会被抬高，取决于它和示范“像不像”，而不是它“对不对”。所以另一条同样成功、但不像示范的路径，不仅不会因为“它也对”而得到奖励，还可能因为归一化被压低。",
+      "hash": "2c3e3e83e35b130c"
+    },
+    {
+      "id": "ch01.b224",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "这就是探索重要的原因。 如果评价信号是 端到端 的（只看这条完整轨迹最终成不成功），那么模型自己采到一条新的成功路径时，它就能被奖励、被强化；这条路径不必出现在示范里。SFT 的损失做不到这一点：它只能模仿示范里已有的有限条路径，不能因为“另外一条路也走通了”而加分。",
+      "hash": "f53bf6b094faa88e"
+    },
+    {
+      "id": "ch01.b225",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "但探索不是魔法，它需要两个条件：",
+      "hash": "e5a33aabd9e69efd"
+    },
+    {
+      "id": "ch01.b226",
+      "kind": "list",
+      "sectionId": "ch01.b205",
+      "text": "认得出 ：奖励/验证器能在新路径上判断成功（这正是 F5 的要求）。 采得到 ：当前模型必须能以非零的概率走到这条路径。实践中这个概率还不能太低——如果通过率只有千分之一，模型连正样本都采不到，也就没有信号。这是第 2 章 §4 要讲的“探索”问题。",
+      "hash": "fe425055abd2d131"
+    },
+    {
+      "id": "ch01.b227",
+      "kind": "paragraph",
+      "sectionId": "ch01.b205",
+      "text": "所以 F5 与 F6 常常被混在一起，但问的是两件事： F5 问“好答案写不出来怎么办”，F6 问“好答案写得出来、但示范只写了有限几条，怎么找到其他条”。",
+      "hash": "f55124ab1eb2ecea"
+    },
+    {
+      "id": "ch01.b228",
+      "kind": "heading",
+      "sectionId": "ch01.b205",
+      "text": "3.4 换更强的示范者，能走多远",
+      "hash": "28f31bdc3535e2e9",
       "level": 3
     },
     {
       "id": "ch01.b159",
       "kind": "table",
-      "sectionId": "ch01.b052",
+      "sectionId": "ch01.b205",
       "text": "操作 改变了什么 没改变什么 加量（同分布 ×10） 降低估计方差 总体最优不变 加多样性（多标注员） 改变 p demo p_{\\text{demo}} 的混合，抬高覆盖 上限仍是“人想得到的” 过滤式 SFT（RFT / best-of-N / STaR / expert iteration） 示范者变成模型自己 ：目标分布 p ̃ k ∝ π k ⋅ 1 [ r > τ ] \\tilde p_k\\propto\\pi_k\\cdot\\mathbb 1[r>\\tau] （再拟合它得到 π k + 1 \\pi_{k+1} ） 只能过滤 采得到 的；只有正例；批量更新； 完整实验见 §7 的 T1",
       "hash": "a397c3beaa8334b1"
     },
     {
-      "id": "ch01.b160",
+      "id": "ch01.b229",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
-      "text": "这里第三行的“绕过 F2、F3”有前提：过滤器 r r 可靠、模型能采到好答案；否则它也会把错误样本一起蒸馏。F4 仍未被满足：只有正例，没有“不知道/更差”的信号；F1 也只被部分满足（只评价采到的样本）。另外，best-of-N 是选择方法，STaR/expert iteration 才是训练循环；表里把它们并列，是为了说明“用模型自己的样本”这一共同点。",
-      "hash": "76d09356dde04d77"
+      "sectionId": "ch01.b205",
+      "text": "这里第三行的“绕过 F2、F3”有前提：过滤器 r r 可靠、模型能采到好答案；否则它也会把错误样本一起蒸馏。F4 仍未被满足：只有正例，没有“不知道/更差”的信号；F1 也只被部分满足（只评价采到的样本）。F5（G-V）与 F6（覆盖/探索）也只能被 部分 绕开：需要 r r 能识别 𝒲 \\mathcal W 之外的好答案（认得出），并且模型能采到那些答案（采得到、采样预算足够）。另外，best-of-N 是选择方法，STaR/expert iteration 才是训练循环；表里把它们并列，是为了说明“用模型自己的样本”这一共同点。",
+      "hash": "fd6dd4fc193f3b7d"
     },
     {
-      "id": "ch01.b161",
+      "id": "ch01.b230",
       "kind": "paragraph",
-      "sectionId": "ch01.b052",
-      "text": "这里已经出现了一个重要的变化。 前两行仍然是模仿人。第三行开始，评价信号 r r 可以作用在模型自己采出的任意样本上；模型多轮迭代，甚至可以超过最初的示范者。注意：损失函数形式没变，变的是数据生成过程——它闭环了。这个做法在批量意义上绕过了 F2 和 F3，缺的是 F1 的任意样本评价、F4 的知识/负信号，以及“采不到”的区域。于是第 2 章的问题就有了： RL 比过滤式 SFT 到底多了什么？",
-      "hash": "339abfdf5425c02f"
+      "sectionId": "ch01.b205",
+      "text": "这里已经出现了一个重要的变化。 前两行仍然是模仿人。第三行开始，评价信号 r r 可以作用在模型自己采出的任意样本上；模型多轮迭代，甚至可以超过最初的示范者。注意：损失函数形式没变，变的是数据生成过程——它闭环了。这个做法在批量意义上绕过了 F2 和 F3，缺的是 F1 的任意样本评价、F4 的知识/负信号，以及“采不到”的区域。于是第 2 章的问题就有了： RL 比过滤式 SFT 到底多了什么？ 最要紧的一条回答是 探索 ：去找到示范里没有的成功路径（F6），并用验证器认出人写不出的好答案（F5）。",
+      "hash": "107b22dec047dcc2"
     },
     {
       "id": "ch01.b127",
       "kind": "hr",
-      "sectionId": "ch01.b052",
+      "sectionId": "ch01.b205",
       "text": "",
       "hash": "e3b0c44298fc1c14"
     },
     {
-      "id": "ch01.b064",
+      "id": "ch01.b231",
       "kind": "heading",
-      "sectionId": "ch01.b064",
-      "text": "4. F3：训练时的前缀不是模型自己的前缀",
-      "hash": "87ba31f3d53ea04b",
+      "sectionId": "ch01.b231",
+      "text": "4. F3：就算目标对了，训练的世界 ≠ 部署的世界",
+      "hash": "dab8c4db43a33378",
       "level": 2
     },
     {
       "id": "ch01.b065",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "【问题】 训练时，模型每一步都看着示范者的前缀；部署时，它只能看自己生成的前缀。这个差别会造成什么后果？",
       "hash": "a913c72dfe97c513"
     },
     {
+      "id": "ch01.b232",
+      "kind": "paragraph",
+      "sectionId": "ch01.b231",
+      "text": "一句话：训练时的“世界”是示范者走出来的，部署时的“世界”是模型自己走出来的。即使示范者每一步都对，模型一旦在某一步走偏，后面的输入就来自一个它没受训过的分布。",
+      "hash": "05b08b7dedd8d3c7"
+    },
+    {
       "id": "ch01.b066",
       "kind": "heading",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "4.1 形式化",
       "hash": "c2f2d252437432f9",
       "level": 3
@@ -524,14 +781,14 @@
     {
       "id": "ch01.b162",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "Teacher forcing 下，训练时每个位置的条件是示范者的前缀；推理时条件变成模型自己的前缀。两个分布不一样，这叫协变量偏移。更关键的是，训练只在示范者前缀上计算损失：模型自己偏离后走到的前缀没有梯度（§1.3 的最后一点）。训练时只有示范者走过的地方才有监督，而部署时模型会走到示范者没去过的地方。",
       "hash": "596be71616d2514d"
     },
     {
       "id": "ch01.b163",
       "kind": "heading",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "4.2 误差累积界（Ross & Bagnell, 2010）",
       "hash": "fab87016a6a34b84",
       "level": 3
@@ -539,42 +796,49 @@
     {
       "id": "ch01.b164",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "下面的简化版来自 Ross & Bagnell（2010）；DAgger 论文（Ross, Gordon & Bagnell, 2011）把它作为 Theorem 2.1 转引。每一步的代价是“是否偏离示范者”（0 或 1），示范者的代价为 0。令 ϵ u \\epsilon_u 为第 u u 步在 示范者状态分布 下偏离的概率， ϵ = 1 T ∑ u ϵ u \\epsilon=\\frac1T\\sum_u\\epsilon_u 。则累计代价",
       "hash": "b6665b2d0af92707"
     },
     {
       "id": "ch01.b070",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "C ( π ̂ ) ≤ T 2 ϵ C(\\hat\\pi)\\le T^2\\epsilon",
       "hash": "774980710bdb834d"
     },
     {
       "id": "ch01.b165",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "推导 ：第一次偏离发生在第 u u 步之前时，状态分布与示范者相同，所以前 t t 步内出现偏离的概率 ≤ ∑ u ≤ t ϵ u ≤ T ϵ \\le\\sum_{u\\le t}\\epsilon_u\\le T\\epsilon 。最坏情形下一旦偏离，后续每步代价取 1，故 C ≤ ∑ t = 1 T T ϵ = T 2 ϵ C\\le\\sum_{t=1}^T T\\epsilon=T^2\\epsilon 。若各步误差相同，则更紧： ∑ t t ϵ = ϵ T ( T + 1 ) / 2 \\sum_t t\\epsilon=\\epsilon T(T+1)/2 。这个“偏离后永远为 1”是比 0/1 损失本身更悲观的最坏假设；真实的 0/1 成本允许模型重新对齐。原定理对一般有界代价成立，其中 ϵ \\epsilon 是由 0/1 损失给出的上界。",
       "hash": "3ea9064c002a11f8"
     },
     {
+      "id": "ch01.b233",
+      "kind": "paragraph",
+      "sectionId": "ch01.b231",
+      "text": "把界读成人话 ：每步偏离的概率是 ϵ \\epsilon ，最坏情况下，第一次偏离之后的每一步都会错，所以误差会按 T 2 T^2 放大，而不是 T T 倍。这个界很悲观；§4.3 会讲它不能说明什么。",
+      "hash": "7d119170cafccae1"
+    },
+    {
       "id": "ch01.b166",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "最坏情形下，累计代价随长度 二次 增长，而不是线性增长。DAgger 通过在 学习者自己的状态分布 上取得示范标签，把界降为 O ( T ϵ ) O(T\\epsilon) 量级（忽略 O ( 1 ) O(1) 项）；它的代价是必须在训练中反复查询专家。论文里“可恢复性”的讨论出现在 forward algorithm / SMILe 的 u u 项附近，不是 DAgger 的 Theorem 3.4 的前提。",
       "hash": "65f34c942dbfa291"
     },
     {
       "id": "ch01.b073",
       "kind": "paragraph",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "【实验 I3】走出数据分布之后。 每一行是一条生成轨迹：绿色表示仍在示范者分布内，红色表示已走偏。先猜： T T 翻倍，累计代价翻几倍？再看“自恢复率 r r ”的作用：它抽象地模拟模型在走偏后被拉回来的能力，观察曲线如何从二次增长变回线性。",
       "hash": "5b2a0e8a5d221ebe"
     },
     {
       "id": "ch01.b074",
       "kind": "heading",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "4.3 这个界能说明多少",
       "hash": "dd0270c9288468a2",
       "level": 3
@@ -582,43 +846,43 @@
     {
       "id": "ch01.b167",
       "kind": "list",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "这是 最坏情形 界（ r = 0 r=0 、偏离后永远为 1）；I3 里的“解析累计代价”是这个马尔可夫玩具的期望，不是 T 2 ϵ T^2\\epsilon 上界。LLM 有一定自恢复能力，但实际幅度仍有争议：exposure bias 由 Ranzato et al.（2016）提出，Bengio et al.（2015）的 scheduled sampling 试图缓解，Arora et al.（2022）从模仿学习角度分析误差累积。",
       "hash": "a6a8b8059aa0572a"
     },
     {
       "id": "ch01.b168",
       "kind": "list",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "它在 长程任务 （多步推理、agent）里最容易显现。 对标准 teacher-forcing SFT，结构性事实不变： 监督信号只来自示范者访问过的前缀 。",
       "hash": "b8b781f2f58d7e3e"
     },
     {
       "id": "ch01.b128",
       "kind": "hr",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "text": "",
       "hash": "e3b0c44298fc1c14"
     },
     {
-      "id": "ch01.b078",
+      "id": "ch01.b234",
       "kind": "heading",
-      "sectionId": "ch01.b078",
-      "text": "5. F4：示范者知道的，模型不一定学得到",
-      "hash": "a51330e5cc14a75a",
+      "sectionId": "ch01.b234",
+      "text": "5. F4：就算不走偏，示范者知道的，模型不一定知道",
+      "hash": "e4f0edb49d1bd7b4",
       "level": 2
     },
     {
       "id": "ch01.b079",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "【问题】 示范是“知道答案的人写下的一串动作”。模型学到的是这些动作，还是产生动作的知识？",
       "hash": "18bdf750cac8c091"
     },
     {
       "id": "ch01.b080",
       "kind": "heading",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "5.1 形式化",
       "hash": "054849f21f155905",
       "level": 3
@@ -626,35 +890,42 @@
     {
       "id": "ch01.b081",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "示范 y ∼ p ( y ∣ x , k h ) y\\sim p(y\\mid x,k_h) ， k h k_h 是示范者的 知识状态 （模型看不到的隐变量）。模型只能拟合边缘分布 p ( y | x ) = 𝔼 k h [ p ( y | x , k h ) ] p(y|x)=\\mathbb E_{k_h}[p(y|x,k_h)] 。",
       "hash": "9d70b702e600f982"
     },
     {
+      "id": "ch01.b235",
+      "kind": "paragraph",
+      "sectionId": "ch01.b234",
+      "text": "把它想成：示范者有而模型可能没有的那部分知识，模型看不到；模型看到的是“问题 → 回答”的配对，只能拟合平均后的分布。",
+      "hash": "81aa63ddff40e168"
+    },
+    {
       "id": "ch01.b169",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "要区分两种情形：",
       "hash": "57f9c69c98cb4f98"
     },
     {
       "id": "ch01.b170",
       "kind": "list",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "示范里包含模型没有的事实。 这时数据分布在这个 x x 上并不高熵（示范者给出了具体答案）；模型学不到可能是容量、优化或泛化的问题。它仍会拟合“如何回答”的表面格式，但事实本身未必进入模型的知识。 数据外的事实被问到。 这一步 SFT 损失没有任何约束；模型只能按预训练先验补全。如果先验倾向于给出自信的陈述，而不是承认不确定，它就会用同样的语气编造。",
       "hash": "d82c016d0d8bb3f4"
     },
     {
       "id": "ch01.b171",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "把这两点合起来： SFT 的损失里没有任何一项区分“模型知道”与“模型不知道”，也不奖励承认不知道。 当示范者经常自信地断言模型不知道的事时，格式是可以学的，知识却不一定被学进去；在数据外，模型会用学到的格式去补内容。这不是说模型“选择撒谎”，而是损失没有提供“不知道”这个选项。",
       "hash": "ec352c4072851d6e"
     },
     {
       "id": "ch01.b083",
       "kind": "heading",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "5.2 证据",
       "hash": "32cac2c13c2aba59",
       "level": 3
@@ -662,21 +933,21 @@
     {
       "id": "ch01.b172",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "目前最直接的可核验证据来自 Gekhman et al.（2024）：",
       "hash": "4e7a2c26ac13c173"
     },
     {
       "id": "ch01.b085",
       "kind": "list",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "Gekhman et al.（2024）：新知识样本被拟合得更慢，一旦被拟合，幻觉率随之上升。",
       "hash": "d6b519f63c2e0dfc"
     },
     {
       "id": "ch01.b086",
       "kind": "heading",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "5.3 无负信号",
       "hash": "5283a30f364ff392",
       "level": 3
@@ -684,57 +955,71 @@
     {
       "id": "ch01.b173",
       "kind": "paragraph",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "SFT 数据里没有“这个更差”，通常也没有“我不知道”的负例。数据外的概率只是被腾走，腾走多少只取决于当前概率（§1.3）。“我不知道”之所以难学，是因为示范者写“我不知道”的时机取决于 示范者 不知道什么，不保证与 模型 不知道什么对齐。F4 的这一半与 F1 共享同一个根因：损失只看见数据里出现过的正样本；区别是 F1 问“数据点之外的质量”，F4 问“模型对自己是否知道的判断”。成对的偏好数据提供不同类型的信息（相对好坏），但 仅有偏好数据并不自动教会弃答 ，还需要奖励设计让“错答”比“弃答”代价更高（后续章节）。",
       "hash": "f5b88b21217aae05"
     },
     {
       "id": "ch01.b129",
       "kind": "hr",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "text": "",
       "hash": "e3b0c44298fc1c14"
     },
     {
-      "id": "ch01.b089",
+      "id": "ch01.b236",
       "kind": "heading",
-      "sectionId": "ch01.b089",
-      "text": "6. 小结：四个失效，四条需求",
-      "hash": "3863cf86d9b01c0c",
+      "sectionId": "ch01.b236",
+      "text": "6. 小结：六个失效，六条需求",
+      "hash": "b9b3cb46bfe6aa6d",
       "level": 2
     },
     {
-      "id": "ch01.b090",
+      "id": "ch01.b237",
       "kind": "table",
-      "sectionId": "ch01.b089",
-      "text": "失效 根因 下一种信号必须…… 过滤式 SFT 满足？ F1 形状失配 损失只在数据点上取值；核的“相似”不等于 𝒢 \\mathcal G 的“同样好” 对 任意 y y 可评价 部分（只对采到的样本） F2 示范者上限 总体最优是 p demo p_{\\text{demo}} 来自 判断 ，而非写作 ✅ F3 复合误差 训练前缀不是部署前缀 作用在 模型自己的样本 上 ✅（每轮批量） F4 知识失配、无负信号 复制动作而不是知识 包含 相对 / 负 信息 ❌（只有正例）",
-      "hash": "010fa63e9077f5bf"
+      "sectionId": "ch01.b236",
+      "text": "失效 / 上限 根因 下一种信号必须…… 过滤式 SFT 满足？ F1 形状失配 损失只在数据点上取值；核的“相似”不等于 𝒢 \\mathcal G 的“同样好” 对 任意 y y 可评价 部分（只对采到的样本） F2 目标上限 总体最优是 p demo p_{\\text{demo}} 来自 判断 ，而非写作 ✅ F5 可写上限 示范只覆盖 𝒲 \\mathcal W ，而 𝒲 ⊊ 𝒢 \\mathcal W\\subsetneq\\mathcal G 能识别 人写不出的 好答案（验证） 部分（取决于 r r ） F6 覆盖上限 成功路径远多于示范 能 探索 并奖励任意成功路径（端到端） 部分（采样+筛选，不是主动探索） F3 复合误差 训练前缀不是部署前缀 作用在 模型自己的样本 上 ✅（每轮批量） F4 知识失配、无负信号 复制动作而不是知识 包含 相对 / 负 信息 ❌（只有正例）",
+      "hash": "700454b6bc1594f2"
     },
     {
-      "id": "ch01.b174",
+      "id": "ch01.b238",
       "kind": "quote",
-      "sectionId": "ch01.b089",
-      "text": "F1 的“损失只在数据点取值”与 F4 的“无负信号”共享同一个根因（损失只看到数据里的正样本）；这里把它们分开，是为了让“形状失配”和“知识失配”各自有独立的实验。",
-      "hash": "28336c8d7e0417f7"
+      "sectionId": "ch01.b236",
+      "text": "F1 的“损失只在数据点取值”与 F4 的“无负信号”共享同一个根因（损失只看到数据里的正样本）；F2/F5/F6 是“示范者/数据”这一侧的三个不同上限；这里把它们分开，是为了让每种失效有独立的实验和独立的修复信号。",
+      "hash": "dc0b2af308c166fd"
     },
     {
-      "id": "ch01.b175",
+      "id": "ch01.b239",
       "kind": "paragraph",
-      "sectionId": "ch01.b089",
-      "text": "SFT 仍然有用：它把模型往 𝒢 \\mathcal G 附近推，确定格式，让后续信号有非零的概率可用（冷启动）。它的限制是 不能单独走到底 。（F1–F4 是本章的组织方式，不是文献里的标准分类。）",
-      "hash": "530a5eff35077f67"
+      "sectionId": "ch01.b236",
+      "text": "SFT 仍然有用：它把模型往 𝒢 \\mathcal G 附近推，确定格式，让后续信号有非零的概率可用（冷启动）。它的限制是 不能单独走到底 。（F1–F6 是本章的组织方式，不是文献里的标准分类。）",
+      "hash": "5a29771f9ea0df69"
     },
     {
-      "id": "ch01.b176",
+      "id": "ch01.b240",
       "kind": "paragraph",
-      "sectionId": "ch01.b089",
-      "text": "留给第 2 章的问题 ：满足这四条要求的信号，通常是奖励、偏好或验证器这类“判断型”信号；用它们训练的一大类方法是 RL。但 RL 也有自己的问题：奖励只是真目标的代理，优化它会被利用；在线采样可能使熵塌缩；RL 是否扩展了基座的能力仍有争议（Yue et al., 2025 的 pass@k 结论与后续 ProRL 等工作的反例，见第 2 章）。所以真正的问题是： RL 比过滤式 SFT 多了什么？“好区域”是被扩大了，还是被更高效地利用了？",
-      "hash": "548742214c675f24"
+      "sectionId": "ch01.b236",
+      "text": "留给第 2 章的问题 ：满足这六条要求的信号，通常是奖励、偏好或验证器这类“判断型”信号；用它们训练的一大类方法是 RL。第 2 章要回答：",
+      "hash": "54421ccbac6ca771"
+    },
+    {
+      "id": "ch01.b241",
+      "kind": "list",
+      "sectionId": "ch01.b236",
+      "text": "RL 比过滤式 SFT 多了什么？ 它让评价信号直接作用在模型自己采样的任意完整轨迹上（F1/F2），并靠探索找到示范里没有的成功路径（F6），用验证器认出人写不出的好答案（F5）。 它付出的新代价是什么？ 奖励只是真目标的代理，优化它会被利用；在线采样可能使熵塌缩；起步时可能采不到正样本；RL 是否扩展了基座的能力仍存争议（Yue et al., 2025 的 pass@k 结论与后续 ProRL 等工作的反例，见第 2 章）。",
+      "hash": "171fa01156c3b0cf"
+    },
+    {
+      "id": "ch01.b242",
+      "kind": "paragraph",
+      "sectionId": "ch01.b236",
+      "text": "所以真正的问题不只是“多大程度上更像好答案”，而是： RL 能找到并利用多少示范没有覆盖到的好答案？“好区域”是被扩大了，还是被更高效地利用了？",
+      "hash": "3df4522fb671a0a8"
     },
     {
       "id": "ch01.b109",
       "kind": "hr",
-      "sectionId": "ch01.b089",
+      "sectionId": "ch01.b236",
       "text": "",
       "hash": "e3b0c44298fc1c14"
     },
@@ -763,7 +1048,7 @@
     {
       "id": "ref_ch01_002",
       "sectionId": "ch01.b031",
-      "anchorBlockId": "ch01.b151",
+      "anchorBlockId": "ch01.b202",
       "kind": "paper",
       "materialId": "1806.07572",
       "title": "Neural Tangent Kernel: Convergence and Generalization in Neural Networks",
@@ -775,7 +1060,7 @@
     {
       "id": "ref_ch01_003",
       "sectionId": "ch01.b031",
-      "anchorBlockId": "ch01.b151",
+      "anchorBlockId": "ch01.b202",
       "kind": "paper",
       "materialId": "1806.08734",
       "title": "On the Spectral Bias of Neural Networks",
@@ -786,7 +1071,7 @@
     },
     {
       "id": "ref_ch01_004",
-      "sectionId": "ch01.b052",
+      "sectionId": "ch01.b205",
       "anchorBlockId": "ch01.b158",
       "kind": "paper",
       "materialId": "2009.01325",
@@ -798,7 +1083,7 @@
     },
     {
       "id": "ref_ch01_005",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "anchorBlockId": "ch01.b166",
       "kind": "paper",
       "materialId": "1011.0686",
@@ -810,7 +1095,7 @@
     },
     {
       "id": "ref_ch01_006",
-      "sectionId": "ch01.b064",
+      "sectionId": "ch01.b231",
       "anchorBlockId": "ch01.b167",
       "kind": "paper",
       "materialId": "1511.06732",
@@ -822,7 +1107,7 @@
     },
     {
       "id": "ref_ch01_007",
-      "sectionId": "ch01.b078",
+      "sectionId": "ch01.b234",
       "anchorBlockId": "ch01.b172",
       "kind": "paper",
       "materialId": "2405.05904",
