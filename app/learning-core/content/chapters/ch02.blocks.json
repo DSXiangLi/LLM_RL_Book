@@ -1,13 +1,13 @@
 {
   "chapterId": "ch02",
-  "contentHash": "16b55baa16d760cd",
+  "contentHash": "91ad764101b079fd",
   "blocks": [
     {
-      "id": "ch02.b155",
+      "id": "ch02.b271",
       "kind": "quote",
       "sectionId": null,
-      "text": "课时 4h ｜ 前置：第 1 章；期望、对数导数 ｜ 范围：RL 的 最小骨架 （策略、奖励、目标、统一更新式、探索与代理奖励）。PPO / GRPO 的细节、KL 的工程形式留给后续章",
-      "hash": "9ccdaa08f37c2324"
+      "text": "课时 4h ｜ 前置：第 1 章；期望运算、对 log 求导 ｜ 范围：RL 的 最小骨架 （策略、奖励、目标、统一更新式、探索与代理奖励）。PPO / GRPO 的细节、KL 的工程形式留给后续章",
+      "hash": "dc280fb376750cac"
     },
     {
       "id": "ch02.b156",
@@ -18,39 +18,98 @@
       "level": 2
     },
     {
-      "id": "ch02.b157",
+      "id": "ch02.b272",
+      "kind": "heading",
+      "sectionId": "ch02.b156",
+      "text": "0.1 先把第 1 章捡回来",
+      "hash": "05ffffbf0bf3c959",
+      "level": 3
+    },
+    {
+      "id": "ch02.b273",
       "kind": "paragraph",
       "sectionId": "ch02.b156",
-      "text": "第 1 章留下了四笔账，以及一个已经闭环的方案：",
-      "hash": "346b2abaa136a944"
+      "text": "SFT 的训练目标你很熟：在示范回答上最大化对数似然。第 1 章问的是「这够不够」，并把不够拆成四笔账：",
+      "hash": "16285fda6fdbf7bd"
     },
     {
-      "id": "ch02.b158",
-      "kind": "table",
-      "sectionId": "ch02.b156",
-      "text": "账目 内容 过滤式 SFT 的状态 F1 形状失配 外推方式由归纳偏置决定，与「好坏」无关 未解决 F2 示范者上限 目标是 p d e m o p_{demo} ，没有激励超越 满足 ：示范者是 π k \\pi_k 且经过筛选，没有固定上限 F3 复合误差 部署时前缀分布偏离训练分布 满足 ：样本来自模型自己 F4 知识失配与无负信号 只有「这条对」，没有「这条错」 不满足",
-      "hash": "14593f2df92809de"
-    },
-    {
-      "id": "ch02.b159",
-      "kind": "paragraph",
-      "sectionId": "ch02.b156",
-      "text": "本章的问题：过滤式 SFT 已经满足 F2、F3，RL 还多了什么？",
-      "hash": "eccdb55f1268eb9a"
-    },
-    {
-      "id": "ch02.b160",
-      "kind": "paragraph",
-      "sectionId": "ch02.b156",
-      "text": "答案分三层，依次展开：",
-      "hash": "a80155aba90f0f70"
-    },
-    {
-      "id": "ch02.b161",
+      "id": "ch02.b274",
       "kind": "list",
       "sectionId": "ch02.b156",
-      "text": "目标可以被显式写出来，并带一个旋钮（§2）。 过滤式 SFT 与 RL 同属一个更新式，差别在两个旋钮上（§3）。 这样做有新的代价：起步、代理奖励（§4、§5）。",
-      "hash": "81968d3b43142de9"
+      "text": "F1 形状失配 ：损失只约束数据里出现过的答案。数据之外的答案长什么样，由模型的归纳偏置（预训练权重、参数共享、优化器、早停）决定，与「好不好」无关。 F2 示范者上限 ：单个 prompt 只有一个标准答案时，SFT 的最优解就是示范者的分布；目标函数里没有一项在鼓励模型超越示范者。 F3 复合误差 ：训练时模型看到的是示范者的前缀，部署时看到的是自己生成的前缀；前缀一旦偏了，后面的位置没有经过监督。 F4 知识失配与无负信号 ：模仿动作不等于获得知识；数据里只有「这样答是对的」，没有「这样答是错的」和「我不知道」。",
+      "hash": "c1f6f6975a8dd937"
+    },
+    {
+      "id": "ch02.b275",
+      "kind": "paragraph",
+      "sectionId": "ch02.b156",
+      "text": "第 1 章还给了一个已经闭环的方案： 过滤式 SFT ——让当前模型自己采样，只留下 R ≥ τ R\\ge\\tau 的答案，再拿这些答案做 SFT。样本来自模型自己，所以 F2 的示范者上限和 F3 的前缀分布问题在批量意义上被绕开了；但它只用得到「合格 / 不合格」两档信息，也只有正样本，F4 没有解决，数据外仍属于 F1。",
+      "hash": "1c9d009431342d23"
+    },
+    {
+      "id": "ch02.b276",
+      "kind": "paragraph",
+      "sectionId": "ch02.b156",
+      "text": "上面的四句话就是本章要用的全部第 1 章背景。把它们抄成表只是为了方便回查：",
+      "hash": "1079d963049bee00"
+    },
+    {
+      "id": "ch02.b277",
+      "kind": "table",
+      "sectionId": "ch02.b156",
+      "text": "账目 内容 过滤式 SFT 的状态 F1 形状失配 数据外由归纳偏置决定，与「好坏」无关 未解决 F2 示范者上限 会被示范者封顶 绕开：样本来自模型自己 F3 复合误差 训练前缀不是模型自己的前缀 绕开：样本来自模型自己 F4 知识失配与无负信号 只有「这条对」，没有「这条错」 不满足",
+      "hash": "f7982094ba8677d2"
+    },
+    {
+      "id": "ch02.b278",
+      "kind": "heading",
+      "sectionId": "ch02.b156",
+      "text": "0.2 本章的问题",
+      "hash": "16de1b756dd15bde",
+      "level": 3
+    },
+    {
+      "id": "ch02.b279",
+      "kind": "paragraph",
+      "sectionId": "ch02.b156",
+      "text": "过滤式 SFT 的样本已经来自模型自己了，那 RL 还多了什么？",
+      "hash": "4246932fc4bcdcfd"
+    },
+    {
+      "id": "ch02.b280",
+      "kind": "paragraph",
+      "sectionId": "ch02.b156",
+      "text": "本章的答案分三层：",
+      "hash": "d396421664f2c760"
+    },
+    {
+      "id": "ch02.b281",
+      "kind": "list",
+      "sectionId": "ch02.b156",
+      "text": "目标可以被显式写出来：最大化期望奖励，并加一个「不要离起点太远」的旋钮（§2）。 过滤式 SFT 与 RL 可以写成同一个更新式，差别只在两个旋钮：采样分布 q q 多久刷新、权重 w w 怎么给（§3）。 但这样做不是免费的：起步慢（§4）、代理奖励会被钻空子（§5）。",
+      "hash": "505c11f9fad0b2b1"
+    },
+    {
+      "id": "ch02.b282",
+      "kind": "heading",
+      "sectionId": "ch02.b156",
+      "text": "0.3 本章逻辑链（一页纸；可以先扫一眼，读完正文再回来对照）",
+      "hash": "64258347e9ff3c21",
+      "level": 3
+    },
+    {
+      "id": "ch02.b283",
+      "kind": "list",
+      "sectionId": "ch02.b156",
+      "text": "换视角 ：策略就是第 1 章的 π θ \\pi_\\theta ；奖励是整段回答的一个分数；目标是期望奖励（§1）。 过滤式 SFT 是硬筛选 ：目标是 π r e f \\pi_{ref} 截断到 R ≥ τ R\\ge\\tau 后的分布，只有两档、没有旋钮（§2.1）。 换成软权重 ： e R / β e^{R/\\beta} 让「高多少」也进入权重， β \\beta 是旋钮；这个分布恰好是「最大化奖励 − β ⋅ K L ( π ∥ π r e f ) \\beta\\cdot\\mathrm{KL}(\\pi\\|\\pi_{ref}) 」的解（§2.2–§2.3）。 一个统一更新式 ：采样分布 q q × 权重 w w × ∇ log π \\nabla\\log\\pi 。SFT、过滤式 SFT、策略梯度只差 q q 、 w w 和 q q 的刷新频率（§3.2）。 负权重只重分配 ： w < 0 w<0 把概率从被采到的答案挪走，但不自动送给「正确答案」（§3.3）。 探索是新的代价 ：信号全来自自己采样；通过率 p p 很小、每步采 G G 个时，要等约 1 / ( G p ) 1/(Gp) 步才见到第一个正样本（§4）。 奖励只是代理 ：优化 R R 不等于优化真实质量 r * r^* ；优化器会去找 R R 被高估的地方，KL 是限制之一（§5）。",
+      "hash": "9f2464018e69048a"
+    },
+    {
+      "id": "ch02.b284",
+      "kind": "paragraph",
+      "sectionId": "ch02.b156",
+      "text": "一句话： RL 没有让 F1、F4 消失，它把「没有信号」换成了「有代价的信号」，并给目标加上了可调的旋钮。",
+      "hash": "1f964db78fb10a49"
     },
     {
       "id": "ch02.b147",
@@ -60,153 +119,174 @@
       "hash": "e3b0c44298fc1c14"
     },
     {
-      "id": "ch02.b162",
+      "id": "ch02.b285",
       "kind": "heading",
-      "sectionId": "ch02.b162",
-      "text": "1. 三个新词：策略、奖励、目标",
-      "hash": "df176c2c5abe2cd9",
+      "sectionId": "ch02.b285",
+      "text": "1. 换一个视角：策略、奖励、目标",
+      "hash": "6e9313feff2ac1e4",
       "level": 2
     },
     {
-      "id": "ch02.b163",
+      "id": "ch02.b286",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "后面所有公式都用这三个词，先定义清楚。",
-      "hash": "f3131d20e92dce4e"
+      "sectionId": "ch02.b285",
+      "text": "要把「训练模型」说成 RL，不必先学新东西。只需要把 SFT 里已有的三种对象换个叫法、换个看法：模型怎么产生答案、答案怎么被评价、我们到底要最大化什么。这三个词后面会反复出现。",
+      "hash": "d06d5da7bac17502"
     },
     {
       "id": "ch02.b164",
       "kind": "heading",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "1.1 策略",
       "hash": "d662127158ca761c",
       "level": 3
     },
     {
-      "id": "ch02.b165",
+      "id": "ch02.b287",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "第 1 章的 π θ ( y | x ) = ∏ t π θ ( y t ∣ x , y < t ) \\pi_\\theta(y|x)=\\prod_t\\pi_\\theta(y_t\\mid x,y_{<t}) 就是 策略 。这是同一个对象换了一个名字，强调的是它在「做选择」：",
-      "hash": "1a701d11b45b9922"
+      "sectionId": "ch02.b285",
+      "text": "SFT 里你已经有一个条件分布 π θ ( y ∣ x ) = ∏ t π θ ( y t ∣ x , y < t ) \\pi_\\theta(y\\mid x)=\\prod_t\\pi_\\theta(y_t\\mid x,y_{<t}) ：给定 prompt，给每个回答一个概率。RL 不改这个对象，只是把它看成一个「在每一步做选择」的规则，叫 策略 （policy）：",
+      "hash": "0c97cb2aa0ac5ca2"
     },
     {
-      "id": "ch02.b166",
+      "id": "ch02.b288",
       "kind": "list",
-      "sectionId": "ch02.b162",
-      "text": "状态 s t = ( x , y < t ) s_t=(x,y_{<t}) ：已经看到的前缀。 动作 a t = y t a_t=y_t ：下一个 token。 一次回合 （rollout）：从 x x 出发采样一整段 y ∼ π θ ( ⋅ | x ) y\\sim\\pi_\\theta(\\cdot|x) 。",
-      "hash": "48de36cab2b812a9"
+      "sectionId": "ch02.b285",
+      "text": "状态 s t = ( x , y < t ) s_t=(x,y_{<t}) ：已经看到的前缀。 动作 a t = y t a_t=y_t ：下一个 token。 一次回合 （rollout）：从 x x 出发采样一整段 y ∼ π θ ( ⋅ ∣ x ) y\\sim\\pi_\\theta(\\cdot\\mid x) 。",
+      "hash": "b3420c29bacca7c4"
     },
     {
-      "id": "ch02.b167",
+      "id": "ch02.b289",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "本章不涉及新的模型结构。",
-      "hash": "eea89b579434cb23"
+      "sectionId": "ch02.b285",
+      "text": "为什么改叫「策略」？因为接下来要做的不是「让某个固定答案的概率变大」，而是「从当前策略采样，再按采样结果的好坏调整策略」。状态、动作、回合只是把这件已经在 SFT 里发生的事翻译成 RL 的语言。本章不涉及任何新的模型结构。",
+      "hash": "3fb169e614ec0fcb"
     },
     {
       "id": "ch02.b168",
       "kind": "heading",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "1.2 奖励",
       "hash": "f288c3534f2373b1",
       "level": 3
     },
     {
-      "id": "ch02.b169",
+      "id": "ch02.b290",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "奖励 R ( x , y ) ∈ ℝ R(x,y)\\in\\mathbb R 是给 整段回答 打的一个数，回答结束后才给。它与第 1 章的 r * r^* 的关系是：",
-      "hash": "c2aa237168114ac3"
+      "sectionId": "ch02.b285",
+      "text": "SFT 的信号来自数据本身；现在要自己判断一条采样出来的回答好不好。",
+      "hash": "e6bd3cc4f76241a8"
     },
     {
-      "id": "ch02.b170",
+      "id": "ch02.b291",
+      "kind": "paragraph",
+      "sectionId": "ch02.b285",
+      "text": "奖励 R ( x , y ) ∈ ℝ R(x,y)\\in\\mathbb R 是给 整段回答 打的一个数，回答结束后才给。它和第 1 章的 r * r^* 的关系是：",
+      "hash": "94086a04ca6d3baa"
+    },
+    {
+      "id": "ch02.b292",
       "kind": "list",
-      "sectionId": "ch02.b162",
-      "text": "r * r^* 是真实质量，不可直接观测。 R R 是我们实际拿到的评分，是 r * r^* 的代理。 第 1 章过滤式 SFT 里的「合格」，就是 R ≥ τ R\\ge\\tau 。",
-      "hash": "5d4ddb437fa74993"
+      "sectionId": "ch02.b285",
+      "text": "r * r^* 是真实质量（人类认可度），不可直接观测。 R R 是我们实际拿到的评分，是 r * r^* 的代理。 第 1 章过滤式 SFT 里的「合格」，就是 R ≥ τ R\\ge\\tau 。",
+      "hash": "369bb31f5007fdbb"
     },
     {
       "id": "ch02.b171",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "R R 的来源有三类：",
       "hash": "7324d1799b4c963a"
     },
     {
-      "id": "ch02.b172",
+      "id": "ch02.b293",
       "kind": "list",
-      "sectionId": "ch02.b162",
-      "text": "程序验证 ：数学题终答案是否匹配，代码是否通过单元测试。 人逐条打分 ：准确但贵。 学出来的打分模型 ：先用人的评价训练出来，再替人打分（第 4 章详述）。",
-      "hash": "790177b9124a2b28"
+      "sectionId": "ch02.b285",
+      "text": "程序验证 ：数学题的最终答案是否匹配，代码是否通过单元测试。 人逐条打分 ：准确但贵。 学出来的打分模型 ：先用人的评价训练出来，再替人打分（第 4 章详述）。",
+      "hash": "ea3fc7800dfd1cc0"
     },
     {
-      "id": "ch02.b173",
+      "id": "ch02.b294",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "关键性质是 只需要打分，不需要写出答案 。SFT 需要有人能「写出」好答案，RL 只需要有人能「认出」好答案。Christiano 等人让智能体学会后空翻，就是靠人看两段视频判断哪段更像后空翻。",
-      "hash": "3053e3276c33e017"
+      "sectionId": "ch02.b285",
+      "text": "关键性质是 只需要打分，不需要写出答案 。SFT 需要有人能「写出」好答案；RL 只需要有人能「认出」好答案。Christiano 等人让智能体学会后空翻，靠的就是人看两段视频判断哪段更像后空翻。",
+      "hash": "1fae5ec485ee9513"
     },
     {
       "id": "ch02.b174",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "「认得出比写得出容易」是常见前提，不是定理。验证本身也可能很难，比如长证明、开放写作。",
       "hash": "ad731ef11eb513f0"
     },
     {
-      "id": "ch02.b175",
+      "id": "ch02.b295",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "R R 不要求可微 ，它可以是一个黑盒程序或一个人（§3 会看到为什么）。",
-      "hash": "b38f40cd93dac6ce"
+      "sectionId": "ch02.b285",
+      "text": "R R 不要求可微 ，它可以是一个黑盒程序或一个人。为什么可以？§3 的对数导数会给出答案。",
+      "hash": "577db48d777ad512"
     },
     {
       "id": "ch02.b176",
       "kind": "heading",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "1.3 目标",
       "hash": "d9dd416e94b16e18",
       "level": 3
     },
     {
-      "id": "ch02.b177",
+      "id": "ch02.b296",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "目标 是期望奖励：",
-      "hash": "169afb574b5bab77"
+      "sectionId": "ch02.b285",
+      "text": "有了策略和奖励，还要说清楚「调整 θ \\theta 到底要什么变大」。 目标 是期望奖励：",
+      "hash": "a447e61020cbe305"
     },
     {
-      "id": "ch02.b178",
+      "id": "ch02.b297",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "J ( θ ) = 𝔼 x 𝔼 y ∼ π θ ( ⋅ | x ) [ R ( x , y ) ] . J(\\theta)=\\mathbb E_{x}\\,\\mathbb E_{y\\sim\\pi_\\theta(\\cdot|x)}\\big[R(x,y)\\big].",
-      "hash": "0f0bb5c802565b94"
+      "sectionId": "ch02.b285",
+      "text": "J ( θ ) = 𝔼 x 𝔼 y ∼ π θ ( ⋅ ∣ x ) [ R ( x , y ) ] . J(\\theta)=\\mathbb E_{x}\\,\\mathbb E_{y\\sim\\pi_\\theta(\\cdot\\mid x)}\\big[R(x,y)\\big].",
+      "hash": "a4cfeb432f0ab8a5"
+    },
+    {
+      "id": "ch02.b298",
+      "kind": "paragraph",
+      "sectionId": "ch02.b285",
+      "text": "这里 𝔼 x \\mathbb E_x 是对训练题目的平均（题目分布由训练数据决定，本章先固定）。",
+      "hash": "500e6bfa970c3c08"
     },
     {
       "id": "ch02.b179",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "最小例子：固定一道题，令 R ∈ { 0 , 1 } R\\in\\{0,1\\} （答对为 1）。此时",
       "hash": "21dcfdea40f5a68c"
     },
     {
       "id": "ch02.b180",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "J = Pr y ∼ π θ [ R = 1 ] = : p , J=\\Pr_{y\\sim\\pi_\\theta}[R=1]=:p,",
       "hash": "6d14c92812ac4fe0"
     },
     {
-      "id": "ch02.b181",
+      "id": "ch02.b299",
       "kind": "paragraph",
-      "sectionId": "ch02.b162",
-      "text": "即模型在这道题上的 通过率 。「最大化 J J 」就是「提高通过率」。注意第 1 章过滤式 SFT 的接受率也是这个量。",
-      "hash": "7c58ef45b2a31da5"
+      "sectionId": "ch02.b285",
+      "text": "即模型在这道题上的 通过率 。「最大化 J J 」就是「提高通过率」。第 1 章过滤式 SFT 的接受率也是同一个量。",
+      "hash": "f379d54ab4bf9f5b"
+    },
+    {
+      "id": "ch02.b300",
+      "kind": "paragraph",
+      "sectionId": "ch02.b285",
+      "text": "把这句和 SFT 摆在一起看：SFT 最小化示范数据上的负对数似然；RL 最大化自己采样出来的答案的期望奖励。模型结构没变，变的是 被优化的数据从哪里来、按什么权重 ——这正是 §3 的内容。",
+      "hash": "e1cf6533dfb4675a"
     },
     {
       "id": "ch02.b151",
       "kind": "hr",
-      "sectionId": "ch02.b162",
+      "sectionId": "ch02.b285",
       "text": "",
       "hash": "e3b0c44298fc1c14"
     },
@@ -227,18 +307,32 @@
       "level": 3
     },
     {
-      "id": "ch02.b184",
+      "id": "ch02.b301",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "【问题】 过滤式 SFT：从 π r e f \\pi_{ref} 采样，留下 R ≥ τ R\\ge\\tau 的答案，做 SFT。这里 π r e f \\pi_{ref} 是 训练开始前冻结的那份模型 。按第 1 章 Lemma 2，SFT 的目标是训练数据的分布。固定 x x ，这一轮的目标分布是",
-      "hash": "a63fd51707e13523"
+      "text": "先把过滤式 SFT 翻译成「分布」的语言。",
+      "hash": "60e5258859ffcca8"
     },
     {
-      "id": "ch02.b185",
+      "id": "ch02.b302",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "π filt ( y ) = π r e f ( y ) 1 [ R ( y ) ≥ τ ] Z . \\pi_{\\text{filt}}(y)=\\frac{\\pi_{ref}(y)\\,\\mathbb 1[R(y)\\ge\\tau]}{Z}.",
-      "hash": "a40bc86a8e42dc3a"
+      "text": "SFT 的目标你很熟悉：如果某个 prompt 下示范回答的分布是 p ̂ ( y ∣ x ) \\hat p(y\\mid x) ，SFT 最小化 K L ( p ̂ ‖ π θ ) \\mathrm{KL}(\\hat p\\Vert\\pi_\\theta) （差一个与 θ \\theta 无关的熵项），所以最优时 π θ \\pi_\\theta 逼近 p ̂ \\hat p 。这就是第 1 章那句「SFT 的目标是训练数据的分布」。",
+      "hash": "9bc06c89db4719ee"
+    },
+    {
+      "id": "ch02.b303",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "过滤式 SFT 则是：从冻结的 π r e f \\pi_{ref} 采样，留下 R ≥ τ R\\ge\\tau 的答案，再拿它们做 SFT。这里 π r e f \\pi_{ref} 是 训练开始前冻结的那份模型 。留下的样本服从什么分布？就是原分布乘上一个「留 / 扔」的开关，再归一化：",
+      "hash": "c009c1dc04ac9dd8"
+    },
+    {
+      "id": "ch02.b304",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "π filt ( y ) = π r e f ( y ) 1 [ R ( y ) ≥ τ ] Z , Z = Pr y ∼ π r e f [ R ( y ) ≥ τ ] . \\pi_{\\text{filt}}(y)=\\frac{\\pi_{ref}(y)\\,\\mathbb 1[R(y)\\ge\\tau]}{Z},\\qquad Z=\\Pr_{y\\sim\\pi_{ref}}[R(y)\\ge\\tau].",
+      "hash": "b3f2cbba0788b040"
     },
     {
       "id": "ch02.b186",
@@ -248,11 +342,11 @@
       "hash": "a87e3c6c94bb0684"
     },
     {
-      "id": "ch02.b187",
+      "id": "ch02.b305",
       "kind": "list",
       "sectionId": "ch02.b182",
-      "text": "只有「留 / 扔」两档。 刚过线的和远超线的权重相同。 没有旋钮。 想多偏向高奖励一点，只能改 τ \\tau ，分布会整块地跳。",
-      "hash": "09dfb571930434f3"
+      "text": "只有「留 / 扔」两档。 刚过线的和远超线的权重相同，模型看不到「好多少」。 没有旋钮。 想多偏向高奖励一点，只能改 τ \\tau ； τ \\tau 一动，入选集合就变，分布整块地跳，不能连续调节。",
+      "hash": "b2801a0a28e5eb41"
     },
     {
       "id": "ch02.b188",
@@ -263,11 +357,11 @@
       "level": 3
     },
     {
-      "id": "ch02.b189",
+      "id": "ch02.b306",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "把 1 [ R ≥ τ ] \\mathbb 1[R\\ge\\tau] 换成 e R / β e^{R/\\beta} ：",
-      "hash": "380b2179082c2953"
+      "text": "上面两个不足其实是一个需求：让「高多少」有区别，同时有一个连续的旋钮。一个自然的做法是把 0/1 的开关换成一个正的、连续的权重。取",
+      "hash": "33d1159462caf79b"
     },
     {
       "id": "ch02.b190",
@@ -277,11 +371,25 @@
       "hash": "686a59f58f5f0cef"
     },
     {
-      "id": "ch02.b191",
+      "id": "ch02.b307",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "为什么用指数？现在你只需要这样看：它把任意实数奖励变成正权重，奖励每高一点，权重就按比例大一点；这不依赖 R R 的取值范围，也不要求 R R 可微。更基本的理由在 §2.3：这个分布正是「最大化奖励并惩罚偏离起点」的解，不是随便选的。",
+      "hash": "32709814cf1353ef"
+    },
+    {
+      "id": "ch02.b308",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "β \\beta 和 R R 同单位，它控制「奖励差异被放大多少」：",
+      "hash": "0f16ba02f6bb9600"
+    },
+    {
+      "id": "ch02.b309",
       "kind": "list",
       "sectionId": "ch02.b182",
-      "text": "β → ∞ \\beta\\to\\infty ：权重处处为 1， π β → π r e f \\pi_\\beta\\to\\pi_{ref} 。 β → 0 \\beta\\to0 ：权重压倒性地偏向最高奖励， π β \\pi_\\beta 集中到 arg max R \\arg\\max R 。 硬过滤是特例：取 β = 1 \\beta=1 ，合格者 R = 0 R=0 、不合格者 R = − ∞ R=-\\infty ，得到的正是 π filt \\pi_{\\text{filt}} 。",
-      "hash": "46afb150fd19fbc3"
+      "text": "β → ∞ \\beta\\to\\infty ： R / β R/\\beta 趋近 0，权重处处为 1， π β → π r e f \\pi_\\beta\\to\\pi_{ref} 。 β → 0 \\beta\\to0 ：奖励的差异被放大， π β \\pi_\\beta 集中到 arg max R \\arg\\max R （前提是它在 π r e f \\pi_{ref} 的支撑里）。 硬过滤是奖励只取 0 0 和 − ∞ -\\infty 两档时的特例：此时 e R / β e^{R/\\beta} 是 1 或 0，软权重退化成 π filt \\pi_{\\text{filt}} 。注意这不是说「取 β = 1 \\beta=1 就得到硬过滤」；上面四个奖励 0 , 1 , 2 , 3 0,1,2,3 并不是硬过滤。",
+      "hash": "b1cdc088a8965561"
     },
     {
       "id": "ch02.b192",
@@ -312,11 +420,11 @@
       "hash": "a05ac22de0e9305a"
     },
     {
-      "id": "ch02.b196",
+      "id": "ch02.b310",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "再加一个 ⑤： π r e f ( ⑤ ) = 0 \\pi_{ref}(⑤)=0 ， R ( ⑤ ) = 10 R(⑤)=10 。无论 β \\beta 多小， π β ( ⑤ ) = 0 \\pi_\\beta(⑤)=0 。权重只能放大 π r e f \\pi_{ref} 已有的答案，这是第 1 章「可达性」在新目标里的对应物。",
-      "hash": "acd1b959fd7bd311"
+      "text": "再加一个 ⑤： π r e f ( ⑤ ) = 0 \\pi_{ref}(⑤)=0 ， R ( ⑤ ) = 10 R(⑤)=10 。无论 β \\beta 多小， π β ( ⑤ ) = 0 \\pi_\\beta(⑤)=0 。权重只能放大 π r e f \\pi_{ref} 已有的答案，这是第 1 章「可达性」在新目标里的对应物：模型初始概率为 0 的答案，无论奖励多高都采不出来；加权只能放大已经采得到的答案。要让不可达的答案变得可达，需要数据或探索（§4）。",
+      "hash": "7ec04ebbd68b0ba1"
     },
     {
       "id": "ch02.b197",
@@ -327,25 +435,25 @@
       "level": 3
     },
     {
-      "id": "ch02.b198",
+      "id": "ch02.b311",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "【问题】 软权重是凭直觉换上去的。它有没有更基本的理由？换个角度：直接要求「期望奖励尽量高」会怎样？",
-      "hash": "1a9d1d05d19e4f6d"
+      "text": "【问题】 软权重是凭直觉换上去的。它有没有更基本的理由？换个角度：如果直接要求「期望奖励尽量高」会怎样？",
+      "hash": "5731adc33d8d5102"
     },
     {
-      "id": "ch02.b199",
+      "id": "ch02.b312",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "【形式化】 最直接的目标是 max π 𝔼 y ∼ π [ R ] \\max_\\pi\\mathbb E_{y\\sim\\pi}[R] 。它的解是把全部质量放到 arg max R \\arg\\max R 上，有两个问题：",
-      "hash": "cf542331ae162134"
+      "text": "最直接的目标是 max π 𝔼 y ∼ π [ R ] \\max_\\pi\\mathbb E_{y\\sim\\pi}[R] 。它的解很极端：把全部概率放到 arg max R \\arg\\max R 上。这有两个问题：",
+      "hash": "150cd635a36f4d9f"
     },
     {
-      "id": "ch02.b200",
+      "id": "ch02.b313",
       "kind": "list",
       "sectionId": "ch02.b182",
-      "text": "R R 只在见过的答案附近可靠。 按 F1，没见过的点上的值是外推的，全部押注在外推值上很危险。 多样性全部丢失。 后面的 pass@k 与探索都依赖多样性。",
-      "hash": "f4224c7163dd9cfe"
+      "text": "R R 只在见过的答案附近可靠。 按第 1 章的 F1，没见过的点上 R R 的值是外推的；把全部概率押在一个外推值最高的点上很危险。 多样性全部丢失。 后面的 pass@k 与探索都依赖多样性。",
+      "hash": "d7fec18a491e63be"
     },
     {
       "id": "ch02.b201",
@@ -362,11 +470,11 @@
       "hash": "ec0799228d02add6"
     },
     {
-      "id": "ch02.b203",
+      "id": "ch02.b314",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "KL 在这里只是「 π \\pi 离 π r e f \\pi_{ref} 有多远」的度量， β \\beta 是惩罚力度。",
-      "hash": "deace398cbbf777f"
+      "text": "KL 在这里只是「 π \\pi 离 π r e f \\pi_{ref} 有多远」的度量：用 π \\pi 代替 π r e f \\pi_{ref} ，平均每条样本要多付多少 log \\log 概率比。 β \\beta 是惩罚力度。用 KL 约束「分布」而不是直接约束参数，是因为要限制的是模型的行为，而不是它离初始化多远；同样大小的参数变化，对输出分布的影响可能完全不同。",
+      "hash": "9b953dd08c03c14d"
     },
     {
       "id": "ch02.b204",
@@ -397,6 +505,13 @@
       "hash": "f065b7c772341c2e"
     },
     {
+      "id": "ch02.b315",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "把证明翻译一下：对任意 π \\pi ，目标值等于「与 π β \\pi_\\beta 的差距」加上一个常数。所以要让目标最大，唯一办法是让 π \\pi 靠近 π β \\pi_\\beta ，最后就是 π = π β \\pi=\\pi_\\beta 。 β \\beta 越小，越偏向 R R 高的答案； β \\beta 越大，越靠近起点；但 π r e f \\pi_{ref} 支撑外的答案始终进不来。",
+      "hash": "9b2cfded1f241bfd"
+    },
+    {
       "id": "ch02.b208",
       "kind": "heading",
       "sectionId": "ch02.b182",
@@ -405,18 +520,25 @@
       "level": 3
     },
     {
-      "id": "ch02.b209",
-      "kind": "list",
-      "sectionId": "ch02.b182",
-      "text": "偏向高奖励，但不押注。 偏离 π r e f \\pi_{ref} 越远代价越大，限制了对 R R 外推值的依赖。 支撑不扩大。 π r e f ( y ) = 0 ⇒ π β ( y ) = 0 \\pi_{ref}(y)=0\\Rightarrow\\pi_\\beta(y)=0 ，探索问题要单独处理（§4）。 惩罚的是「新增」，不是「丢失」。 KL 的期望取在 π \\pi 下： π \\pi 在 π r e f \\pi_{ref} 几乎没有的地方放质量，会被重罚。 π \\pi 丢掉 π r e f \\pi_{ref} 的某些模式，则无项可罚。第 1 章 SFT 的前向 KL 取在数据下，逼模型覆盖数据，方向相反。 与 SFT 的差别。 SFT 的目标分布由数据一次性决定，没有旋钮，也不能被外部评价替换。这里目标由 R R 与 β \\beta 决定，二者都可改。",
-      "hash": "7a2bed888110f0d2"
-    },
-    {
-      "id": "ch02.b210",
+      "id": "ch02.b316",
       "kind": "paragraph",
       "sectionId": "ch02.b182",
-      "text": "类比及失效处。 log π β = log π r e f + R / β − log Z β \\log\\pi_\\beta=\\log\\pi_{ref}+R/\\beta-\\log Z_\\beta 。奖励给每个候选的 logit 加一个偏移， β \\beta 控制偏移大小。 失效处： 训练并不会真的到达 π β \\pi_\\beta 。它只是目标的最优点，能不能靠近、怎么靠近是下一节的事。",
-      "hash": "b32658dc56f5f0c8"
+      "text": "把命题 0 翻译成四句人话：",
+      "hash": "1e567bda274a775f"
+    },
+    {
+      "id": "ch02.b317",
+      "kind": "list",
+      "sectionId": "ch02.b182",
+      "text": "偏向高奖励，但不押注。 偏离 π r e f \\pi_{ref} 越远代价越大，所以不会因为某个外推值很高就把全部概率押过去。 支撑不扩大。 π r e f ( y ) = 0 ⇒ π β ( y ) = 0 \\pi_{ref}(y)=0\\Rightarrow\\pi_\\beta(y)=0 。加权放大的是已经采得到的答案；要覆盖新的答案，得靠探索（§4）。 惩罚的是「新增」，不是「丢失」。 因为期望取在 π \\pi 下： π \\pi 在 π r e f \\pi_{ref} 几乎没有的地方放质量，会被重罚；但 π \\pi 丢掉 π r e f \\pi_{ref} 的某些模式，则没有一项罚它。对比第 1 章的 SFT：它的 KL 是 K L ( p ̂ ‖ π ) \\mathrm{KL}(\\hat p\\Vert\\pi) ，期望取在数据下，数据里有的模式若 π \\pi 给低概率就会被罚。两者约束的方向不同：SFT 逼你覆盖数据，这里逼你别离起点太远。 与 SFT 的差别。 SFT 的目标分布由数据一次性决定，没有旋钮，也不能被外部评价替换。这里目标由 R R 与 β \\beta 决定，二者都可改。",
+      "hash": "e0bbd050c9c43366"
+    },
+    {
+      "id": "ch02.b318",
+      "kind": "paragraph",
+      "sectionId": "ch02.b182",
+      "text": "类比及失效处。 log π β = log π r e f + R / β − log Z β \\log\\pi_\\beta=\\log\\pi_{ref}+R/\\beta-\\log Z_\\beta 。这相当于给每个候选的 logit 加上 R / β R/\\beta ， β \\beta 控制加多少。 失效处： 训练并不会真的到达 π β \\pi_\\beta 。它只是目标的最优点；能不能靠近、怎么靠近是下一节的事。",
+      "hash": "9c31e402837d963e"
     },
     {
       "id": "ch02.b152",
@@ -470,6 +592,13 @@
       "hash": "d37331f8ea6d7c73"
     },
     {
+      "id": "ch02.b319",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "一句话看懂证明：期望是「概率 × 数值」求和； θ \\theta 只藏在概率里，求导后把 ∇ π θ \\nabla\\pi_\\theta 写成 π θ ∇ log π θ \\pi_\\theta\\nabla\\log\\pi_\\theta ，就又能用采样来估。",
+      "hash": "e4b6afffd94ae873"
+    },
+    {
       "id": "ch02.b217",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
@@ -477,11 +606,67 @@
       "hash": "3f61ea6abdbe6ba5"
     },
     {
-      "id": "ch02.b218",
+      "id": "ch02.b320",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "KL 项。 带惩罚目标的梯度等于把有效奖励换成 R − β log π θ π r e f R-\\beta\\log\\frac{\\pi_\\theta}{\\pi_{ref}} 。多出的一项 𝔼 [ ∇ log π θ ] = 0 \\mathbb E[\\nabla\\log\\pi_\\theta]=0 ，不贡献。实现细节在第 5 章。",
-      "hash": "b06cf2e47020f764"
+      "text": "KL 项。 现在看 §2.3 的带惩罚目标。把",
+      "hash": "a51756144d494e38"
+    },
+    {
+      "id": "ch02.b321",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "J ( θ ) = 𝔼 y ∼ π θ [ R ( y ) − β log π θ ( y ) π r e f ( y ) ] J(\\theta)=\\mathbb E_{y\\sim\\pi_\\theta}\\Big[R(y)-\\beta\\log\\frac{\\pi_\\theta(y)}{\\pi_{ref}(y)}\\Big]",
+      "hash": "14daf6beb006ba54"
+    },
+    {
+      "id": "ch02.b322",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "对 θ \\theta 求导。这里中括号里的东西也依赖 θ \\theta ，所以不能直接套命题 1；用乘积法则拆成两项：",
+      "hash": "d0ef50e9b13deadd"
+    },
+    {
+      "id": "ch02.b323",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "∇ J = 𝔼 π θ [ ( R − β log π θ π r e f ) ∇ log π θ ] − β 𝔼 π θ [ ∇ log π θ ] . \\nabla J=\\mathbb E_{\\pi_\\theta}\\Big[\\big(R-\\beta\\log\\frac{\\pi_\\theta}{\\pi_{ref}}\\big)\\nabla\\log\\pi_\\theta\\Big]-\\beta\\,\\mathbb E_{\\pi_\\theta}\\big[\\nabla\\log\\pi_\\theta\\big].",
+      "hash": "bdcae33aa5627e20"
+    },
+    {
+      "id": "ch02.b324",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "最后一项是 0，因为",
+      "hash": "bd8ec1b5248faf28"
+    },
+    {
+      "id": "ch02.b325",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "𝔼 π θ [ ∇ log π θ ] = ∑ y π θ ( y ) ∇ π θ ( y ) π θ ( y ) = ∑ y ∇ π θ ( y ) = ∇ 1 = 0 . \\mathbb E_{\\pi_\\theta}[\\nabla\\log\\pi_\\theta]=\\sum_y\\pi_\\theta(y)\\frac{\\nabla\\pi_\\theta(y)}{\\pi_\\theta(y)}=\\sum_y\\nabla\\pi_\\theta(y)=\\nabla 1=0.",
+      "hash": "0920b0d0e7aff9fa"
+    },
+    {
+      "id": "ch02.b326",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "所以",
+      "hash": "a2f7e42081a8eb13"
+    },
+    {
+      "id": "ch02.b327",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "∇ J = 𝔼 π θ [ ( R ( y ) − β log π θ ( y ) π r e f ( y ) ) ∇ log π θ ( y ) ] . \\nabla J=\\mathbb E_{\\pi_\\theta}\\Big[\\big(R(y)-\\beta\\log\\frac{\\pi_\\theta(y)}{\\pi_{ref}(y)}\\big)\\nabla\\log\\pi_\\theta(y)\\Big].",
+      "hash": "ea78d7e3b8fe40d5"
+    },
+    {
+      "id": "ch02.b328",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "也就是说： 加上 KL 惩罚后，更新式还是命题 1 的样子，只是把奖励从 R R 换成了「 R R 减去一个偏离惩罚」 R − β log ( π θ / π r e f ) R-\\beta\\log(\\pi_\\theta/\\pi_{ref}) 。 这个替换后的量有时叫 有效奖励 （effective reward）。KL 项的工程实现（怎么分批、怎么数值稳定）放在第 5 章。",
+      "hash": "7b56cc72f1328669"
     },
     {
       "id": "ch02.b219",
@@ -492,25 +677,53 @@
       "level": 3
     },
     {
-      "id": "ch02.b220",
+      "id": "ch02.b371",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "定义更新方向",
-      "hash": "427b29d1d8e59614"
+      "text": "上面已经拿到两样东西：能从某个分布采样，能按命题 1 对 log π θ \\log\\pi_\\theta 求导。先把 SFT 的梯度写出来对照。SFT 最小化 − 1 N ∑ i log π θ ( y i ∣ x i ) -\\frac1N\\sum_i\\log\\pi_\\theta(y_i\\mid x_i) ，所以它的上升方向是",
+      "hash": "2d595fe5223c3482"
     },
     {
-      "id": "ch02.b269",
+      "id": "ch02.b330",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "g = 𝔼 x 𝔼 y ∼ q [ w ( x , y ) ∇ θ log π θ ( y | x ) ] （★） g=\\mathbb E_x\\,\\mathbb E_{y\\sim q}\\big[w(x,y)\\,\\nabla_\\theta\\log\\pi_\\theta(y|x)\\big]\\qquad\\text{（★）}",
-      "hash": "a6f8c70ed220de11"
+      "text": "1 N ∑ i ∇ log π θ ( y i ∣ x i ) . \\frac1N\\sum_i\\nabla\\log\\pi_\\theta(y_i\\mid x_i).",
+      "hash": "2ca09a11a14382a5"
     },
     {
-      "id": "ch02.b222",
+      "id": "ch02.b331",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "当 q q 与 θ \\theta 无关时，（★） 是加权对数似然的梯度。三个角色：",
-      "hash": "44165da7910a609c"
+      "text": "现在只加两个自由度： 样本从哪个分布 q q 来 ，以及 每条样本带什么权重 w w 。于是得到统一的更新方向",
+      "hash": "195f95d149ec005e"
+    },
+    {
+      "id": "ch02.b332",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "g = 𝔼 x 𝔼 y ∼ q [ w ( x , y ) ∇ θ log π θ ( y ∣ x ) ] （★） g=\\mathbb E_x\\,\\mathbb E_{y\\sim q}\\big[w(x,y)\\,\\nabla_\\theta\\log\\pi_\\theta(y\\mid x)\\big]\\qquad\\text{（★）}",
+      "hash": "484afde2c304f0b6"
+    },
+    {
+      "id": "ch02.b333",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "当 q q 与 θ \\theta 无关时，（★） 就是「加权对数似然」的梯度（再取负号就得到损失）。 w w 只决定这条样本被往上推还是往下压、推多重； q q 只决定样本从哪里来。把四种方法填进去：",
+      "hash": "0936b9a376047d3d"
+    },
+    {
+      "id": "ch02.b334",
+      "kind": "list",
+      "sectionId": "ch02.b211",
+      "text": "SFT ： q = q= 固定数据， w = 1 w=1 ， q q 从不刷新。这就是上面那条梯度。 单轮过滤式 SFT ： q = π r e f q=\\pi_{ref} ， w = 1 [ R ≥ τ ] w=\\mathbb 1[R\\ge\\tau] （0 或 1），从不刷新。 迭代过滤式 SFT ： q = π k q=\\pi_k ，每 M M 步刷新成当前模型； w w 还是 0/1。 策略梯度 ： q = π θ q=\\pi_\\theta ，每步刷新； w = R w=R ，可正可负（下一小节说负权重）。",
+      "hash": "49c13bdcfbe6b4c2"
+    },
+    {
+      "id": "ch02.b335",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "把上面的四行抄成表：",
+      "hash": "3819e22205144848"
     },
     {
       "id": "ch02.b223",
@@ -534,25 +747,74 @@
       "hash": "a118d2dee3361f85"
     },
     {
-      "id": "ch02.b226",
+      "id": "ch02.b336",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "两个关系。 记 J τ = Pr π [ R ≥ τ ] J_\\tau=\\Pr_\\pi[R\\ge\\tau] 。",
-      "hash": "aa2dbbcf6986dc22"
+      "text": "两个关系。 记 J τ ( θ ) = Pr π θ [ R ≥ τ ] J_\\tau(\\theta)=\\Pr_{\\pi_\\theta}[R\\ge\\tau] 。",
+      "hash": "3600af472f7a6fbb"
     },
     {
-      "id": "ch02.b227",
-      "kind": "list",
-      "sectionId": "ch02.b211",
-      "text": "除以样本总数 n n 时， M = 1 M=1 的迭代过滤式 SFT 的期望更新是 ∇ J τ \\nabla J_\\tau ，也就是把奖励换成 1 [ R ≥ τ ] \\mathbb 1[R\\ge\\tau] 的策略梯度。所以「过滤式 SFT 不算 RL」不成立，它是 RL 的一个特例。 除以入选样本数时，多出一个题目相关的因子 1 / J τ ( x ) 1/J_\\tau(x) ，近似为 ∇ log J τ \\nabla\\log J_\\tau ，会改变各题目之间的相对权重。这个细节留到第 3 章。",
-      "hash": "492317d1e6927807"
-    },
-    {
-      "id": "ch02.b228",
+      "id": "ch02.b337",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "例： 令 p = σ ( θ ) p=\\sigma(\\theta) ，则 ∂ p / ∂ θ = p ( 1 − p ) \\partial p/\\partial\\theta=p(1-p) ， ∂ log p / ∂ θ = 1 − p \\partial\\log p/\\partial\\theta=1-p 。前者在 p → 0 p\\to0 与 p → 1 p\\to1 都消失，后者在 p → 0 p\\to0 时仍接近 1。这预告了 §4 的起步问题。",
-      "hash": "e2bc4c2647a11293"
+      "text": "第一，取迭代过滤式 SFT（ M = 1 M=1 ），损失按 全部 n n 条样本 平均（没入选的权重为 0）：",
+      "hash": "52f23da6651f955a"
+    },
+    {
+      "id": "ch02.b338",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "g = 1 n ∑ i = 1 n 1 [ R i ≥ τ ] ∇ log π θ ( y i ) . g=\\frac1n\\sum_{i=1}^n\\mathbb 1[R_i\\ge\\tau]\\nabla\\log\\pi_\\theta(y_i).",
+      "hash": "d96d44e7c0bb36cb"
+    },
+    {
+      "id": "ch02.b339",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "取期望，得到",
+      "hash": "1cc9b7a69fc10090"
+    },
+    {
+      "id": "ch02.b340",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "𝔼 [ g ] = 𝔼 [ 1 [ R ≥ τ ] ∇ θ log π θ ( y ) ] = ∇ θ Pr π θ [ R ≥ τ ] = ∇ θ J τ ( θ ) . \\mathbb E[g]=\\mathbb E\\big[\\mathbb 1[R\\ge\\tau]\\nabla_\\theta\\log\\pi_\\theta(y)\\big]=\\nabla_\\theta\\Pr_{\\pi_\\theta}[R\\ge\\tau]=\\nabla_\\theta J_\\tau(\\theta).",
+      "hash": "90f10eb7d7e5ecb6"
+    },
+    {
+      "id": "ch02.b341",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "这正是把奖励换成 1 [ R ≥ τ ] \\mathbb 1[R\\ge\\tau] 的策略梯度。所以「过滤式 SFT 不算 RL」不成立：它是 RL 的一个特例，只是权重取 0/1。",
+      "hash": "640995f137f949e2"
+    },
+    {
+      "id": "ch02.b342",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "第二，如果损失按 入选的 K K 条样本 平均（通常的实现是这样；记入选集合为 S S ， | S | = K |S|=K ），期望就多出一个题目相关的因子：",
+      "hash": "c963ea357454bcfc"
+    },
+    {
+      "id": "ch02.b343",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "g = 1 K ∑ i ∈ S ∇ θ log π θ ( y i ) ⇒ 𝔼 [ g ] ≈ 1 J τ ( θ ) ∇ θ J τ ( θ ) = ∇ θ log J τ ( θ ) . g=\\frac1K\\sum_{i\\in S}\\nabla_\\theta\\log\\pi_\\theta(y_i)\\quad\\Longrightarrow\\quad\\mathbb E[g]\\approx\\frac{1}{J_\\tau(\\theta)}\\nabla_\\theta J_\\tau(\\theta)=\\nabla_\\theta\\log J_\\tau(\\theta).",
+      "hash": "a5b6d0c6165519c1"
+    },
+    {
+      "id": "ch02.b372",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "分母从 n n 换成 K K ，相当于给每道题乘了 1 / J τ ( x ) 1/J_\\tau(x) （ J τ ( x ) J_\\tau(x) 是题目 x x 的通过率）：本来通过率低的题，成功一次得到的权重更大。例如两道题通过率分别是 0.9 和 0.1，后者每次成功的相对权重约为前者的 9 倍。 「除以谁」不是实现细节，它改变了各题之间的目标。 这个细节第 3 章展开。",
+      "hash": "26bbe9f55380029e"
+    },
+    {
+      "id": "ch02.b345",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "例： 令 p = σ ( θ ) p=\\sigma(\\theta) ，则 ∂ p / ∂ θ = p ( 1 − p ) \\partial p/\\partial\\theta=p(1-p) ，而 ∂ log p / ∂ θ = 1 − p \\partial\\log p/\\partial\\theta=1-p 。注意差别：单条「已经答对」的样本给出的 log 导数在 p → 0 p\\to0 时并不变小，但这样的样本出现的概率正是 p p 。所以策略梯度的 期望 是 p ( 1 − p ) p(1-p) ，随 p → 0 p\\to0 仍趋于 0。样本的方向不小，信号却很少——这正是 §4 的起步问题。",
+      "hash": "5714c72e28c8e9f8"
     },
     {
       "id": "ch02.b229",
@@ -563,11 +825,18 @@
       "level": 3
     },
     {
-      "id": "ch02.b230",
+      "id": "ch02.b346",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "w < 0 w<0 意味着压低被采到的那条答案。以表格式 softmax（logit z z ）为例，单样本、权重 w w 的更新是",
-      "hash": "3e82f81f54c92616"
+      "text": "SFT 的权重恒为 1；过滤式 SFT 的权重只有 0 和 1。策略梯度里 w = R w=R 可以取负值。这一节回答：把一条样本往下压，实际发生了什么？",
+      "hash": "8de2cfafe9598209"
+    },
+    {
+      "id": "ch02.b347",
+      "kind": "paragraph",
+      "sectionId": "ch02.b211",
+      "text": "以表格式 softmax 为例。固定一个前缀，设下一 token 的 logits 是向量 z z ，概率是 π = s o f t m a x ( z ) \\pi=\\mathrm{softmax}(z) ， e y e_y 是采样到的 token y y 的 one-hot 向量。对 log π θ ( y ) \\log\\pi_\\theta(y) 关于 z j z_j 求导，得到 1 [ j = y ] − π j \\mathbf 1[j=y]-\\pi_j ，写成向量就是 e y − π e_y-\\pi 。所以单样本、权重 w w 、学习率 η \\eta 的一步更新是",
+      "hash": "a8f038d7bdda312a"
     },
     {
       "id": "ch02.b231",
@@ -577,25 +846,25 @@
       "hash": "fbb34909c439434d"
     },
     {
-      "id": "ch02.b232",
+      "id": "ch02.b348",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "即被采到的 y y 的 logit 变化 η w ( 1 − π y ) \\eta w(1-\\pi_y) ，其余 j j 变化 − η w π j -\\eta w\\,\\pi_j 。 w < 0 w<0 时， y y 的质量 按其余答案当前的概率比例 重新分配，并 不指向「好」的答案 。所以：",
-      "hash": "91186a4adda0b988"
+      "text": "即被采到的 y y 的 logit 变化 η w ( 1 − π y ) \\eta w(1-\\pi_y) ，其余 j j 变化 − η w π j -\\eta w\\,\\pi_j 。 w < 0 w<0 时， y y 的概率被降低，降低的质量 按其余答案当前的概率比例 重新分配——谁现在已经更可能，谁分得更多——并 不指向「好」的答案 。所以：",
+      "hash": "7c013b1f7c65a647"
     },
     {
-      "id": "ch02.b233",
+      "id": "ch02.b349",
       "kind": "list",
       "sectionId": "ch02.b211",
-      "text": "负样本不会自动把质量送到正确答案上。 在期望意义下，负权重改不改变梯度要看基线（第 3 章）。它在有限样本里改变的是方差与重分配方式。",
-      "hash": "c145f8e572acd096"
+      "text": "负样本不会自动把质量送到正确答案上；它只做一次「按现有概率比例」的再分配。 在 q = π θ q=\\pi_\\theta （on-policy）时，把每条样本的权重同时减去一个常数 b b ，期望更新不变，因为 𝔼 y ∼ π θ [ ∇ log π θ ] = 0 \\mathbb E_{y\\sim\\pi_\\theta}[\\nabla\\log\\pi_\\theta]=0 。这个 b b 就是 基线 ：它不改变期望，只改变有限样本下的方差。基线怎么选是第 3 章的内容；这里只需知道「负权重的意义要看它和谁比，而不是看符号本身」。",
+      "hash": "479e056d7580357a"
     },
     {
-      "id": "ch02.b234",
+      "id": "ch02.b350",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "F4 的「无负信号」在统一式里表现为 w ≥ 0 w\\ge0 。RL 允许 w < 0 w<0 ，但能否让模型学会「不知道就不答」取决于奖励设计：若奖励只看对错、不惩罚瞎猜，模型仍有动机猜。",
-      "hash": "16d5d9e7a5444954"
+      "text": "第 1 章的 F4 说「无负信号」，在统一式里就是所有 w ≥ 0 w\\ge0 。RL 允许 w < 0 w<0 ，但权重有负号不等于模型自动学会「不知道就别答」：这取决于奖励设计。若奖励只看对错、不惩罚瞎猜，模型仍然有动机猜。",
+      "hash": "b5ed94fd6a2eb18a"
     },
     {
       "id": "ch02.b235",
@@ -606,11 +875,11 @@
       "level": 3
     },
     {
-      "id": "ch02.b236",
+      "id": "ch02.b351",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "设定： 40×40 格表示答案空间。左图是奖励地形 R R ：山 A 高 0.55，山 B 高 0.95 且更窄。右图是当前 π \\pi 。三个 ★ 是 SFT 的示范点，放在 A 附近。",
-      "hash": "152eb5f32197e4cc"
+      "text": "上面的公式可以放进一个玩具里看。 设定： 40×40 格表示答案空间。左图是奖励地形 R R ：山 A 高 0.55，山 B 高 0.95 且更窄。右图是当前 π \\pi 。三个 ★ 是 SFT 的示范点，放在 A 附近。这里的 σ \\sigma 是第 1 章玩具模型里的「泛化宽度」： σ \\sigma 越大，一个点的更新越能扩散到远处的答案； π 0 \\pi_0 是初始策略。",
+      "hash": "11259f53270da349"
     },
     {
       "id": "ch02.b237",
@@ -627,11 +896,11 @@
       "hash": "f9e570494b25bf06"
     },
     {
-      "id": "ch02.b239",
+      "id": "ch02.b352",
       "kind": "paragraph",
       "sectionId": "ch02.b211",
-      "text": "预期现象（待实测）： 1. SFT 的 π \\pi 集中在示范点周围，与奖励高低无关（第 1 章 Lemma 1）。 2. M M 小时， π \\pi 先爬 A；是否到达 B 取决于 π 0 \\pi_0 的宽度与 σ \\sigma 。 3. M = ∞ M=\\infty 时（单轮过滤）停在 π r e f \\pi_{ref} 的过滤分布上，不会外扩。",
-      "hash": "cb27017372973f68"
+      "text": "预期现象（待实测）： 1. SFT 的 π \\pi 集中在示范点周围，与奖励高低无关（第 1 章 Lemma 1 的意思：损失只约束数据点）。 2. M M 小时， π \\pi 先爬 A；是否到达 B 取决于 π 0 \\pi_0 的宽度与 σ \\sigma 。 3. M = ∞ M=\\infty 时（单轮过滤）停在 π r e f \\pi_{ref} 的过滤分布上，不会外扩。",
+      "hash": "9f3346f6034d95ab"
     },
     {
       "id": "ch02.b240",
@@ -656,11 +925,11 @@
       "level": 2
     },
     {
-      "id": "ch02.b242",
+      "id": "ch02.b353",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "【问题】 SFT 的数据来自外部，模型答不答得对不影响数据有没有。RL 的样本来自 π θ \\pi_\\theta 自己：若采不出任何高奖励样本，就没有更新方向。",
-      "hash": "25a108430190bd49"
+      "text": "【问题】 SFT 的数据来自外部：模型答不答得对，不影响数据里有没有好的示范。RL 的样本来自 π θ \\pi_\\theta 自己：如果当前模型根本采不出高奖励样本，就没有更新方向。这是「把信号源换成自己」要付的代价。",
+      "hash": "011a6e338e3ddf94"
     },
     {
       "id": "ch02.b243",
@@ -670,11 +939,25 @@
       "hash": "c2e1369adcce155d"
     },
     {
-      "id": "ch02.b244",
+      "id": "ch02.b354",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "引理 3（起步）。 整批全错的概率是 ( 1 − p ) G (1-p)^G 。首次出现正信号的步数服从几何分布：",
-      "hash": "af83fdf4676459e6"
+      "text": "设每步至少有一个正样本的概率为 q q 。单个样本失败的概率是 1 − p 1-p ， G G 个全失败的概率是 ( 1 − p ) G (1-p)^G ，所以",
+      "hash": "356b61f2af31c0bc"
+    },
+    {
+      "id": "ch02.b355",
+      "kind": "paragraph",
+      "sectionId": "ch02.b241",
+      "text": "q = 1 − ( 1 − p ) G . q=1-(1-p)^G.",
+      "hash": "727c86e1b178b49f"
+    },
+    {
+      "id": "ch02.b356",
+      "kind": "paragraph",
+      "sectionId": "ch02.b241",
+      "text": "首次出现正信号的步数 T T 服从参数为 q q 的几何分布，其期望是 1 / q 1/q ：",
+      "hash": "13cdd82db3402d26"
     },
     {
       "id": "ch02.b245",
@@ -682,6 +965,13 @@
       "sectionId": "ch02.b241",
       "text": "𝔼 [ T ] = 1 1 − ( 1 − p ) G ≈ 1 G p ( G p ≪ 1 ) . \\mathbb E[T]=\\frac{1}{1-(1-p)^G}\\approx\\frac{1}{Gp}\\quad(Gp\\ll1).",
       "hash": "9a6c49e2abed823f"
+    },
+    {
+      "id": "ch02.b357",
+      "kind": "paragraph",
+      "sectionId": "ch02.b241",
+      "text": "最后一步近似来自 1 − ( 1 − p ) G ≈ G p 1-(1-p)^G\\approx Gp （在 G p Gp 很小时）。这同时说明：真正起作用的是乘积 G p Gp 。",
+      "hash": "8db5882c3dbe4541"
     },
     {
       "id": "ch02.b246",
@@ -698,25 +988,25 @@
       "hash": "2ad0f28021094880"
     },
     {
-      "id": "ch02.b248",
+      "id": "ch02.b358",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "读法： - 小 p p 时只有 G p Gp 起作用，所以 p = 0.001 , G = 16 p=0.001,G=16 与 p = 0.002 , G = 8 p=0.002,G=8 等价。 - 几何分布右偏：曲线「平了很久才起飞」是随机等待，不是学得慢。 - 这是 RL 把信号源从外部示范换成自己采样所付出的代价。 - 缓解办法分四类：加大 G G ；先用 SFT 把 p 0 p_0 提上去；换成较易的题（课程）；把奖励稠密化（第 4 章）。",
-      "hash": "dbf38956eb2431af"
+      "text": "读法： - 小 p p 时只有乘积 G p Gp 起作用，所以 p = 0.001 , G = 16 p=0.001,G=16 与 p = 0.002 , G = 8 p=0.002,G=8 几乎等价。 - 几何分布右偏：大多数曲线会在很长一段时间里完全水平，「平了很久才起飞」是随机等待，不是学得慢。 - 这是 RL 把信号源从外部示范换成自己采样所付出的代价。 - 缓解办法分四类：加大 G G ；先用 SFT 把 p 0 p_0 提上去；换成较易的题（课程）；把奖励稠密化（第 4 章）。",
+      "hash": "27a18587b6f6db90"
     },
     {
-      "id": "ch02.b249",
+      "id": "ch02.b359",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "R1-Zero 的位置。 从基座模型直接做 RL、没有 SFT 的做法，不是上述论断的反例，它要求 p 0 p_0 对相当比例的题不为零。",
-      "hash": "11106f77073da80b"
+      "text": "R1-Zero 的位置。 从基座模型直接做 RL、没有 SFT 的做法，不是上述论断的反例：它要求 p 0 p_0 对相当比例的题不为零。",
+      "hash": "d551227e5aafce63"
     },
     {
-      "id": "ch02.b250",
+      "id": "ch02.b360",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "探索靠泛化外扩。 在易题上拿到信号后，共享参数会把 p p 同时抬高在相邻的难题上。这与第 1 章 SFT 外推用的是同一种归纳偏置，在 I4 里对应 σ \\sigma 。这是一个假说，不是定理。",
-      "hash": "31e892ed619234a3"
+      "text": "探索靠泛化外扩。 在易题上拿到信号后，共享参数会把 p p 同时抬高在相邻的难题上。这与第 1 章 SFT 外推用的是同一种归纳偏置，在 I4 里对应 σ \\sigma 。如果这个假说成立，RL 的探索就不是靠随机乱试，而是靠函数近似把已学会的东西迁移到相邻题上。这是一个假说，不是定理。",
+      "hash": "6080bc155c79b7ac"
     },
     {
       "id": "ch02.b251",
@@ -734,11 +1024,25 @@
       "level": 3
     },
     {
-      "id": "ch02.b253",
+      "id": "ch02.b361",
       "kind": "paragraph",
       "sectionId": "ch02.b241",
-      "text": "设定： 单个 logit， p = σ ( θ ) p=\\sigma(\\theta) ，每步采 G G 个样本， w = R w=R ，更新 Δ θ = η K G ( 1 − p ) \\Delta\\theta=\\eta\\,\\frac{K}{G}(1-p) （ K K 为成功数）。控件有 p 0 , G , η p_0,G,\\eta ，并行跑多条随机种子。本章不开放组内标准差归一化，留到第 3 章与第 6 章。",
-      "hash": "c22512367541ebf4"
+      "text": "设定： 单个 logit， p = σ ( θ ) p=\\sigma(\\theta) （ θ \\theta 是 logit， p p 是答对概率），每步采 G G 个样本， w = R w=R 。把（★）代进这个模型：成功的 K K 条样本权重为 1、各贡献 ∇ θ log p = 1 − p \\nabla_\\theta\\log p=1-p ，失败样本权重为 0；再除以 G G ，得到",
+      "hash": "dad18000f296d39d"
+    },
+    {
+      "id": "ch02.b362",
+      "kind": "paragraph",
+      "sectionId": "ch02.b241",
+      "text": "Δ θ = η K G ( 1 − p ) . \\Delta\\theta=\\eta\\,\\frac{K}{G}(1-p).",
+      "hash": "425e5a6daee7c4c3"
+    },
+    {
+      "id": "ch02.b363",
+      "kind": "paragraph",
+      "sectionId": "ch02.b241",
+      "text": "控件有 p 0 , G , η p_0,G,\\eta ，并行跑多条随机种子。本章不开放组内标准差归一化，留到第 3 章与第 6 章。",
+      "hash": "8cccb8e63520e148"
     },
     {
       "id": "ch02.b254",
@@ -777,18 +1081,25 @@
       "level": 2
     },
     {
-      "id": "ch02.b258",
+      "id": "ch02.b364",
       "kind": "paragraph",
       "sectionId": "ch02.b257",
-      "text": "【问题】 我们最大化的是 R R ，想要的是 r * r^* 。二者不等时会怎样？",
-      "hash": "6717a49aea876e09"
+      "text": "【问题】 我们最大化的是 R R ，想要的是 r * r^* 。第 1 章说过 R R 只是真实质量的代理；二者不等时会怎样？",
+      "hash": "b026eddc676e5c3c"
     },
     {
-      "id": "ch02.b259",
+      "id": "ch02.b365",
       "kind": "paragraph",
       "sectionId": "ch02.b257",
-      "text": "【读法】 - 打分模型的值是外推的。 在训练数据覆盖不到的答案上， R R 由归纳偏置决定，与第 1 章 F1 同源。优化器会主动去找 R R 被高估的地方。 - Gao、Schulman 与 Hilton 的实验。 随着 π \\pi 离 π r e f \\pi_{ref} 越来越远，代理奖励单调上升，「金标准」奖励先升后降（定性结论）。 - KL 惩罚的角色。 它是把优化限制在奖励较可信区域的一种手段，不是唯一手段，也并非必需。部分近期工作去掉了 KL，那时依靠其他稳定化手段。 - 程序验证器不免疫。 答案抽取格式、测试用例的漏洞同样会被利用。把奖励按步骤细分（过程奖励）会增加可被利用的面，见第 4 章。",
-      "hash": "8f625f5d29e8ab03"
+      "text": "【读法】",
+      "hash": "f804f73a4d944a61"
+    },
+    {
+      "id": "ch02.b366",
+      "kind": "list",
+      "sectionId": "ch02.b257",
+      "text": "打分模型的值是外推的。 在训练数据覆盖不到的答案上， R R 由归纳偏置决定，这与第 1 章的 F1 同源：SFT 的损失不知道数据外的好坏，奖励模型也不知道数据外的好坏。区别是现在优化器会主动去找 R R 被高估的地方。 Gao、Schulman 与 Hilton 的实验。 随着 π \\pi 离 π r e f \\pi_{ref} 越来越远，代理奖励单调上升，「金标准」奖励（真正的质量）先升后降（定性结论）。 KL 惩罚的角色。 它是把优化限制在奖励较可信区域的一种手段，不是唯一手段，也并非必需；部分近期工作去掉了 KL，靠其他稳定化手段（第 5 章）。这也解释了 §2 为什么需要一个「别离起点太远」的旋钮：它不只是为了多样性，也是为了防止在奖励不可信的地方过度优化。 程序验证器不免疫。 答案抽取格式、测试用例的漏洞同样会被利用。把奖励按步骤细分（过程奖励）会增加可被利用的面，见第 4 章。",
+      "hash": "fc04198e4bfab5c4"
     },
     {
       "id": "ch02.b260",
@@ -796,6 +1107,13 @@
       "sectionId": "ch02.b257",
       "text": "被推翻的信念： 「奖励越高，模型越好」。奖励升而真实质量降，是可观察的现象，不是错觉。",
       "hash": "1335880f8b1899b9"
+    },
+    {
+      "id": "ch02.b367",
+      "kind": "paragraph",
+      "sectionId": "ch02.b257",
+      "text": "所以 RL 没有消灭 F1：它把 F1 从「SFT 的损失不知道数据外的好坏」搬到了「奖励模型不知道数据外的好坏」。",
+      "hash": "d128cb03a5e6e78d"
     },
     {
       "id": "ch02.b261",
@@ -813,11 +1131,11 @@
       "level": 2
     },
     {
-      "id": "ch02.b263",
+      "id": "ch02.b368",
       "kind": "paragraph",
       "sectionId": "ch02.b262",
-      "text": "下表只按「问题」列。括号里的算法名是章名，本章正文不使用，不要求理解。",
-      "hash": "56502aed8ef5cedc"
+      "text": "下表按「问题」列出下一站。括号里是后续章节会用到的词，本章正文不使用，不要求理解。",
+      "hash": "af55e97efec5ed42"
     },
     {
       "id": "ch02.b264",
@@ -842,11 +1160,11 @@
       "level": 2
     },
     {
-      "id": "ch02.b267",
+      "id": "ch02.b369",
       "kind": "table",
       "sectionId": "ch02.b266",
-      "text": "账目 过滤式 SFT RL（本章骨架） 后续去向 F1 形状失配 未解决 模型的外推仍由归纳偏置决定， 奖励自身也有外推 （§5） 第 4 章 F2 示范者上限 满足 满足，且目标显式、有旋钮 β \\beta — F3 复合误差 满足 满足 — F4 无负信号 不满足 允许 w < 0 w<0 ，但只重分配；是否解决取决于奖励设计 第 3 章 新增：起步 无 p 0 p_0 太小则无信号（§4） 第 6 章 新增：方差 低 取决于权重设计 第 3 章 新增：代理奖励 弱（只用到阈值） 显著（§5） 第 4 章 新增：稳定性 稳 更新步长可能失控 第 5 章",
-      "hash": "071b3ae5838156f8"
+      "text": "账目 过滤式 SFT RL（本章骨架） 后续去向 F1 形状失配 未解决 模型的外推仍由归纳偏置决定， 奖励自身也有外推 （§5） 第 4 章 F2 示范者上限 绕开 绕开，且目标显式、有旋钮 β \\beta — F3 复合误差 绕开 绕开 — F4 无负信号 不满足 允许 w < 0 w<0 ，但只重分配；是否解决取决于奖励设计 第 3 章 新增：起步 无 p 0 p_0 太小则无信号（§4） 第 6 章 新增：方差 低 取决于权重设计 第 3 章 新增：代理奖励 弱（只用到阈值） 显著（§5） 第 4 章 新增：稳定性 稳 更新步长可能失控 第 5 章",
+      "hash": "3e97761c57a7f254"
     },
     {
       "id": "ch02.b268",
@@ -854,13 +1172,20 @@
       "sectionId": "ch02.b266",
       "text": "回答 §0： 没有一个单一的零件让 RL「质变」。它在统一式的两个旋钮上走到了更靠右的位置，并为此付出了起步、方差、代理奖励与稳定性四项新代价。",
       "hash": "bdee73d630adf50b"
+    },
+    {
+      "id": "ch02.b370",
+      "kind": "paragraph",
+      "sectionId": "ch02.b266",
+      "text": "这一章没有引入新的模型结构；换掉的只有三样东西：目标的写法（§2）、权重的范围（§3）、信号的来源（§4）。读到这里，你应该能用自己的话回答 §0 的问题： 过滤式 SFT 的样本已经来自模型自己，RL 额外给的是「会算梯度、可调的目标」和「可以带负号的权重」，代价是起步、方差、代理奖励与稳定性这四笔新账。",
+      "hash": "e20a9e3b7004f6c5"
     }
   ],
   "refs": [
     {
       "id": "ref_ch02_001",
-      "sectionId": "ch02.b162",
-      "anchorBlockId": "ch02.b173",
+      "sectionId": "ch02.b285",
+      "anchorBlockId": "ch02.b294",
       "kind": "paper",
       "materialId": "1706.03741",
       "title": "Deep reinforcement learning from human preferences",
@@ -872,7 +1197,7 @@
     {
       "id": "ref_ch02_002",
       "sectionId": "ch02.b182",
-      "anchorBlockId": "ch02.b207",
+      "anchorBlockId": "ch02.b315",
       "kind": "paper",
       "materialId": "peters-schaal-2007",
       "title": "Reinforcement Learning by Reward-Weighted Regression for Operational Space Control",
@@ -884,7 +1209,7 @@
     {
       "id": "ref_ch02_003",
       "sectionId": "ch02.b182",
-      "anchorBlockId": "ch02.b207",
+      "anchorBlockId": "ch02.b315",
       "kind": "paper",
       "materialId": "1805.00909",
       "title": "Reinforcement Learning and Control as Probabilistic Inference: Tutorial and Review",
@@ -932,7 +1257,7 @@
     {
       "id": "ref_ch02_007",
       "sectionId": "ch02.b211",
-      "anchorBlockId": "ch02.b227",
+      "anchorBlockId": "ch02.b372",
       "kind": "paper",
       "materialId": "2504.11343",
       "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
@@ -944,7 +1269,7 @@
     {
       "id": "ref_ch02_008",
       "sectionId": "ch02.b211",
-      "anchorBlockId": "ch02.b227",
+      "anchorBlockId": "ch02.b372",
       "kind": "paper",
       "materialId": "2504.11343",
       "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
@@ -956,7 +1281,7 @@
     {
       "id": "ref_ch02_009",
       "sectionId": "ch02.b211",
-      "anchorBlockId": "ch02.b228",
+      "anchorBlockId": "ch02.b345",
       "kind": "paper",
       "materialId": "2203.14465",
       "title": "STaR: Bootstrapping Reasoning With Reasoning",
@@ -968,7 +1293,7 @@
     {
       "id": "ref_ch02_010",
       "sectionId": "ch02.b211",
-      "anchorBlockId": "ch02.b228",
+      "anchorBlockId": "ch02.b345",
       "kind": "paper",
       "materialId": "1705.08439",
       "title": "Thinking Fast and Slow with Deep Learning and Tree Search",
@@ -980,7 +1305,7 @@
     {
       "id": "ref_ch02_011",
       "sectionId": "ch02.b241",
-      "anchorBlockId": "ch02.b249",
+      "anchorBlockId": "ch02.b359",
       "kind": "paper",
       "materialId": "2501.12948",
       "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
@@ -1016,7 +1341,7 @@
     {
       "id": "ref_ch02_014",
       "sectionId": "ch02.b257",
-      "anchorBlockId": "ch02.b259",
+      "anchorBlockId": "ch02.b366",
       "kind": "paper",
       "materialId": "2210.10760",
       "title": "Scaling Laws for Reward Model Overoptimization",
