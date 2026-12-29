@@ -41,6 +41,9 @@ class ColabNotebookTests(unittest.TestCase):
         self.assertIn("t1-results.zip", text)
         self.assertIn("GITHUB_TOKEN", text)
         self.assertIn("userdata.get", text)
+        self.assertIn("subprocess.Popen", text)
+        self.assertIn("job.log", text)
+        self.assertIn("process.stdout", text)
 
 
 if __name__ == "__main__":

@@ -183,6 +183,7 @@ if not (LAB / "scripts" / "colab_job.py").exists():
     )
 
     run = '''import json
+import os
 import subprocess
 import sys
 import time
@@ -216,7 +217,10 @@ print("model:", config.get("model"), "rounds:", config.get("rounds"), "K:", conf
 sys.stdout.flush()
 
 # 这里是原仓库的入口脚本；它不会再安装另一份 lab，而是直接执行本 checkout 的代码。
-result = subprocess.run(
+env = os.environ.copy()
+env["PYTHONUNBUFFERED"] = "1"
+job_log = RUN_ROOT / "job.log"
+process = subprocess.Popen(
     [
         sys.executable,
         str(LAB / "scripts" / "colab_job.py"),
@@ -228,10 +232,25 @@ result = subprocess.run(
         str(config_path),
     ],
     cwd=str(LAB),
+    env=env,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.STDOUT,
+    text=True,
+    bufsize=1,
 )
-print("colab_job exit code:", result.returncode)
-if result.returncode != 0:
-    print("训练没有完成；请查看", RUN_ROOT / "job.log")'''
+print("live log:", job_log)
+sys.stdout.flush()
+with job_log.open("w", encoding="utf-8") as log:
+    assert process.stdout is not None
+    for line in process.stdout:
+        log.write(line)
+        log.flush()
+        sys.stdout.write(line)
+        sys.stdout.flush()
+    returncode = process.wait()
+print("colab_job exit code:", returncode)
+if returncode != 0:
+    print("训练没有完成；请查看", job_log)'''
 
     show = '''from pathlib import Path
 
@@ -327,7 +346,8 @@ else:
                 "markdown",
                 "## 3. 运行完整流程\n\n"
                 "运行前会安装依赖；用的是上面 clone 出来的原始 `src/` 和 `scripts/`。"
-                "每个 `run-...` 目录相互独立。Github 仓库改动后，把 `FRESH_CLONE` 设为 `True` 可重新取干净代码。",
+                "每个 `run-...` 目录相互独立。日志会逐行显示在本单元，并写入该 run 目录的 `job.log`。"
+                "Github 仓库改动后，把 `FRESH_CLONE` 设为 `True` 可重新取干净代码。",
             ),
             _cell("code", run),
             _cell(
