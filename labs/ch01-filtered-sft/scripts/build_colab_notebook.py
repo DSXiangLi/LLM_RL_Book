@@ -64,6 +64,7 @@ def build_notebook(
 
 - 分享给他人时，分享 GitHub 链接或上面的 Colab badge 即可；
 - 修代码只改仓库，不在 notebook 里另存一份实现；
+- 如果仓库暂时是私有的：在 Colab Secrets 里添加 `GITHUB_TOKEN`（能读取该仓库），或把仓库公开；面向他人分享时应使用公开仓库，不要让每个人自行配置 token；
 - 需要运行 GPU 时，在 Colab 选择 **T4**；
 - 默认配置：`{config.get('model')}`，训练 / 测试 / 探针 = {config.get('train_size')} / {config.get('test_size')} / {config.get('probe_size')}，K={config.get('k')}，{config.get('rounds')} 轮。
 
@@ -81,7 +82,9 @@ else:
         "没有检测到 GPU。请在 Colab 菜单 Runtime → Change runtime type 选择 T4 GPU，然后重新运行。"
     )"""
 
-    clone = f'''import subprocess
+    clone = f'''import base64
+import os
+import subprocess
 from pathlib import Path
 
 REPO_URL = "{repo_url}"
@@ -91,29 +94,71 @@ FRESH_CLONE = False
 REPO_DIR = Path("/content/LLM_RL_Book")
 LAB = REPO_DIR / "labs" / "ch01-filtered-sft"
 
+def github_token():
+    try:
+        from google.colab import userdata
+        token = userdata.get("GITHUB_TOKEN")
+        if token:
+            return token
+    except Exception:
+        pass
+    return os.environ.get("GITHUB_TOKEN")
+
+def git_env():
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    token = github_token()
+    if token:
+        auth = base64.b64encode(("x-access-token:" + token).encode()).decode()
+        count = int(env.get("GIT_CONFIG_COUNT", "0"))
+        env["GIT_CONFIG_COUNT"] = str(count + 1)
+        env["GIT_CONFIG_KEY_" + str(count)] = "http.https://github.com/.extraheader"
+        env["GIT_CONFIG_VALUE_" + str(count)] = "AUTHORIZATION: basic " + auth
+    return env
+
+def run_git(args, capture=False):
+    result = subprocess.run(
+        ["git", *args],
+        env=git_env(),
+        text=True,
+        capture_output=capture,
+    )
+    if result.returncode != 0:
+        if capture:
+            print(result.stdout or "")
+            print(result.stderr or "")
+        raise RuntimeError(
+            "git 操作失败。若仓库是私有的：\\n"
+            "1) 在 Colab 左侧 Secrets（钥匙图标）添加 GITHUB_TOKEN，"
+            "填入一个能读取该仓库的 GitHub token；\\n"
+            "2) 或把仓库公开（面向他人分享时，推荐使用公开代码仓库）；\\n"
+            "然后重新运行本单元。"
+        )
+    return result.stdout if capture else ""
+
 if FRESH_CLONE and REPO_DIR.exists():
     import shutil
     shutil.rmtree(REPO_DIR)
 
 if not REPO_DIR.exists():
     # 仓库体积较大；只拉 lab 目录，不下载其他章节的 PDF / 视频。
-    subprocess.run(
+    run_git(
         [
-            "git", "clone", "--depth", "1", "--filter=blob:none", "--sparse",
+            "clone", "--depth", "1", "--filter=blob:none", "--sparse",
             "--branch", REPO_REF, REPO_URL, str(REPO_DIR),
         ],
-        check=True,
+        capture=True,
     )
 else:
     print("使用已有仓库：", REPO_DIR)
 
-subprocess.run(
-    ["git", "-C", str(REPO_DIR), "sparse-checkout", "set", "labs/ch01-filtered-sft"],
-    check=True,
+run_git(
+    ["-C", str(REPO_DIR), "sparse-checkout", "set", "labs/ch01-filtered-sft"],
+    capture=True,
 )
-commit = subprocess.check_output(
-    ["git", "-C", str(REPO_DIR), "rev-parse", "--short", "HEAD"],
-    text=True,
+commit = run_git(
+    ["-C", str(REPO_DIR), "rev-parse", "--short", "HEAD"],
+    capture=True,
 ).strip()
 print("commit:", commit)
 print("lab:", LAB)
@@ -318,4 +363,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

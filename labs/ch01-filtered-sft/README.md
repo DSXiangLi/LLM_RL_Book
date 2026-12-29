@@ -36,6 +36,8 @@
 分享给他人时，给 GitHub 链接或 notebook 里的 Colab badge 即可；别人不需要接收一个离线 `.ipynb` 附件。改训练代码只改仓库里的 `src/`，notebook 不需要同步第二份。生成器是 `scripts/build_colab_notebook.py`；改过 notebook 的入口逻辑后重新运行它。
 
 > 直接上传 `.ipynb` 仍然可用，但只适合个人一次性使用；项目分享应以 GitHub 链接为主。
+>
+> **私有仓库注意**：Colab 的 `git` 进程没有你的 GitHub 登录态。仓库未公开时，在 Colab 左侧 Secrets 添加 `GITHUB_TOKEN`（能读取该仓库的 token）后重跑；或者在公开代码仓库里分享。后者才是给他人使用的推荐方式。
 
 ## 先跑起来（Google Colab）
 

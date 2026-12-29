@@ -24,6 +24,7 @@
 - 会自动 clone、安装依赖、跑完整多轮流程，显示报告，最后打包结果供下载；
 - 每次训练使用独立的 `/content/t1-manual/run-...` 目录，可用 `CONFIG_NAME` / `OVERRIDES` 做小规模冒烟；
 - 别人使用或分享时，分享 GitHub 链接 / Colab badge 即可；修改训练代码只改仓库。
+ - **仓库是私有的**：Colab 的 git 没有浏览器登录态，需要在 Colab Secrets 里添加 `GITHUB_TOKEN`（能读取该仓库），或把仓库公开。给他人使用的版本应当使用公开仓库，不应要求每个人配 token。
 
 它和工作台里的“运行 notebook”不同：工作台版由本机根据当前参数生成，并随源码一起上传到 runtime；这份是仓库里的长期入口。改过 notebook 入口逻辑后可运行 `python scripts/build_colab_notebook.py` 重新生成。
 

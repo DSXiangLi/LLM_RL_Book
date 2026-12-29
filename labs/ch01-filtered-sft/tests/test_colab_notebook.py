@@ -24,8 +24,9 @@ class ColabNotebookTests(unittest.TestCase):
     def test_notebook_does_not_embed_compressed_source(self):
         notebook = json.loads(NOTEBOOK.read_text("utf-8"))
         text = "\n".join(str(cell["source"]) for cell in notebook["cells"])
-        for forbidden in ("ARCHIVE_B64", "base64", "tarfile", "b64decode"):
+        for forbidden in ("ARCHIVE_B64", "tarfile", "b64decode"):
             self.assertNotIn(forbidden, text)
+        self.assertNotIn("extractall", text)
 
     def test_notebook_links_to_original_source_and_uses_isolated_runs(self):
         notebook = json.loads(NOTEBOOK.read_text("utf-8"))
@@ -38,8 +39,9 @@ class ColabNotebookTests(unittest.TestCase):
         self.assertIn("latest_run.txt", text)
         self.assertIn("run-{time.strftime", text)
         self.assertIn("t1-results.zip", text)
+        self.assertIn("GITHUB_TOKEN", text)
+        self.assertIn("userdata.get", text)
 
 
 if __name__ == "__main__":
     unittest.main()
-

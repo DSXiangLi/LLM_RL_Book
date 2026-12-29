@@ -16,7 +16,7 @@
 8. **报告、状态、notebook、日志都落在 `runs/colab/<run_id>/`。** 训练结束自动取回；页面提供分别下载。
 9. **默认预设是免费 T4 路线**：`configs/colab-t4.json`（Qwen2.5-0.5B-Instruct，K=4，2 轮）；`configs/colab-t4-1.5b.json` 是可选加大版。参数在启动前可改，改动只影响下一次运行。
 10. **Cloud Studio 退出工作台 UI。** 脚本与文档保留为历史备选，但不再出现在 T1 的按钮、页脚和默认流程里。
-11. **另提供 GitHub 单一源 Notebook。** `notebooks/T1-filtered-sft.ipynb` 不内嵌、不复制 `src/`；它从 GitHub sparse clone 原仓库后直接运行原始 `src/` / `scripts/`。这是给他人分享的主要入口：从 GitHub 或 Colab badge 打开，改代码只改仓库。直接上传单个 `.ipynb` 只作个人一次性备选。
+11. **另提供 GitHub 单一源 Notebook。** `notebooks/T1-filtered-sft.ipynb` 不内嵌、不复制 `src/`；它从 GitHub sparse clone 原仓库后直接运行原始 `src/` / `scripts/`。这是给他人分享的主要入口：从 GitHub 或 Colab badge 打开，改代码只改仓库。直接上传单个 `.ipynb` 只作个人一次性备选。Colab 的 git 没有浏览器登录态：私有仓库要在 Colab Secrets 配 `GITHUB_TOKEN`，公开分享则必须使用公开仓库。
 
 ## 1. 为什么改
 

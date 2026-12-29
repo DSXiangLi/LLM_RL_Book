@@ -139,7 +139,7 @@
 - 阅读页章末（当前第 1 章 §7）只放标题 + T1 入口卡，核心信息在独立训练视窗；入口卡与全屏视窗结构见 `docs/design/24`，视觉见 `DESIGN.md` §5.15。
 - 免费云 GPU 路线：**Google Colab 托管 MCP**（默认 T4），本机工作台负责连接 / 上传 / 启动 / 回传，训练在 Colab 后台执行。设置见 `labs/ch01-filtered-sft/COLAB.md`，设计见 `docs/design/25-Colab-远端训练工作台.md`。
 - 托管 MCP 没有 `create_notebook` 工具；工作台生成 `.ipynb` 并随源码上传。浏览器版 `colab-mcp` 依赖已打开的笔记本标签页，不能替代无人值守训练。
-- 分享入口：`labs/ch01-filtered-sft/notebooks/T1-filtered-sft.ipynb` 通过 GitHub 直接 clone 原仓库并运行原始 `src/` / `scripts/`，不内嵌源码；他人从 GitHub 或 Colab badge 打开。改 notebook 入口逻辑后运行 `scripts/build_colab_notebook.py` 刷新。
+- 分享入口：`labs/ch01-filtered-sft/notebooks/T1-filtered-sft.ipynb` 通过 GitHub 直接 clone 原仓库并运行原始 `src/` / `scripts/`，不内嵌源码；他人从 GitHub 或 Colab badge 打开。改 notebook 入口逻辑后运行 `scripts/build_colab_notebook.py` 刷新。私有仓库需 Colab Secret `GITHUB_TOKEN`；公开分享必须使用公开代码仓库。
 - 参考代码许可要写明；无显式许可的仓库只引链接与概念，不复制。模型与数据许可也要可追溯。
 
 ---
